@@ -131,3 +131,16 @@ GitHub comments can now be ingested explicitly, verified against the REST API, a
 answered through the CLI. See [GitHub command testing](github-commands.md). Posting
 a comment alone does not launch a worker; automatic Actions dispatch still needs
 Phase 4's shared-state design. This offline demo validates local decisions and queueing.
+
+## Phase 4a storage tests
+
+The shared snapshot contract and HTTP adapter can be tested without credentials:
+
+```powershell
+& $python -m pytest tests/test_shared.py tests/test_github.py -v
+```
+
+Tests simulate independent writers, stale revisions, timeout recovery and corrupted
+state. They do not create a remote state repository or upload your local database.
+See [Phase 4 orchestration](orchestration.md) for the read-only `shared-status`
+command and the remaining runtime integration/dispatch work.

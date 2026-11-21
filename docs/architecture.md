@@ -125,3 +125,17 @@ Issue URL and responder numeric ID. Delivery-only recovery does not repeat decis
 This runtime consumes no webhook payload and dispatches no Actions workflow. It uses
 one durable local database. Automated transport, remote ownership and reliable wakeups
 remain Phase 4 work; the local transaction is not a distributed queue.
+
+## Phase 4a shared storage contract
+
+The first Phase 4 increment implements a bounded, private GitHub-backed snapshot
+store with explicit version preconditions. The complete SQLite image is enveloped
+with a fresh operation ID and SHA-256 checksum; the Git file blob SHA is the save
+precondition. Competing writers conflict instead of overwriting decisions. An
+ambiguous write is reread once and remains uncertain unless the exact candidate
+can be proven current. The store never reruns application transactions itself.
+
+This adapter is not yet integrated with Registry, the scheduler or remote replies.
+All current runtime commands remain local. The [orchestration plan](orchestration.md)
+defines the whole-database unit of work, fenced shared claims, durable dispatch,
+lost-wakeup protection and checkpoint artifacts required before Actions deployment.

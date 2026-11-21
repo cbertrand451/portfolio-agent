@@ -1,0 +1,6 @@
+{
+  "shared_state": {
+    "repository": "YOUR-ACCOUNT/PRIVATE-STATE-REPOSITORY",
+    "branch": "portfolio-agent-state"
+  }
+}

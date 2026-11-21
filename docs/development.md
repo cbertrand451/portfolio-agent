@@ -50,3 +50,11 @@ atomic decision/response intent, competing delivery reservations, ambiguous POST
 crash recovery and response-author verification. HTTP adapter tests mock all I/O.
 There are no live credentials or GitHub writes in CI. No automatic listener or
 Actions command workflow is deployed in Phase 3.
+
+Phase 4a adds a separate `SharedSnapshotStore` protocol and private GitHub adapter.
+No local database schema changes or dependency additions are required. Its tests
+use real SQLite images and an atomic fake remote file shared by independent client
+instances, plus mocked HTTP transport. They cover conditional create/update races,
+privacy, scope/revision checks, bounded envelopes, corruption, and uncertain/superseded
+writes. The existing runtime continues using local SQLite. See
+[orchestration](orchestration.md) for the incremental integration plan and limits.

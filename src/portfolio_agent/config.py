@@ -40,6 +40,18 @@ class IssueCommandsConfig(BaseModel):
     authorized_users: tuple[AccountName, ...] = ()
 
 
+class SharedStateConfig(BaseModel):
+    """Opt-in remote storage; existing runtime commands remain local in Phase 4a."""
+
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    repository: RepositoryName
+    # A deliberately simple dedicated branch name; no URL/ref/path metacharacters.
+    branch: str = Field(
+        default="portfolio-agent-state", pattern=r"^[A-Za-z0-9][A-Za-z0-9_-]{0,62}$"
+    )
+
+
 class AgentConfig(BaseModel):
     model_config = ConfigDict(extra="forbid", frozen=True)
 
@@ -51,6 +63,7 @@ class AgentConfig(BaseModel):
     job_budget_seconds: int = Field(default=5400, ge=1, le=21600)
     discovery: DiscoveryConfig | None = None
     issue_commands: IssueCommandsConfig = Field(default_factory=IssueCommandsConfig)
+    shared_state: SharedStateConfig | None = None
 
     @classmethod
     def load(cls, path: Path | None = None) -> "AgentConfig":

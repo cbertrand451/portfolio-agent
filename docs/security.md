@@ -90,3 +90,25 @@ tokens and Actions `GITHUB_TOKEN` automation are not configured here. Credential
 remain in `GITHUB_TOKEN`, never in JSON or command-line arguments. Preview performs
 remote reads only; `ingest-comment --apply` and `deliver-comment` can post replies.
 See [GitHub testing](github-commands.md) for permissions and recovery.
+
+## Phase 4a shared storage boundary
+
+The optional snapshot adapter only targets an explicitly configured private,
+unarchived, non-fork repository and existing dedicated branch. Public state
+repositories are rejected; no repository or visibility is changed automatically.
+The file path is fixed, branch names are restricted, and the existing fixed-host
+HTTPS adapter retains its redirect, timeout and response-size controls.
+
+Database bytes are bounded and checked against their SHA-256 and Git blob identity.
+They remain opaque in Phase 4a: no downloaded database is opened or restored into
+the runtime. The later materialization layer must validate SQLite integrity and
+application schema versions before executing policy. Checksums detect corruption;
+they are not a substitute for repository access controls. Treat backups and Git
+history as trusted application data and never include credentials in state.
+
+The read-only `shared-status` command does not upload local data or switch runtime
+storage. The conditional-write library uses an explicit previous blob SHA, stops
+on stale versions, and does not retry uncertain saves. Tokens need Contents write
+only on the chosen state repository for future write integration; existing Issue
+permissions do not grant that scope. Automatic Actions runs, remote migrations,
+dispatch and worker ownership are not enabled by this increment.

@@ -16,6 +16,7 @@ from .ingress import CommentIngress, CommentRef
 from .logging import configure_logging
 from .projects import CommentContext, ProjectCommands
 from .scheduler import Scheduler
+from .shared import GitHubSnapshotStore, SharedStateError
 from .store import SQLiteStateStore
 
 
@@ -74,6 +75,7 @@ def parser() -> argparse.ArgumentParser:
         "comment-deliveries", help="inspect local response reservations"
     )
     deliveries.add_argument("--audit", action="store_true")
+    commands.add_parser("shared-status", help="read configured private shared snapshot metadata")
     return root
 
 
@@ -85,6 +87,13 @@ def main(argv: list[str] | None = None) -> int:
         config = AgentConfig.load(args.config)
         if args.state is not None:
             config = AgentConfig.model_validate({**config.model_dump(), "state_path": args.state})
+        if args.command == "shared-status":
+            if config.shared_state is None:
+                raise ValueError("shared state configuration required")
+            client = GitHubClient.from_environment(require_token=True)
+            result = GitHubSnapshotStore(config.shared_state, client).status()
+            print(json.dumps(result, indent=2))
+            return 0
         if args.command in {"ingest-comment", "deliver-comment", "comment-deliveries"}:
             client = GitHubClient.from_environment(
                 require_token=args.command != "comment-deliveries"
@@ -152,7 +161,7 @@ def main(argv: list[str] | None = None) -> int:
         else:
             result = [event.model_dump(mode="json") for event in scheduler.snapshot().audit]
         print(json.dumps(result, indent=2))
-    except CommandError as error:
+    except (CommandError, SharedStateError) as error:
         root.exit(2, f"error: {error}\n")
     except GitHubError as error:
         root.exit(

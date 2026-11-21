@@ -113,6 +113,8 @@ class GitHubClient:
                     401: "github_authentication_failed",
                     403: "github_forbidden",
                     404: "github_not_found",
+                    409: "github_conflict",
+                    422: "github_validation_failed",
                 }.get(error.code, "github_http_error")
             )
             raise GitHubError(code) from None
@@ -186,3 +188,26 @@ class GitHubClient:
         return IssueComment.model_validate(
             self._request("POST", f"/repos/{repository}/issues/{number}/comments", {"body": body})
         )
+
+    def branch(self, repository: RepositoryName, branch: str) -> dict:
+        return self._request("GET", f"/repos/{repository}/branches/{branch}")
+
+    def state_file(self, repository: RepositoryName, branch: str) -> dict:
+        return self._request(
+            "GET", f"/repos/{repository}/contents/state/snapshot.json?ref={branch}"
+        )
+
+    def update_state_file(
+        self,
+        repository: RepositoryName,
+        branch: str,
+        content: str,
+        message: str,
+        previous_sha: str | None,
+    ) -> dict:
+        if not self._token:
+            raise GitHubError("github_token_required")
+        body = {"branch": branch, "content": content, "message": message}
+        if previous_sha is not None:
+            body["sha"] = previous_sha
+        return self._request("PUT", f"/repos/{repository}/contents/state/snapshot.json", body)

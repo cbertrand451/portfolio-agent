@@ -81,6 +81,8 @@ def test_issue_pagination_uses_all_states_and_post_has_fixed_destination():
         ),
         (HTTPError("ignored", 401, "secret", {}, None), "github_authentication_failed"),
         (HTTPError("ignored", 404, "secret", {}, None), "github_not_found"),
+        (HTTPError("ignored", 409, "secret", {}, None), "github_conflict"),
+        (HTTPError("ignored", 422, "secret", {}, None), "github_validation_failed"),
         (URLError("secret"), "github_request_failed"),
         (TimeoutError("secret"), "github_request_failed"),
     ],
@@ -209,3 +211,34 @@ def test_comment_pagination_and_missing_token():
 def test_comment_metadata_is_validated(changes):
     with pytest.raises(ValidationError):
         client({**comment_record(), **changes}).comment("owner/approvals", 12)
+
+
+def test_shared_state_endpoints_use_explicit_branch_and_file_sha():
+    api = client(
+        {"name": "portfolio-agent-state"},
+        {"type": "file"},
+        {"content": {"sha": "a" * 40}},
+        {"content": {"sha": "b" * 40}},
+    )
+    api.branch("owner/state", "portfolio-agent-state")
+    api.state_file("owner/state", "portfolio-agent-state")
+    api.update_state_file("owner/state", "portfolio-agent-state", "encoded", "initial", None)
+    api.update_state_file("owner/state", "portfolio-agent-state", "encoded", "update", "a" * 40)
+    requests = [row[0] for row in api._opener.requests]
+    assert (
+        requests[0].full_url
+        == "https://api.github.com/repos/owner/state/branches/portfolio-agent-state"
+    )
+    assert requests[1].full_url == (
+        "https://api.github.com/repos/owner/state/contents/state/snapshot.json?ref=portfolio-agent-state"
+    )
+    assert requests[2].method == requests[3].method == "PUT"
+    assert "sha" not in json.loads(requests[2].data)
+    assert json.loads(requests[3].data) == {
+        "branch": "portfolio-agent-state",
+        "content": "encoded",
+        "message": "update",
+        "sha": "a" * 40,
+    }
+    with pytest.raises(GitHubError, match="github_token_required"):
+        GitHubClient().update_state_file("owner/state", "portfolio-agent-state", "x", "x", None)
