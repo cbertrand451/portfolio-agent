@@ -56,5 +56,13 @@ No local database schema changes or dependency additions are required. Its tests
 use real SQLite images and an atomic fake remote file shared by independent client
 instances, plus mocked HTTP transport. They cover conditional create/update races,
 privacy, scope/revision checks, bounded envelopes, corruption, and uncertain/superseded
-writes. The existing runtime continues using local SQLite. See
+writes. The runtime defaults to local SQLite; Phase 4b adds explicit shared selection. See
 [orchestration](orchestration.md) for the incremental integration plan and limits.
+
+`test_database.py` exercises the whole-database boundary with isolated runtime
+instances, real SQLite images, conditional fake GitHub storage, worker claim races,
+stale finish attempts, unknown/corrupt schemas, WAL import, and remote reply/Issue
+reservations. It verifies no local fallback, no needless read commits, and no
+success telemetry or HTTP POST after failed/uncertain shared saves. Run the
+[shared runtime walkthrough](shared-runtime.md) for explicit previewed bootstrap
+and manual operation; no live deployment is included in the test suite.

@@ -135,7 +135,23 @@ precondition. Competing writers conflict instead of overwriting decisions. An
 ambiguous write is reread once and remains uncertain unless the exact candidate
 can be proven current. The store never reruns application transactions itself.
 
-This adapter is not yet integrated with Registry, the scheduler or remote replies.
-All current runtime commands remain local. The [orchestration plan](orchestration.md)
-defines the whole-database unit of work, fenced shared claims, durable dispatch,
+The adapter is now integrated through Phase 4b's opt-in whole-database boundary.
+The [orchestration plan](orchestration.md) tracks the remaining durable dispatch,
 lost-wakeup protection and checkpoint artifacts required before Actions deployment.
+
+## Phase 4b application transactions and ownership
+
+Registry, SQLiteStateStore, project decisions, comment inspection and reply delivery
+accept the same `Database` boundary. LocalDatabase retains local transactions;
+SharedDatabase loads a fresh shared revision into an isolated work file, validates
+the SQLite/application format, applies one deterministic transaction and confirms
+its conditional remote save before success/telemetry. Read-only work and unchanged
+constructor initialization avoid remote commits. A conflict discards the work copy;
+there is no implicit callback replay or local fallback.
+
+Shared worker claims commit before execution, are checked for expiry after commit,
+and fence result commits with the authoritative owner token/lease. Notification and
+reply reservations likewise commit to shared storage before HTTP. Bootstrap/import
+is explicit and refuses established remote state. All existing schema versions are
+preserved; shared migrations retain prior Git revisions and local mode keeps its
+SQLite backups. See [shared runtime](shared-runtime.md) for cutover and recovery.

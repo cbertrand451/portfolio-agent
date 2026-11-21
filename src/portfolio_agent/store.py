@@ -2,10 +2,11 @@
 
 import sqlite3
 from collections.abc import Iterator
-from contextlib import AbstractContextManager, closing, contextmanager
+from contextlib import AbstractContextManager, contextmanager
 from pathlib import Path
 from typing import Protocol
 
+from .database import Database, LocalDatabase
 from .models import Snapshot
 
 
@@ -19,16 +20,16 @@ class StateStore(Protocol):
 
 
 class SQLiteStateStore:
-    """Single-machine prototype: one versioned JSON snapshot in SQLite.
+    """Versioned task snapshot, composed with a local or shared Database.
 
-    BEGIN IMMEDIATE prevents lost updates between independent local processes.
-    Never place this database on a network share or treat runner disks as durable.
+    The default local Database uses BEGIN IMMEDIATE. SharedDatabase owns remote
+    commit confirmation; path is not a fallback or cache in that mode.
     """
 
-    def __init__(self, path: Path):
+    def __init__(self, path: Path, *, database: Database | None = None):
         self.path = path
-        path.parent.mkdir(parents=True, exist_ok=True)
-        with closing(sqlite3.connect(path, timeout=30)) as connection, connection:
+        self.database = database or LocalDatabase(path)
+        with self.database.transaction() as connection:
             connection.execute(
                 "CREATE TABLE IF NOT EXISTS state "
                 "(id INTEGER PRIMARY KEY CHECK (id = 1), payload TEXT NOT NULL)"
@@ -46,22 +47,16 @@ class SQLiteStateStore:
         if row is None:
             raise ValueError("missing state snapshot")
         snapshot = Snapshot.model_validate_json(row[0])
+        before = snapshot.model_dump_json()
         yield snapshot
         validated = Snapshot.model_validate(snapshot.model_dump())
-        connection.execute(
-            "UPDATE state SET payload = ? WHERE id = 1", (validated.model_dump_json(),)
-        )
+        if validated.model_dump_json() != before:
+            connection.execute(
+                "UPDATE state SET payload = ? WHERE id = 1", (validated.model_dump_json(),)
+            )
 
     @contextmanager
     def transaction(self) -> Iterator[Snapshot]:
-        connection = sqlite3.connect(self.path, timeout=30)
-        try:
-            connection.execute("BEGIN IMMEDIATE")
+        with self.database.transaction() as connection:
             with self.snapshot_in(connection) as snapshot:
                 yield snapshot
-            connection.commit()
-        except BaseException:
-            connection.rollback()
-            raise
-        finally:
-            connection.close()

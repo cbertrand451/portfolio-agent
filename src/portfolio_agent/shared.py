@@ -1,7 +1,7 @@
 """Versioned, bounded shared SQLite snapshots using conditional GitHub file writes.
 
-This is the Phase 4a storage contract. It does not switch the local runtime to
-remote state, restore databases, dispatch workflows, or retry transactions.
+Database materialization and runtime selection live in database.py and the CLI.
+This storage contract does not dispatch workflows or retry application transactions.
 """
 
 import base64
@@ -249,4 +249,5 @@ class GitHubSnapshotStore:
             "operation_id": snapshot.operation_id,
             "database_bytes": len(snapshot.database) if snapshot.database is not None else 0,
             "runtime_backend": "local_sqlite",
+            "shared_runtime_available": True,
         }

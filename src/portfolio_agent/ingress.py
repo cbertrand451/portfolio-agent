@@ -17,6 +17,7 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from .commands import CommandError, PortfolioCommand, parse_authorized_command
 from .config import AgentConfig
+from .database import Database, LocalDatabase
 from .discovery import exclusion
 from .github import CommandIssue, CommentAuthor, GitHubError, IssueComment, PublicRepository
 from .projects import CommentContext, ProjectCommands
@@ -87,18 +88,18 @@ def response_body(comment_id: int, result: dict) -> str:
 
 
 class CommentIngress:
-    def __init__(self, config: AgentConfig, api: CommentAPI):
+    def __init__(self, config: AgentConfig, api: CommentAPI, *, database: Database | None = None):
         if config.discovery is None:
             raise ValueError("discovery configuration required")
         self.config, self.api = config, api
+        self.database = database or LocalDatabase(config.state_path)
         self.destination = config.discovery.issue_repository.casefold()
 
     def inspect(self, ref: CommentRef) -> VerifiedComment | None:
         """Read-only preview; refuses an unlinked Issue before contacting GitHub."""
-        if not self.config.state_path.exists():
+        if not self.database.is_shared and not self.config.state_path.exists():
             raise CommandError("unlinked_or_ambiguous_issue")
-        with closing(sqlite3.connect(self.config.state_path, timeout=30)) as db:
-            db.row_factory = sqlite3.Row
+        with self.database.transaction(readonly=True) as db:
             rows = db.execute(
                 "SELECT r.* FROM repositories r JOIN notifications n ON r.id=n.repository_id "
                 "WHERE n.destination=? AND n.issue_number=? AND n.status='linked'",
@@ -167,6 +168,13 @@ class CommentIngress:
 
     @staticmethod
     def _migrate(service: ProjectCommands) -> None:
+        if not service.database.is_shared:
+            CommentIngress._backup(service)
+        with service.registry.transaction() as db:
+            CommentIngress._create_schema(db)
+
+    @staticmethod
+    def _backup(service: ProjectCommands) -> None:
         with closing(sqlite3.connect(service.config.state_path, timeout=30)) as source:
             exists = source.execute(
                 "SELECT 1 FROM sqlite_master WHERE type='table' AND name='comment_schema'"
@@ -177,30 +185,32 @@ class CommentIngress:
                 )
                 with closing(sqlite3.connect(backup)) as target:
                     source.backup(target)
-        with service.registry.transaction() as db:
-            db.execute("CREATE TABLE IF NOT EXISTS comment_schema (version INTEGER NOT NULL)")
-            versions = db.execute("SELECT version FROM comment_schema").fetchall()
-            if not versions:
-                db.execute("INSERT INTO comment_schema VALUES(1)")
-            elif len(versions) != 1 or versions[0][0] != 1:
-                raise ValueError("unsupported comment schema")
-            db.execute(
-                "CREATE TABLE IF NOT EXISTS comment_receipts "
-                "(destination TEXT NOT NULL, comment_id INTEGER NOT NULL, "
-                "issue_number INTEGER NOT NULL, "
-                "fingerprint TEXT NOT NULL, result TEXT NOT NULL, response_body TEXT NOT NULL, "
-                "delivery_status TEXT NOT NULL CHECK(delivery_status IN "
-                "('pending','uncertain','delivered')), responder_id INTEGER, response_id INTEGER, "
-                "CHECK(delivery_status='pending' OR responder_id IS NOT NULL), "
-                "CHECK(delivery_status!='delivered' OR response_id IS NOT NULL), "
-                "PRIMARY KEY(destination,comment_id))"
-            )
-            db.execute(
-                "CREATE TABLE IF NOT EXISTS comment_audit "
-                "(sequence INTEGER PRIMARY KEY, timestamp REAL NOT NULL, "
-                "destination TEXT NOT NULL, "
-                "comment_id INTEGER NOT NULL, event TEXT NOT NULL)"
-            )
+
+    @staticmethod
+    def _create_schema(db: sqlite3.Connection) -> None:
+        db.execute("CREATE TABLE IF NOT EXISTS comment_schema (version INTEGER NOT NULL)")
+        versions = db.execute("SELECT version FROM comment_schema").fetchall()
+        if not versions:
+            db.execute("INSERT INTO comment_schema VALUES(1)")
+        elif len(versions) != 1 or versions[0][0] != 1:
+            raise ValueError("unsupported comment schema")
+        db.execute(
+            "CREATE TABLE IF NOT EXISTS comment_receipts "
+            "(destination TEXT NOT NULL, comment_id INTEGER NOT NULL, "
+            "issue_number INTEGER NOT NULL, "
+            "fingerprint TEXT NOT NULL, result TEXT NOT NULL, response_body TEXT NOT NULL, "
+            "delivery_status TEXT NOT NULL CHECK(delivery_status IN "
+            "('pending','uncertain','delivered')), responder_id INTEGER, response_id INTEGER, "
+            "CHECK(delivery_status='pending' OR responder_id IS NOT NULL), "
+            "CHECK(delivery_status!='delivered' OR response_id IS NOT NULL), "
+            "PRIMARY KEY(destination,comment_id))"
+        )
+        db.execute(
+            "CREATE TABLE IF NOT EXISTS comment_audit "
+            "(sequence INTEGER PRIMARY KEY, timestamp REAL NOT NULL, "
+            "destination TEXT NOT NULL, "
+            "comment_id INTEGER NOT NULL, event TEXT NOT NULL)"
+        )
 
     @staticmethod
     def _audit(db, destination: str, comment_id: int, event: str) -> None:
@@ -214,7 +224,7 @@ class CommentIngress:
         if verified is None:
             return {"status": "ignored"}
         responder = self.api.authenticated_user()
-        service = ProjectCommands(self.config)
+        service = ProjectCommands(self.config, database=self.database)
         self._migrate(service)
         with service.registry.transaction() as db:
             prior = db.execute(
@@ -270,7 +280,7 @@ class CommentIngress:
         if issue.number != ref.issue_number or issue.pull_request is not None:
             raise CommandError("not_an_approval_issue")
         responder = self.api.authenticated_user()
-        service = ProjectCommands(self.config)
+        service = ProjectCommands(self.config, database=self.database)
         self._migrate(service)
         return self._deliver(service, ref, responder, allow_post=not issue.locked)
 
@@ -353,10 +363,9 @@ class CommentIngress:
         return {"status": "delivered", "response_id": response.id}
 
     def deliveries(self, *, audit: bool = False) -> list[dict]:
-        if not self.config.state_path.exists():
+        if not self.database.is_shared and not self.config.state_path.exists():
             return []
-        with closing(sqlite3.connect(self.config.state_path, timeout=30)) as db:
-            db.row_factory = sqlite3.Row
+        with self.database.transaction(readonly=True) as db:
             exists = db.execute(
                 "SELECT 1 FROM sqlite_master WHERE type='table' AND name='comment_schema'"
             ).fetchone()

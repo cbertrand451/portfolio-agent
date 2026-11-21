@@ -8,6 +8,7 @@ from pathlib import Path
 from typing import Protocol
 
 from .config import DiscoveryConfig
+from .database import Database, LocalDatabase
 from .github import Issue, PublicRepository
 
 
@@ -22,11 +23,11 @@ class DiscoveryAPI(Protocol):
 
 
 class Registry:
-    """Additive tables in the local database; Phase 1 snapshots stay at schema 1."""
+    """Additive tables in the selected Database; task snapshots stay at schema 1."""
 
-    def __init__(self, path: Path):
+    def __init__(self, path: Path, *, database: Database | None = None):
         self.path = path
-        path.parent.mkdir(parents=True, exist_ok=True)
+        self.database = database or LocalDatabase(path)
         with self.transaction() as db:
             db.execute("CREATE TABLE IF NOT EXISTS discovery_schema (version INTEGER NOT NULL)")
             versions = db.execute("SELECT version FROM discovery_schema").fetchall()
@@ -53,17 +54,8 @@ class Registry:
 
     @contextmanager
     def transaction(self) -> Iterator[sqlite3.Connection]:
-        db = sqlite3.connect(self.path, timeout=30)
-        db.row_factory = sqlite3.Row
-        try:
-            db.execute("BEGIN IMMEDIATE")
+        with self.database.transaction() as db:
             yield db
-            db.commit()
-        except BaseException:
-            db.rollback()
-            raise
-        finally:
-            db.close()
 
     @staticmethod
     def audit(db, event, repository_id=None, destination=None):

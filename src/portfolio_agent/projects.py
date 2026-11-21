@@ -1,4 +1,4 @@
-"""Local project decisions composed atomically with the existing simulated queue."""
+"""Project decisions composed atomically with the local or shared simulated queue."""
 
 import hashlib
 import json
@@ -12,6 +12,7 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from .commands import CommandError, PortfolioCommand, parse_authorized_command
 from .config import AccountName, AgentConfig, RepositoryName
+from .database import Database, LocalDatabase
 from .discovery import Registry, exclusion
 from .github import PublicRepository
 from .models import Snapshot, TaskState
@@ -52,15 +53,16 @@ class CommentContext(BaseModel):
 
 
 class ProjectCommands:
-    def __init__(self, config: AgentConfig):
+    def __init__(self, config: AgentConfig, *, database: Database | None = None):
         if config.discovery is None:
             raise ValueError("discovery configuration required")
         self.config = config
+        self.database = database or LocalDatabase(config.state_path)
         self.backup_path = None
         path = config.state_path
         # SQLite's backup API includes committed WAL data. Preserve existing state
         # before the first additive Phase 3 migration; never replace an old backup.
-        if path.exists():
+        if not self.database.is_shared and path.exists():
             with closing(sqlite3.connect(path, timeout=30)) as source:
                 exists = source.execute(
                     "SELECT 1 FROM sqlite_master WHERE type='table' AND name='project_schema'"
@@ -71,8 +73,8 @@ class ProjectCommands:
                     )
                     with closing(sqlite3.connect(self.backup_path)) as target:
                         source.backup(target)
-        self.registry = Registry(path)
-        self.store = SQLiteStateStore(path)
+        self.registry = Registry(path, database=self.database)
+        self.store = SQLiteStateStore(path, database=self.database)
         self.scheduler = Scheduler(self.store, config)
         with self.registry.transaction() as db:
             db.execute("CREATE TABLE IF NOT EXISTS project_schema (version INTEGER NOT NULL)")

@@ -100,15 +100,34 @@ The file path is fixed, branch names are restricted, and the existing fixed-host
 HTTPS adapter retains its redirect, timeout and response-size controls.
 
 Database bytes are bounded and checked against their SHA-256 and Git blob identity.
-They remain opaque in Phase 4a: no downloaded database is opened or restored into
-the runtime. The later materialization layer must validate SQLite integrity and
-application schema versions before executing policy. Checksums detect corruption;
+The storage layer treats them as opaque; Phase 4b's materialization layer validates
+SQLite integrity and application schema versions before executing policy. Checksums detect corruption;
 they are not a substitute for repository access controls. Treat backups and Git
 history as trusted application data and never include credentials in state.
 
 The read-only `shared-status` command does not upload local data or switch runtime
 storage. The conditional-write library uses an explicit previous blob SHA, stops
 on stale versions, and does not retry uncertain saves. Tokens need Contents write
-only on the chosen state repository for future write integration; existing Issue
-permissions do not grant that scope. Automatic Actions runs, remote migrations,
-dispatch and worker ownership are not enabled by this increment.
+only on the chosen state repository; existing Issue permissions do not grant that
+scope. Automatic Actions runs and dispatch are not enabled by this storage adapter.
+
+## Phase 4b validated shared runtime
+
+Shared mode requires explicit `--shared`; no shared read/save failure falls back to
+local state. Every unit of work uses a fresh temporary database, rejects unsupported
+table/column/key inventories, views, triggers, virtual tables, custom indexes,
+foreign keys and defaults, checks complete schema families and versions, runs
+SQLite integrity checks and validates core ownership/registry/project/receipt data.
+Trusted schema is disabled on connections. Source import uses a read-only SQLite
+backup and never changes the original database.
+
+Claims and side-effect reservations are published conditionally before execution
+or HTTP, and an expired claim cannot start a worker after a slow commit. Finish
+rechecks authoritative ownership and lease. A failed/uncertain save stops execution,
+does not emit success telemetry, and is not automatically replayed. Shared bootstrap
+refuses overwriting existing remote state. Local migration backups remain local;
+shared migrations preserve their preceding Git revision. The configured state
+repository and its history remain trusted confidential application data.
+
+Long-running worker heartbeat/cancellation and durable result artifacts remain
+Phase 4d work. Workers stay simulated; no publication or Actions workflow is enabled.

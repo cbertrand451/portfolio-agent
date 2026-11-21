@@ -9,6 +9,7 @@ from pydantic import ValidationError
 
 from .commands import CommandError
 from .config import AgentConfig
+from .database import SharedDatabase
 from .demo import initialize_demo
 from .discovery import Discovery, Registry
 from .github import GitHubClient, GitHubError
@@ -24,6 +25,9 @@ def parser() -> argparse.ArgumentParser:
     root = argparse.ArgumentParser(description="Portfolio Agent: simulation and public discovery")
     root.add_argument("--config", type=Path, help="JSON configuration file")
     root.add_argument("--state", type=Path, help="override the local SQLite path")
+    root.add_argument(
+        "--shared", action="store_true", help="explicitly use shared state; no local fallback"
+    )
     commands = root.add_subparsers(dest="command", required=True)
     enqueue = commands.add_parser("enqueue", help="register a task; does not approve execution")
     enqueue.add_argument("repository", help="owner/repository")
@@ -76,6 +80,15 @@ def parser() -> argparse.ArgumentParser:
     )
     deliveries.add_argument("--audit", action="store_true")
     commands.add_parser("shared-status", help="read configured private shared snapshot metadata")
+    bootstrap = commands.add_parser(
+        "shared-init", help="preview explicit shared bootstrap; --apply creates it"
+    )
+    source = bootstrap.add_mutually_exclusive_group(required=True)
+    source.add_argument(
+        "--source", type=Path, help="existing application database to copy consistently"
+    )
+    source.add_argument("--empty", action="store_true", help="initialize an empty task database")
+    bootstrap.add_argument("--apply", action="store_true")
     return root
 
 
@@ -85,20 +98,34 @@ def main(argv: list[str] | None = None) -> int:
     configure_logging()
     try:
         config = AgentConfig.load(args.config)
+        if args.shared and (
+            args.state is not None or args.command in {"demo-init", "shared-init", "shared-status"}
+        ):
+            raise ValueError("incompatible shared runtime options")
         if args.state is not None:
             config = AgentConfig.model_validate({**config.model_dump(), "state_path": args.state})
-        if args.command == "shared-status":
+        if args.command in {"shared-status", "shared-init"}:
             if config.shared_state is None:
                 raise ValueError("shared state configuration required")
             client = GitHubClient.from_environment(require_token=True)
-            result = GitHubSnapshotStore(config.shared_state, client).status()
+            backend = GitHubSnapshotStore(config.shared_state, client)
+            if args.command == "shared-status":
+                result = backend.status()
+            else:
+                result = SharedDatabase(backend).initialize(args.source, apply=args.apply)
             print(json.dumps(result, indent=2))
             return 0
+        database = None
+        if args.shared:
+            if config.shared_state is None:
+                raise ValueError("shared state configuration required")
+            client = GitHubClient.from_environment(require_token=True)
+            database = SharedDatabase(GitHubSnapshotStore(config.shared_state, client))
         if args.command in {"ingest-comment", "deliver-comment", "comment-deliveries"}:
             client = GitHubClient.from_environment(
                 require_token=args.command != "comment-deliveries"
             )
-            ingress = CommentIngress(config, client)
+            ingress = CommentIngress(config, client, database=database)
             if args.command == "comment-deliveries":
                 result = ingress.deliveries(audit=args.audit)
             else:
@@ -113,7 +140,7 @@ def main(argv: list[str] | None = None) -> int:
             if args.command == "demo-init":
                 result = initialize_demo(config)
             else:
-                service = ProjectCommands(config)
+                service = ProjectCommands(config, database=database)
                 if args.command == "projects":
                     result = service.projects()
                 elif args.command == "project-audit":
@@ -133,7 +160,7 @@ def main(argv: list[str] | None = None) -> int:
         if args.command in {"discover", "notify", "registry"}:
             if args.command != "registry" and config.discovery is None:
                 raise ValueError("discovery configuration required")
-            registry = Registry(config.state_path)
+            registry = Registry(config.state_path, database=database)
             if args.command == "registry":
                 result = registry.events() if args.audit else registry.records()
             else:
@@ -147,7 +174,7 @@ def main(argv: list[str] | None = None) -> int:
                     result = discovery.notify() if args.apply else discovery.plan()
             print(json.dumps(result, indent=2))
             return 0
-        scheduler = Scheduler(SQLiteStateStore(config.state_path), config)
+        scheduler = Scheduler(SQLiteStateStore(config.state_path, database=database), config)
         if args.command == "enqueue":
             result = scheduler.enqueue(
                 args.repository, args.key, priority=args.priority, fail_once=args.fail_once

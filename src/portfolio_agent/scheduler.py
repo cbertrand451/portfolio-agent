@@ -208,6 +208,10 @@ class Scheduler:
         task = self.claim()
         if task is None:
             return False
+        # A remote commit can take time. A once-valid claim must still be live
+        # before execution starts; finish() independently fences the result.
+        if task.lease_until is None or task.lease_until <= self.clock():
+            raise ValueError("worker claim expired before execution")
         try:
             result = (worker or SimulatedWorker()).execute(task)
         except Exception:

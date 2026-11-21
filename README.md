@@ -88,7 +88,8 @@ src/portfolio_agent/
   projects.py     Project lifecycle and atomic local command decisions
   demo.py         Isolated offline registry/Issue fixture
   ingress.py      REST-verified comment intake and durable response delivery
-  shared.py       Conditional private GitHub snapshot storage (runtime integration pending)
+  shared.py       Conditional private GitHub snapshot storage
+  database.py     Local/shared whole-database transactions and validated bootstrap
 examples/         Non-secret example configuration
 tests/            Deterministic unit and local integration tests
 docs/             Architecture, state machine, security, and roadmap
@@ -140,10 +141,13 @@ listener or Actions dispatcher yet. See the [command contract](docs/issue-comman
 
 Phase 4a adds a bounded private GitHub snapshot backend with conditional writes,
 checksums and conservative recovery after ambiguous saves. `shared-status` is an
-explicit read-only inspection command. Existing runtime commands still use local
-SQLite; no state is automatically uploaded. See [Phase 4 orchestration](docs/orchestration.md).
+explicit read-only inspection command. Phase 4b connects all application tables to
+an opt-in `--shared` runtime, with validated `shared-init` bootstrap, no local
+fallback, conditional commits and fenced worker claims. Local SQLite remains the
+default; no state is automatically uploaded. Follow [shared runtime setup and
+testing](docs/shared-runtime.md) and the [Phase 4 plan](docs/orchestration.md).
 
-Planned: shared runtime integration, automatic event dispatch,
+Planned: automatic event dispatch,
 cross-runner locking,
 and robust recovery (4); analysis (5); local LLM adapters and benchmarks (6);
 case-study pages (7); pixel-art scenes and asset approvals (8); gallery cards (9); PR publishing

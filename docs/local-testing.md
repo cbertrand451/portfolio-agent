@@ -143,4 +143,15 @@ The shared snapshot contract and HTTP adapter can be tested without credentials:
 Tests simulate independent writers, stale revisions, timeout recovery and corrupted
 state. They do not create a remote state repository or upload your local database.
 See [Phase 4 orchestration](orchestration.md) for the read-only `shared-status`
-command and the remaining runtime integration/dispatch work.
+command and the remaining dispatch work.
+
+## Phase 4b shared runtime tests
+
+```powershell
+& $python -m pytest tests/test_database.py tests/test_shared.py -v
+```
+
+These add complete cross-runner database and worker-ownership tests without
+credentials or live GitHub writes. Follow [shared runtime setup](shared-runtime.md)
+for explicit import/bootstrap and `--shared` operations. Existing local demo
+commands remain local and unchanged; `demo-init` cannot run in shared mode.

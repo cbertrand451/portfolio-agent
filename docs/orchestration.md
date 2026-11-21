@@ -2,16 +2,18 @@
 
 ## Status and implementation sequence
 
-Phase 4a implements the shared snapshot storage contract and its GitHub adapter.
-It is tested with independent clients and mocked transport. It is not yet connected
-to the runtime: discovery, decisions, replies and workers still use local SQLite.
-No repository, branch, token, remote state file or Actions dispatcher is provisioned
-by this increment. No local state is automatically uploaded.
+Phases 4a and 4b implement shared snapshot storage and an opt-in whole-database
+runtime. Independent clients and mocked transport exercise discovery, decisions,
+replies and simulated worker claims against the same remote image. Local SQLite
+remains the default; `--shared` selects shared runtime explicitly. No repository,
+branch, token or Actions dispatcher is provisioned. Bootstrap/import is an explicit
+previewed operation and never replaces existing remote state. See
+[shared runtime testing and setup](shared-runtime.md).
 
 | Increment | Deliverable | Status |
 | --- | --- | --- |
 | 4a | Bounded, versioned shared snapshots; conditional saves; ambiguous-write handling | Implemented; remote deployment untested |
-| 4b | Remote unit of work for all SQLite tables; verified materialization; fenced claims and command/reply integration | Next |
+| 4b | Remote unit of work for all SQLite tables; verified materialization; fenced claims and command/reply integration | Implemented opt-in; live deployment untested |
 | 4c | Atomic dispatch outbox, generation-aware wakeups, retries and scheduled reconciliation | Planned |
 | 4d | Lease renewal, bounded worker execution, immutable checkpoint artifacts and recovery drills | Planned |
 
@@ -52,7 +54,8 @@ A missing file is represented explicitly with no revision or database; no empty
 application state is invented. An inaccessible repository, missing branch,
 corrupt payload, wrong checksum, unexpected file type/path or unsupported envelope
 version fails closed. The adapter verifies the Git blob SHA as well as the database
-checksum. Remote bytes are not executed or restored by Phase 4a.
+checksum. The storage adapter treats bytes as opaque; Phase 4b validates SQLite
+and application schemas before materializing them for policy execution.
 
 `compare_and_swap(previous, database)` includes the previous blob SHA when updating
 the Contents file. Creation omits that field; it does not mean force-overwrite.
@@ -81,7 +84,7 @@ error text is a fixed safe code. A successful shared claim commit must be confir
 before starting an expensive worker or any side effect. This backend does not
 claim exactly-once HTTP effects or long-term database scalability.
 
-## Configure and inspect without changing runtime storage
+## Configure and inspect without selecting shared runtime
 
 Existing configuration remains valid. The optional non-secret setting is:
 
@@ -108,9 +111,10 @@ cd C:\Users\12248\OneDrive\Desktop\DataScienceProjects\portfolio_agent\portfolio
 
 This makes remote reads only. It returns existence, revision, operation ID and
 database byte count, never database contents. `runtime_backend: local_sqlite`
-explicitly reports that existing commands still use local state. Setting
-`shared_state` alone does not switch them. There is no upload/import command in
-Phase 4a: uploading a stale local database over newer decisions would be unsafe.
+reports the default mode. Setting `shared_state` alone does not switch commands;
+select `--shared` for runtime operations. Phase 4b adds explicit `shared-init`
+bootstrap/import with preview and `--apply`, which refuses to replace existing
+remote state. Follow [shared runtime setup](shared-runtime.md) before cutover.
 
 Test the backend entirely offline:
 
@@ -122,11 +126,11 @@ Tests exercise competing creates/updates, stale versions, repeated bytes,
 timeouts before/after commit, superseded writes, inaccessible state, privacy
 checks, corruption/size bounds, safe errors and the read-only CLI.
 
-## Phase 4b: compose the whole application transaction
+## Phase 4b: compose the whole application transaction (implemented)
 
-Introduce an injectable database/unit-of-work boundary used by both Registry and
-SQLiteStateStore, including constructors and migrations. Retain the local backend.
-The remote implementation must:
+The injectable `Database` boundary is used by Registry and SQLiteStateStore,
+including constructors and migrations. `LocalDatabase` retains local operation;
+`SharedDatabase` provides isolated work copies and conditional remote commits:
 
 1. Load one shared revision and materialize its image into a fresh isolated work
    file. Validate SQLite integrity, trusted schema inventory, and all supported
@@ -149,7 +153,7 @@ automatically. Existing notification/reply reservations must themselves commit t
 shared storage before their remote HTTP operations. Constructor migrations and
 read-only operations must not produce needless remote commits.
 
-Acceptance: two isolated runtime instances share all Phase 1–3 state; one wins a
+Acceptance is exercised by tests: two isolated runtime instances share all Phase 1–3 state; one wins a
 worker claim, stale finish results are fenced, and interrupted decisions/replies
 recover without lost or duplicate work. Tests must cover rollback, schema upgrades,
 corruption and conflicts across application and remote commit boundaries.
