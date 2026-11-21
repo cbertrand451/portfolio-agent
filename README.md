@@ -83,6 +83,9 @@ src/portfolio_agent/
   cli.py          Local command interface
   github.py       Bounded public GitHub REST adapter
   discovery.py    Repository registry and duplicate-safe approval Issues
+  commands.py     Strict command parsing and explicit user allowlist
+  projects.py     Project lifecycle and atomic local command decisions
+  demo.py         Isolated offline registry/Issue fixture
 examples/         Non-secret example configuration
 tests/            Deterministic unit and local integration tests
 docs/             Architecture, state machine, security, and roadmap
@@ -123,12 +126,13 @@ exclusions, stable-ID registry persistence, previewed Issue requests, durable
 notification reservations, reconciliation after ambiguous failures, and mocked
 GitHub adapter/integration tests.
 
-Phase 3 has started with an offline command parser, explicit user allowlist, and
-independent case-study/card target rules. These library functions do not process
-GitHub events or change task/project state yet. See the [command contract and
-next increments](docs/issue-commands.md).
+Phase 3 now includes the command parser, explicit user allowlist, persistent project
+decisions, replay protection, scoped simulated tasks, and atomic decision/enqueue/audit
+commits. Try the [Windows testing walkthrough](docs/local-testing.md) for automated
+checks and an isolated interactive demo. GitHub comments do not trigger work yet;
+see the [command contract and next increments](docs/issue-commands.md).
 
-Planned: persistent authorized Issue decisions and event processing (3);
+Planned: authenticated GitHub event processing and responses (3);
 shared durable storage, automatic dispatch,
 cross-runner locking,
 and robust recovery (4); analysis (5); local LLM adapters and benchmarks (6);

@@ -81,7 +81,8 @@ and authorization. Repository analysis will read bounded data without executing
 source. LLM providers (Ollama, llama.cpp, mock) will return schema-validated,
 untrusted data through a separate execution interface. Publishing will consume
 approved artifacts and create reviewable PRs under an explicit output contract.
-Case study and gallery card tasks will be independent. No website code is generated.
+Case study and gallery card tasks have independent persisted target scopes in
+Phase 3b; execution remains simulated. No website code is generated.
 
 ## Phase 2 discovery boundary
 
@@ -95,3 +96,18 @@ Issue creation uses a committed local reservation and remote marker reconciliati
 Ambiguous requests remain blocked from automatic re-creation. This is a conservative
 single-machine delivery protocol, not a distributed queue or exactly-once remote
 transaction. Read [discovery](discovery.md) for operational limits and recovery.
+
+## Phase 3 local command boundary
+
+`ProjectCommands` authenticates no remote event. Its trusted local CLI takes an
+explicit actor, applies the allowlist, resolves the linked Issue in the registry,
+and validates lifecycle decisions. Comment identity, project state, task enqueue
+and initial approval, scope metadata and audits commit in one SQLite transaction.
+Scheduler snapshot composition reuses existing validation and transition rules.
+No external dispatch or outbox is needed for this local atomic operation. Phase 4
+must still solve durable remote state and wakeups.
+
+Separate versioned project tables preserve Phase 1 and Phase 2 schemas. A SQLite
+backup precedes first migration of an existing database. Project status/commands
+observe simulation progress and record a draft; completion cannot publish anything.
+See [Issue commands](issue-commands.md) for replay and cancellation semantics.

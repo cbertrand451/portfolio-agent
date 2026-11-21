@@ -38,20 +38,27 @@ class SQLiteStateStore:
             )
 
     @contextmanager
+    def snapshot_in(self, connection: sqlite3.Connection) -> Iterator[Snapshot]:
+        """Edit the snapshot inside an existing transaction; caller owns commit/rollback."""
+        if not connection.in_transaction:
+            raise ValueError("snapshot requires an active transaction")
+        row = connection.execute("SELECT payload FROM state WHERE id = 1").fetchone()
+        if row is None:
+            raise ValueError("missing state snapshot")
+        snapshot = Snapshot.model_validate_json(row[0])
+        yield snapshot
+        validated = Snapshot.model_validate(snapshot.model_dump())
+        connection.execute(
+            "UPDATE state SET payload = ? WHERE id = 1", (validated.model_dump_json(),)
+        )
+
+    @contextmanager
     def transaction(self) -> Iterator[Snapshot]:
         connection = sqlite3.connect(self.path, timeout=30)
         try:
             connection.execute("BEGIN IMMEDIATE")
-            row = connection.execute("SELECT payload FROM state WHERE id = 1").fetchone()
-            if row is None:
-                raise ValueError("missing state snapshot")
-            snapshot = Snapshot.model_validate_json(row[0])
-            yield snapshot
-            # Revalidate nested mutations before persisting; never reset corrupt state silently.
-            validated = Snapshot.model_validate(snapshot.model_dump())
-            connection.execute(
-                "UPDATE state SET payload = ? WHERE id = 1", (validated.model_dump_json(),)
-            )
+            with self.snapshot_in(connection) as snapshot:
+                yield snapshot
             connection.commit()
         except BaseException:
             connection.rollback()

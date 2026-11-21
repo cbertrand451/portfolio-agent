@@ -7,10 +7,13 @@ from pathlib import Path
 
 from pydantic import ValidationError
 
+from .commands import CommandError
 from .config import AgentConfig
+from .demo import initialize_demo
 from .discovery import Discovery, Registry
 from .github import GitHubClient, GitHubError
 from .logging import configure_logging
+from .projects import CommentContext, ProjectCommands
 from .scheduler import Scheduler
 from .store import SQLiteStateStore
 
@@ -41,6 +44,20 @@ def parser() -> argparse.ArgumentParser:
     registry.add_argument(
         "--audit", action="store_true", help="show discovery and notification audit"
     )
+    commands.add_parser(
+        "demo-init", help="create a fresh offline demo registry and synthetic Issue"
+    )
+    commands.add_parser("projects", help="show project lifecycles and scoped simulated tasks")
+    commands.add_parser("project-audit", help="show committed project decisions")
+    comment = commands.add_parser(
+        "command", help="apply a trusted local comment; does not authenticate GitHub events"
+    )
+    comment.add_argument("--issue", type=int, required=True)
+    comment.add_argument("--comment-id", type=int, required=True)
+    comment.add_argument(
+        "--actor", required=True, help="trusted local test actor, not authentication"
+    )
+    comment.add_argument("--body", required=True)
     return root
 
 
@@ -52,6 +69,27 @@ def main(argv: list[str] | None = None) -> int:
         config = AgentConfig.load(args.config)
         if args.state is not None:
             config = AgentConfig.model_validate({**config.model_dump(), "state_path": args.state})
+        if args.command in {"demo-init", "command", "projects", "project-audit"}:
+            if args.command == "demo-init":
+                result = initialize_demo(config)
+            else:
+                service = ProjectCommands(config)
+                if args.command == "projects":
+                    result = service.projects()
+                elif args.command == "project-audit":
+                    result = service.audit()
+                else:
+                    result = service.process(
+                        CommentContext(
+                            destination=config.discovery.issue_repository,
+                            issue_number=args.issue,
+                            comment_id=args.comment_id,
+                            verified_actor=args.actor,
+                        ),
+                        args.body,
+                    )
+            print(json.dumps(result, indent=2))
+            return 0
         if args.command in {"discover", "notify", "registry"}:
             if args.command != "registry" and config.discovery is None:
                 raise ValueError("discovery configuration required")
@@ -83,6 +121,8 @@ def main(argv: list[str] | None = None) -> int:
         else:
             result = [event.model_dump(mode="json") for event in scheduler.snapshot().audit]
         print(json.dumps(result, indent=2))
+    except CommandError as error:
+        root.exit(2, f"error: {error}\n")
     except GitHubError as error:
         root.exit(
             2, f"error: {error}; inspect registry and retry reconciliation after resolving access\n"

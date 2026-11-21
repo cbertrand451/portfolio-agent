@@ -8,7 +8,7 @@ specification; existing functionality is preserved.
 | --- | --- | --- |
 | 1 | Local scaffold, architecture, typed configuration/state, simulated scheduler, transactional store, tests, CLI, CI | Implemented for review |
 | 2 | Public repository discovery (including empty repositories), durable registry, duplicate-safe approval Issues | Implemented for review |
-| 3 | Deterministic Issue commands, authorized users, decisions and audit | Started: offline parser, allowlist and target contract; event processing pending |
+| 3 | Deterministic Issue commands, authorized users, decisions and audit | Local parser, authorization, persistent decisions and atomic simulated enqueue implemented; GitHub ingress/responses pending |
 | 4 | Shared durable queue, distributed locking, checkpoint artifacts, dispatch/reconciliation, lost-wakeup protection | Planned |
 | 5 | Deterministic bounded repository analysis, no code execution | Planned |
 | 6 | Ollama/llama.cpp/mock provider contract, schemas, compact model benchmarks | Planned |

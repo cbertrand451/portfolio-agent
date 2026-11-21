@@ -1,0 +1,11 @@
+{
+  "state_path": ".portfolio-agent/commands-demo.sqlite3",
+  "discovery": {
+    "account": "demo",
+    "source_repository": "demo/agent",
+    "issue_repository": "demo/approvals"
+  },
+  "issue_commands": {
+    "authorized_users": ["demo-owner"]
+  }
+}

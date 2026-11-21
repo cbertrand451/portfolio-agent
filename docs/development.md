@@ -35,3 +35,10 @@ to fix a schema error without preserving a backup. For a disposable demo only,
 choose a new `--state` path to start fresh. Structured stderr logs supplement the
 transactional database audit. Inspect `status` and `audit` for normal debugging;
 the CLI suppresses raw validation/exception text to avoid echoing sensitive input.
+
+Phase 3's separate project tables use an additive versioned migration with an
+automatic SQLite backup before first migration of an existing database. The task
+snapshot and discovery versions remain unchanged. Project command tests exercise
+atomic decisions/enqueue/audit, concurrent processors, rollback, replay conflicts,
+backup preservation and the trusted local CLI. Follow [local testing](local-testing.md)
+for the isolated PowerShell demo. No real GitHub comment is consumed yet.

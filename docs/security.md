@@ -49,4 +49,18 @@ Keep one durable local database and its backups protected. Notifications reserve
 their identity before posting; uncertain outcomes require reconciliation. Never
 erase a reservation/database just to retry a POST. Independent databases cannot
 provide cross-machine duplicate prevention. Private repositories, automatic
-dispatch, authorization of Issue commands, and self-generation remain out of scope.
+dispatch, remote Issue command processing, and self-generation remain out of scope.
+
+## Phase 3 trusted local decisions
+
+The command service now requires an explicit user allowlist and binds decisions to
+a persisted linked approval Issue. It rechecks current repository eligibility,
+rejects comment identity conflicts, and commits state, queue and audits atomically.
+The local `command --actor` flag is trusted operator input, not authentication.
+Do not expose this CLI as a remote endpoint or accept actor values from unverified
+payloads. GitHub event provenance and author verification remain Phase 3c work.
+
+No Phase 3 command authorizes publication. Defer/ignore preserve outputs and cannot
+interrupt running work. Phase 3 migration backups contain local state; protect
+them along with the live database. The offline demo uses synthetic metadata and
+never contacts GitHub or modifies real notification reservations.

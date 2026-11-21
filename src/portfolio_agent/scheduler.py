@@ -81,44 +81,62 @@ class Scheduler:
         self, repository: str, key: str, *, priority: int = 0, fail_once: bool = False
     ) -> Task:
         with self._transaction() as snapshot:
-            for task in snapshot.tasks.values():
-                if (
-                    task.repository.casefold() == repository.casefold()
-                    and task.idempotency_key == key
-                ):
-                    if task.priority != priority or task.fail_once != fail_once:
-                        raise ValueError("idempotency key reused with different options")
-                    return task.model_copy(deep=True)
-            task = Task(
-                id=str(uuid4()),
-                repository=repository,
-                idempotency_key=key,
-                sequence=len(snapshot.tasks),
-                priority=priority,
-                fail_once=fail_once,
+            return self.enqueue_in_snapshot(
+                snapshot, repository, key, priority=priority, fail_once=fail_once
             )
-            snapshot.tasks[task.id] = task
-            self._event(snapshot, task, "enqueued", "local-user")
-            return task.model_copy(deep=True)
+
+    def enqueue_in_snapshot(
+        self,
+        snapshot: Snapshot,
+        repository: str,
+        key: str,
+        *,
+        priority: int = 0,
+        fail_once: bool = False,
+        actor: str = "local-user",
+    ) -> Task:
+        """Compose enqueue with another state change in the caller's transaction."""
+        for task in snapshot.tasks.values():
+            if task.repository.casefold() == repository.casefold() and task.idempotency_key == key:
+                if task.priority != priority or task.fail_once != fail_once:
+                    raise ValueError("idempotency key reused with different options")
+                return task.model_copy(deep=True)
+        task = Task(
+            id=str(uuid4()),
+            repository=repository,
+            idempotency_key=key,
+            sequence=len(snapshot.tasks),
+            priority=priority,
+            fail_once=fail_once,
+        )
+        snapshot.tasks[task.id] = task
+        self._event(snapshot, task, "enqueued", actor)
+        return task.model_copy(deep=True)
 
     def decide(self, task_id: str, decision: str, actor: str = "local-user") -> Task:
         """Trusted local CLI only; remote caller authorization belongs in Phase 3."""
         with self._transaction() as snapshot:
-            task = snapshot.tasks[task_id]
-            if decision == "ready" and task.state == TaskState.QUEUED:
-                self._transition(snapshot, task, TaskState.READY, "initial_approval", actor)
-            elif decision == "approve" and task.state == TaskState.WAITING_FOR_USER:
-                self._transition(snapshot, task, TaskState.READY, "stage_approved", actor)
-            elif decision == "reject" and task.state in {
-                TaskState.QUEUED,
-                TaskState.READY,
-                TaskState.WAITING_FOR_USER,
-                TaskState.RETRY_PENDING,
-            }:
-                self._transition(snapshot, task, TaskState.CANCELLED, "rejected", actor)
-            else:
-                raise ValueError(f"cannot {decision} a task in {task.state}")
-            return task.model_copy(deep=True)
+            return self.decide_in_snapshot(snapshot, task_id, decision, actor)
+
+    def decide_in_snapshot(
+        self, snapshot: Snapshot, task_id: str, decision: str, actor: str = "local-user"
+    ) -> Task:
+        """Compose a validated decision in the caller's transaction; emit no logs yet."""
+        task = snapshot.tasks[task_id]
+        if decision == "ready" and task.state == TaskState.QUEUED:
+            self._transition(snapshot, task, TaskState.READY, "initial_approval", actor)
+        elif decision == "approve" and task.state == TaskState.WAITING_FOR_USER:
+            self._transition(snapshot, task, TaskState.READY, "stage_approved", actor)
+        elif decision == "reject" and task.state in {
+            TaskState.QUEUED,
+            TaskState.READY,
+            TaskState.WAITING_FOR_USER,
+            TaskState.RETRY_PENDING,
+        }:
+            self._transition(snapshot, task, TaskState.CANCELLED, "rejected", actor)
+        else:
+            raise ValueError(f"cannot {decision} a task in {task.state}")
+        return task.model_copy(deep=True)
 
     def _retry(self, snapshot: Snapshot, task: Task, reason: str) -> None:
         task.last_error = reason  # Fixed safe error codes; never exception text.
