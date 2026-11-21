@@ -2,12 +2,14 @@
 
 import sqlite3
 from collections.abc import Iterator
-from contextlib import AbstractContextManager, contextmanager
+from contextlib import AbstractContextManager, closing, contextmanager
 from pathlib import Path
 from typing import Protocol
+from uuid import uuid4
 
 from .database import Database, LocalDatabase
 from .models import Snapshot
+from .outbox import ensure_outbox, sync_wakeups
 
 
 class StateStore(Protocol):
@@ -29,6 +31,15 @@ class SQLiteStateStore:
     def __init__(self, path: Path, *, database: Database | None = None):
         self.path = path
         self.database = database or LocalDatabase(path)
+        if not self.database.is_shared and path.exists():
+            with closing(sqlite3.connect(path, timeout=30)) as original:
+                exists = original.execute(
+                    "SELECT 1 FROM sqlite_master WHERE type='table' AND name='dispatch_schema'"
+                ).fetchone()
+                if not exists:
+                    backup = path.with_name(f"{path.name}.before-dispatch-{uuid4().hex}.sqlite3")
+                    with closing(sqlite3.connect(backup)) as target:
+                        original.backup(target)
         with self.database.transaction() as connection:
             connection.execute(
                 "CREATE TABLE IF NOT EXISTS state "
@@ -37,6 +48,7 @@ class SQLiteStateStore:
             connection.execute(
                 "INSERT OR IGNORE INTO state VALUES (1, ?)", (Snapshot().model_dump_json(),)
             )
+            ensure_outbox(connection)
 
     @contextmanager
     def snapshot_in(self, connection: sqlite3.Connection) -> Iterator[Snapshot]:
@@ -54,6 +66,7 @@ class SQLiteStateStore:
             connection.execute(
                 "UPDATE state SET payload = ? WHERE id = 1", (validated.model_dump_json(),)
             )
+            sync_wakeups(connection, Snapshot.model_validate_json(before), validated)
 
     @contextmanager
     def transaction(self) -> Iterator[Snapshot]:

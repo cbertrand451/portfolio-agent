@@ -270,7 +270,7 @@ def test_bootstrap_is_previewed_and_refuses_to_replace_existing_state(tmp_path):
     assert database.initialize(None)["status"] == "preview"
     assert backend.saves == 0
     result = database.initialize(None, apply=True)
-    assert result["tables"] == ["state"]
+    assert result["tables"] == ["dispatch_audit", "dispatch_queue", "dispatch_schema", "state"]
     prior = backend.load()
     with pytest.raises(SharedStateError, match="already_initialized"):
         database.initialize(None, apply=True)

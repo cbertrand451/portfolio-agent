@@ -18,6 +18,8 @@ class Opener:
         reply = next(self.replies)
         if isinstance(reply, Exception):
             raise reply
+        if isinstance(reply, io.BytesIO):
+            return reply
         return io.BytesIO(json.dumps(reply).encode())
 
 
@@ -242,3 +244,64 @@ def test_shared_state_endpoints_use_explicit_branch_and_file_sha():
     }
     with pytest.raises(GitHubError, match="github_token_required"):
         GitHubClient().update_state_file("owner/state", "portfolio-agent-state", "x", "x", None)
+
+
+class NoContent(io.BytesIO):
+    status = 204
+
+
+def test_workflow_dispatch_accepts_legacy_no_content_and_verified_run_response():
+    api = client(
+        NoContent(b""),
+        {
+            "workflow_run_id": 91,
+            "run_url": "https://api.github.com/repos/owner/agent/actions/runs/91",
+            "html_url": "https://github.com/owner/agent/actions/runs/91",
+        },
+    )
+    api.dispatch_workflow("owner/agent", "portfolio-worker.yml", "develop", 7)
+    api.dispatch_workflow("owner/agent", "portfolio-worker.yml", "develop", 7)
+    assert len(api._opener.requests) == 2
+    request = api._opener.requests[0][0]
+    assert (
+        request.full_url
+        == "https://api.github.com/repos/owner/agent/actions/workflows/portfolio-worker.yml/dispatches"
+    )
+    assert json.loads(request.data) == {"ref": "develop", "inputs": {"generation": "7"}}
+    assert request.method == "POST"
+    with pytest.raises(GitHubError, match="github_token_required"):
+        GitHubClient().dispatch_workflow("owner/agent", "portfolio-worker.yml", "develop", 7)
+
+
+@pytest.mark.parametrize(
+    "reply",
+    [
+        None,
+        {},
+        {"workflow_run_id": True},
+        {"workflow_run_id": 91, "run_url": "https://evil.example", "html_url": "secret"},
+    ],
+)
+def test_invalid_dispatch_response_is_not_treated_as_confirmed(reply):
+    with pytest.raises(GitHubError, match="github_invalid_response"):
+        client(reply).dispatch_workflow("owner/agent", "portfolio-worker.yml", "develop", 7)
+
+
+def test_separate_state_and_dispatch_credentials_keep_legacy_fallback(monkeypatch):
+    monkeypatch.setenv("GITHUB_TOKEN", "legacy-test-token")
+    monkeypatch.setenv("PORTFOLIO_STATE_TOKEN", "state-test-token")
+    monkeypatch.setenv("PORTFOLIO_DISPATCH_TOKEN", "dispatch-test-token")
+    for variable, expected in [
+        ("GITHUB_TOKEN", "legacy-test-token"),
+        ("PORTFOLIO_STATE_TOKEN", "state-test-token"),
+        ("PORTFOLIO_DISPATCH_TOKEN", "dispatch-test-token"),
+    ]:
+        api = GitHubClient.from_environment(require_token=True, token_variable=variable)
+        api._opener = Opener([{}])
+        api._request("GET", "/example")
+        assert api._opener.requests[0][0].get_header("Authorization") == f"Bearer {expected}"
+    monkeypatch.delenv("PORTFOLIO_STATE_TOKEN")
+    api = GitHubClient.from_environment(require_token=True, token_variable="PORTFOLIO_STATE_TOKEN")
+    api._opener = Opener([{}])
+    api._request("GET", "/example")
+    assert api._opener.requests[0][0].get_header("Authorization") == "Bearer legacy-test-token"

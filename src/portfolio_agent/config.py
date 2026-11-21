@@ -52,6 +52,21 @@ class SharedStateConfig(BaseModel):
     )
 
 
+class DispatchConfig(BaseModel):
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    repository: RepositoryName
+    workflow: str = Field(
+        default="portfolio-worker.yml", pattern=r"^[A-Za-z0-9][A-Za-z0-9_-]{0,70}\.ya?ml$"
+    )
+    ref: str = Field(pattern=r"^[A-Za-z0-9][A-Za-z0-9_-]{0,62}$")
+    max_attempts: int = Field(default=5, ge=1, le=20)
+    retry_base_seconds: int = Field(default=30, ge=1, le=3600)
+    retry_cap_seconds: int = Field(default=3600, ge=1, le=86400)
+    lease_seconds: int = Field(default=180, ge=1, le=3600)
+    redispatch_seconds: int = Field(default=600, ge=1, le=86400)
+
+
 class AgentConfig(BaseModel):
     model_config = ConfigDict(extra="forbid", frozen=True)
 
@@ -64,6 +79,7 @@ class AgentConfig(BaseModel):
     discovery: DiscoveryConfig | None = None
     issue_commands: IssueCommandsConfig = Field(default_factory=IssueCommandsConfig)
     shared_state: SharedStateConfig | None = None
+    dispatch: DispatchConfig | None = None
 
     @classmethod
     def load(cls, path: Path | None = None) -> "AgentConfig":

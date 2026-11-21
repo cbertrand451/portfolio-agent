@@ -9,9 +9,10 @@ from pydantic import ValidationError
 
 from .commands import CommandError
 from .config import AgentConfig
-from .database import SharedDatabase
+from .database import LocalDatabase, SharedDatabase
 from .demo import initialize_demo
 from .discovery import Discovery, Registry
+from .dispatch import Dispatcher
 from .github import GitHubClient, GitHubError
 from .ingress import CommentIngress, CommentRef
 from .logging import configure_logging
@@ -89,6 +90,19 @@ def parser() -> argparse.ArgumentParser:
     )
     source.add_argument("--empty", action="store_true", help="initialize an empty task database")
     bootstrap.add_argument("--apply", action="store_true")
+    dispatch = commands.add_parser(
+        "dispatch",
+        aliases=["reconcile"],
+        help="preview dispatch/reconciliation; --apply sends work",
+    )
+    dispatch.add_argument("--apply", action="store_true")
+    dispatch.add_argument(
+        "--retry-exhausted", action="store_true", help="explicitly reset an exhausted wakeup"
+    )
+    status = commands.add_parser(
+        "dispatch-status", help="inspect durable wakeups without dispatching"
+    )
+    status.add_argument("--audit", action="store_true")
     return root
 
 
@@ -107,7 +121,9 @@ def main(argv: list[str] | None = None) -> int:
         if args.command in {"shared-status", "shared-init"}:
             if config.shared_state is None:
                 raise ValueError("shared state configuration required")
-            client = GitHubClient.from_environment(require_token=True)
+            client = GitHubClient.from_environment(
+                require_token=True, token_variable="PORTFOLIO_STATE_TOKEN"
+            )
             backend = GitHubSnapshotStore(config.shared_state, client)
             if args.command == "shared-status":
                 result = backend.status()
@@ -119,8 +135,26 @@ def main(argv: list[str] | None = None) -> int:
         if args.shared:
             if config.shared_state is None:
                 raise ValueError("shared state configuration required")
-            client = GitHubClient.from_environment(require_token=True)
+            client = GitHubClient.from_environment(
+                require_token=True, token_variable="PORTFOLIO_STATE_TOKEN"
+            )
             database = SharedDatabase(GitHubSnapshotStore(config.shared_state, client))
+        if args.command in {"dispatch", "reconcile", "dispatch-status"}:
+            apply = getattr(args, "apply", False)
+            retry = getattr(args, "retry_exhausted", False)
+            if (apply and not args.shared) or (retry and not apply):
+                raise ValueError("dispatch writes require --shared and retry requires --apply")
+            client = GitHubClient.from_environment(
+                require_token=apply, token_variable="PORTFOLIO_DISPATCH_TOKEN"
+            )
+            dispatcher = Dispatcher(config, database or LocalDatabase(config.state_path), client)
+            result = (
+                dispatcher.apply(retry_exhausted=retry)
+                if apply
+                else dispatcher.preview(audit=getattr(args, "audit", False))
+            )
+            print(json.dumps(result, indent=2))
+            return 0
         if args.command in {"ingest-comment", "deliver-comment", "comment-deliveries"}:
             client = GitHubClient.from_environment(
                 require_token=args.command != "comment-deliveries"

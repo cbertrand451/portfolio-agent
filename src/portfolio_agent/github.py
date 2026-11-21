@@ -73,8 +73,10 @@ class GitHubClient:
         self._opener = build_opener(NoRedirects())
 
     @classmethod
-    def from_environment(cls, *, require_token: bool = False) -> "GitHubClient":
-        token = os.environ.get("GITHUB_TOKEN") or None
+    def from_environment(
+        cls, *, require_token: bool = False, token_variable: str = "GITHUB_TOKEN"
+    ) -> "GitHubClient":
+        token = os.environ.get(token_variable) or os.environ.get("GITHUB_TOKEN") or None
         if require_token and not token:
             raise GitHubError("github_token_required")
         return cls(token)
@@ -97,7 +99,12 @@ class GitHubClient:
                 payload = response.read(4_000_001)
                 if len(payload) > 4_000_000:
                     raise GitHubError("github_response_too_large")
-                return json.loads(payload)
+                if getattr(response, "status", None) == 204 and not payload:
+                    return None
+                parsed = json.loads(payload)
+                if parsed is None:
+                    raise GitHubError("github_invalid_response")
+                return parsed
         except HTTPError as error:
             limited = error.code == 429 or (
                 error.code == 403
@@ -211,3 +218,26 @@ class GitHubClient:
         if previous_sha is not None:
             body["sha"] = previous_sha
         return self._request("PUT", f"/repos/{repository}/contents/state/snapshot.json", body)
+
+    def dispatch_workflow(
+        self, repository: RepositoryName, workflow: str, ref: str, generation: int
+    ) -> None:
+        if not self._token:
+            raise GitHubError("github_token_required")
+        result = self._request(
+            "POST",
+            f"/repos/{repository}/actions/workflows/{workflow}/dispatches",
+            {"ref": ref, "inputs": {"generation": str(generation)}},
+        )
+        if result is not None:
+            # Newer API responses include a run identity; older versions use 204.
+            run_id = result.get("workflow_run_id") if isinstance(result, dict) else None
+            if (
+                type(run_id) is not int
+                or run_id <= 0
+                or result.get("run_url")
+                != f"https://api.github.com/repos/{repository}/actions/runs/{run_id}"
+                or result.get("html_url")
+                != f"https://github.com/{repository}/actions/runs/{run_id}"
+            ):
+                raise GitHubError("github_invalid_response")

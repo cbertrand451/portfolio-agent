@@ -29,7 +29,10 @@ Use an existing private, non-fork, unarchived state repository and dedicated bra
 as described in [orchestration](orchestration.md). The adapter does not create or
 change them. Add its `shared_state` settings alongside your existing discovery and
 allowlist settings in a separate local config, such as `shared.local.json`.
-Keep credentials in `GITHUB_TOKEN`, not configuration or command arguments.
+Keep credentials in environment/session secrets, not configuration or command
+arguments. The state client prefers `PORTFOLIO_STATE_TOKEN`, dispatch prefers
+`PORTFOLIO_DISPATCH_TOKEN`, and Issue operations use `GITHUB_TOKEN`; state/dispatch
+fall back to `GITHUB_TOKEN` for compatibility. Prefer separate scoped credentials.
 
 For shared saves, the token needs metadata read and Contents read/write on the
 private state repository. Discovery/reply operations still need their separate
@@ -144,9 +147,9 @@ is not automatically repeated even when no POST actually occurred; reconcile usi
 the existing [discovery](discovery.md) and [reply recovery](github-commands.md)
 procedures against shared state. No exactly-once external HTTP guarantee is made.
 
-## Next increment
+## Dispatch and next increment
 
-Phase 4c will atomically persist dispatch intents and queue generations, then add
-dispatch/reconciliation so committed work survives missed wakeups and duplicate
-workflow starts. Shared storage and ownership are prerequisites, not an automatic
-Actions deployment by themselves.
+Phase 4c now persists task-wakeup generations atomically and adds explicit dispatch
+and reconciliation. Follow [dispatch testing](dispatch.md) for preview/apply,
+bounded retry and inactive Actions templates. Nothing is activated automatically.
+Phase 4d will add long-running worker renewal/cancellation and durable result artifacts.

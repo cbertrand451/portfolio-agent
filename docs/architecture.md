@@ -155,3 +155,26 @@ reply reservations likewise commit to shared storage before HTTP. Bootstrap/impo
 is explicit and refuses established remote state. All existing schema versions are
 preserved; shared migrations retain prior Git revisions and local mode keeps its
 SQLite backups. See [shared runtime](shared-runtime.md) for cutover and recovery.
+
+## Phase 4c wakeup transaction and dispatch boundary
+
+Task snapshot writes now create a dispatch generation in the same transaction
+when work becomes READY or enters a changed retry state. The independent version-1
+outbox family stores one coalesced queue row and immutable attempt audit rows.
+Dispatch leases and attempts commit to shared storage before HTTP; acknowledgements
+are fenced and limited to the generation actually sent. A concurrent producer's
+new generation survives either an older acknowledgement or an idle-save conflict.
+
+Periodic reconciliation inspects authoritative eligibility, due retries and expired
+worker claims. It repairs absent wakeups and accepted dispatches without worker
+starts after a grace interval. Retries are bounded/backed off per pending generation;
+explicit reset is required after exhaustion. Ambiguous workflow dispatch may repeat,
+while actual execution remains fenced by shared task ownership. Notification/reply
+POSTs retain their stricter conservative delivery behavior.
+
+Inactive examples cover worker continuation, hourly sweeps and created-comment
+intake. A narrow Actions entry point validates trusted repository/ref and event
+context; lookup IDs are refetched through REST and grant no authority. Separate
+state, dispatch and Issue credentials can keep repository permissions isolated.
+No template is copied to active workflows or enabled automatically. See
+[dispatch](dispatch.md) for activation boundaries and the uncommitted-event limitation.

@@ -12,6 +12,7 @@ from pydantic import ValidationError
 
 from .github import PublicRepository
 from .models import Snapshot
+from .outbox import read_queue
 from .shared import MAX_DATABASE_BYTES, SharedSnapshotStore, SharedStateError
 
 # Column inventory and primary-key order for the existing version-1 families.
@@ -38,6 +39,13 @@ TABLES = {
         "destination comment_id",
     ),
     "comment_audit": ("sequence timestamp destination comment_id event", "sequence"),
+    "dispatch_schema": ("version", ""),
+    "dispatch_queue": (
+        "id generation acknowledged_generation attempts next_attempt_at owner_token "
+        "lease_until last_dispatched_at last_error",
+        "id",
+    ),
+    "dispatch_audit": ("sequence timestamp event generation attempt owner_token error", "sequence"),
 }
 FAMILIES = {
     "discovery_schema": {"discovery_schema", "repositories", "notifications", "discovery_audit"},
@@ -49,6 +57,7 @@ FAMILIES = {
         "project_audit",
     },
     "comment_schema": {"comment_schema", "comment_receipts", "comment_audit"},
+    "dispatch_schema": {"dispatch_schema", "dispatch_queue", "dispatch_audit"},
 }
 PROJECT_STATES = {"discovered", "deferred", "ready", "draft", "published", "excluded"}
 
@@ -148,6 +157,10 @@ def validate_database(db: sqlite3.Connection) -> list[str]:
             if len(rows) != 1 or rows[0][0] != 1:
                 raise SharedStateError("shared_database_invalid_state")
             snapshot = Snapshot.model_validate_json(rows[0][1])
+        if "dispatch_schema" in names:
+            if "state" not in names:
+                raise SharedStateError("shared_database_incomplete_schema")
+            read_queue(db)
         repository_ids = set()
         if "repositories" in names:
             for row in db.execute("SELECT * FROM repositories"):

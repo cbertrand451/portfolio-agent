@@ -1,0 +1,12 @@
+{
+  "shared_state": {
+    "repository": "YOUR-ACCOUNT/PRIVATE-STATE-REPOSITORY",
+    "branch": "portfolio-agent-state"
+  },
+  "dispatch": {
+    "repository": "YOUR-ACCOUNT/portfolio-agent",
+    "workflow": "portfolio-worker.yml",
+    "ref": "develop"
+  },
+  "job_budget_seconds": 4800
+}

@@ -155,3 +155,15 @@ These add complete cross-runner database and worker-ownership tests without
 credentials or live GitHub writes. Follow [shared runtime setup](shared-runtime.md)
 for explicit import/bootstrap and `--shared` operations. Existing local demo
 commands remain local and unchanged; `demo-init` cannot run in shared mode.
+
+## Phase 4c dispatch tests
+
+```powershell
+& $python -m pytest tests/test_dispatch.py tests/test_actions.py tests/test_github.py -v
+```
+
+These simulate dispatch and recovery without starting Actions runs. In configured
+shared mode, `dispatch` and `dispatch-status` preview the durable queue; only
+`dispatch --apply` or `reconcile --apply` may send workflow requests. See
+[dispatch testing and activation](dispatch.md). Workflow examples are outside the
+active workflow directory and require explicit opt-in.

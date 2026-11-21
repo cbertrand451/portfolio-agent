@@ -66,3 +66,12 @@ reservations. It verifies no local fallback, no needless read commits, and no
 success telemetry or HTTP POST after failed/uncertain shared saves. Run the
 [shared runtime walkthrough](shared-runtime.md) for explicit previewed bootstrap
 and manual operation; no live deployment is included in the test suite.
+
+Phase 4c tests cover atomic task/outbox writes, two dispatchers, producers racing
+acknowledgements and idle saves, timeouts, failed/uncertain reservations, capped
+backoff, exhaustion/reset, missed worker starts, legacy outbox migration, approval
+waits and task recovery eligibility. Actions context tests reject PR refs, unrelated
+repositories, edits and malformed IDs before any API work. HTTP tests cover empty
+204 and verified 200 dispatch responses. YAML templates are inactive examples;
+their live activation/permissions remain a separate validation step. See
+[dispatch testing](dispatch.md).

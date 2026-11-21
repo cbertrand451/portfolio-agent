@@ -131,3 +131,27 @@ repository and its history remain trusted confidential application data.
 
 Long-running worker heartbeat/cancellation and durable result artifacts remain
 Phase 4d work. Workers stay simulated; no publication or Actions workflow is enabled.
+
+## Phase 4c dispatch and Actions context
+
+Wakeup generations commit atomically with eligibility. Workflow dispatch requires
+shared mode and explicit apply, a confirmed live dispatch lease and a fixed trusted
+repository/workflow/ref from validated configuration. Expired or replaced owners
+cannot acknowledge another attempt. Retry/backoff and grace bounds prevent tight
+retry loops; exhausted pending generations need explicit operator reset. Duplicate
+workflow starts are possible after uncertain HTTP, but cannot bypass task approval
+or the shared ownership claim.
+
+Inactive templates use Contents-read workflow permissions, trusted-ref checkout,
+no checkout credential persistence and an explicit activation variable. The Actions
+entry point validates event/repository/ref context before API calls; raw comment
+text and actor claims are never shell inputs. Worker/sweep jobs get state and
+dispatch credentials separately; only intake gets an Issue user token. Custom
+state/dispatch token variables have a legacy GITHUB_TOKEN fallback for manual use.
+There is no publishing credential or untrusted PR code execution in these templates.
+
+The outbox is a separate version-1 schema; local migration backs up existing state
+before adding it, and shared snapshots preserve previous Git revisions. Incomplete
+or invalid outbox state fails closed. Sweeps repair committed work, not missing or
+failed uncommitted intake events. Heartbeats/process cancellation and durable
+generation artifacts are still Phase 4d work. See [dispatch](dispatch.md).

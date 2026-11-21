@@ -8,7 +8,7 @@ inference hardware are required. Issue creation requires a GitHub token.
 
 The main portfolio website (`cbertrand451.github.io`) is outside this project's
 scope. The agent does not generate pages or publish content yet. Only explicit
-discovery, notification, comment intake and response-delivery commands contact
+discovery, notification, comment intake, response-delivery and dispatch commands contact
 GitHub; simulation remains offline.
 
 ## Setup
@@ -90,6 +90,9 @@ src/portfolio_agent/
   ingress.py      REST-verified comment intake and durable response delivery
   shared.py       Conditional private GitHub snapshot storage
   database.py     Local/shared whole-database transactions and validated bootstrap
+  outbox.py       Atomic generation-aware task wakeups
+  dispatch.py     Leased Actions dispatch and missed-wakeup reconciliation
+  actions.py      Trusted-context entry point for inactive workflow examples
 examples/         Non-secret example configuration
 tests/            Deterministic unit and local integration tests
 docs/             Architecture, state machine, security, and roadmap
@@ -136,8 +139,9 @@ commits. Try the [Windows testing walkthrough](docs/local-testing.md) for automa
 checks and an isolated interactive demo. Phase 3c adds REST-verified GitHub comments,
 read-only intake previews, durable confirmation/error responses, and conservative
 reconciliation after uncertain writes. Follow [GitHub command testing](docs/github-commands.md).
-Intake is explicitly invoked against the same local database; there is no automatic
-listener or Actions dispatcher yet. See the [command contract](docs/issue-commands.md).
+Intake uses the selected database. Explicit operation remains the default; optional
+inactive Actions templates are available for reviewed activation. See the
+[command contract](docs/issue-commands.md).
 
 Phase 4a adds a bounded private GitHub snapshot backend with conditional writes,
 checksums and conservative recovery after ambiguous saves. `shared-status` is an
@@ -147,9 +151,12 @@ fallback, conditional commits and fenced worker claims. Local SQLite remains the
 default; no state is automatically uploaded. Follow [shared runtime setup and
 testing](docs/shared-runtime.md) and the [Phase 4 plan](docs/orchestration.md).
 
-Planned: automatic event dispatch,
-cross-runner locking,
-and robust recovery (4); analysis (5); local LLM adapters and benchmarks (6);
+Phase 4c adds atomic dispatch generations, leased bounded dispatch, periodic
+reconciliation and inactive worker/comment/sweep templates. No live workflow or
+schedule is enabled. See [dispatch testing and activation](docs/dispatch.md).
+
+Planned: bounded worker renewal/cancellation and durable result artifacts (4d);
+analysis (5); local LLM adapters and benchmarks (6);
 case-study pages (7); pixel-art scenes and asset approvals (8); gallery cards (9); PR publishing
 and manual edit preservation (10); private repositories and advanced tooling (11).
 

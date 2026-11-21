@@ -14,7 +14,7 @@ previewed operation and never replaces existing remote state. See
 | --- | --- | --- |
 | 4a | Bounded, versioned shared snapshots; conditional saves; ambiguous-write handling | Implemented; remote deployment untested |
 | 4b | Remote unit of work for all SQLite tables; verified materialization; fenced claims and command/reply integration | Implemented opt-in; live deployment untested |
-| 4c | Atomic dispatch outbox, generation-aware wakeups, retries and scheduled reconciliation | Planned |
+| 4c | Atomic dispatch outbox, generation-aware wakeups, retries and scheduled reconciliation | Implemented with inactive Actions templates; live activation untested |
 | 4d | Lease renewal, bounded worker execution, immutable checkpoint artifacts and recovery drills | Planned |
 
 ## Storage decision
@@ -158,7 +158,7 @@ worker claim, stale finish results are fenced, and interrupted decisions/replies
 recover without lost or duplicate work. Tests must cover rollback, schema upgrades,
 corruption and conflicts across application and remote commit boundaries.
 
-## Phase 4c: dispatch and lost-wakeup protection
+## Phase 4c: dispatch and lost-wakeup protection (implemented)
 
 Create dispatch intents in the same shared transaction that makes work eligible.
 Use durable event IDs, next-attempt times and a monotonically advancing queue
@@ -171,7 +171,11 @@ Duplicate workflow dispatch is tolerable only because shared task ownership fenc
 actual execution. Actions concurrency groups are an additional throttle, not the
 authoritative lock. Approval waits release the worker and persist everything needed
 to resume after a new approved decision. Untrusted PR/event content must never choose
-the workflow code or gain access to state/publishing credentials.
+the workflow code or gain access to state/publishing credentials. The implementation
+is described in [dispatch testing and activation](dispatch.md). Templates remain
+outside the active workflow directory and require explicit variable/secret setup
+and activation. Periodic sweeps repair committed work, not an uncommitted Issue
+intake event; no universal durable event inbox is claimed.
 
 ## Phase 4d: bounded workers and checkpoint artifacts
 
