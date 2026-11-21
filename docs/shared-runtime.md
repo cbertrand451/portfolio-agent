@@ -131,7 +131,8 @@ Worker claims commit before execution. A claim must still be unexpired after tha
 commit before its worker starts. Results require a fresh authoritative snapshot,
 matching owner token and live lease. Stale results are rejected after another
 runner recovers a task. Phase 4d adds parent heartbeats and supervised stage processes;
-workers remain simulated. See [execution and checkpoint recovery](execution.md).
+explicit Phase 5d jobs now run real pinned analysis. See
+[analysis jobs and recovery](analysis-jobs.md).
 
 A lost save acknowledgement may leave a durable claim or reservation. Stop rather
 than execute work on an uncertain claim. Inspect shared `status`, `audit`, registry

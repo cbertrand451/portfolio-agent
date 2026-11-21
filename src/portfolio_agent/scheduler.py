@@ -6,6 +6,7 @@ from contextlib import contextmanager
 from uuid import uuid4
 
 from .config import AgentConfig
+from .job_models import AnalysisJob
 from .logging import log_event
 from .models import TRANSITIONS, AuditEvent, Snapshot, Task, TaskState
 from .store import StateStore
@@ -78,11 +79,22 @@ class Scheduler:
             return snapshot.model_copy(deep=True)
 
     def enqueue(
-        self, repository: str, key: str, *, priority: int = 0, fail_once: bool = False
+        self,
+        repository: str,
+        key: str,
+        *,
+        priority: int = 0,
+        fail_once: bool = False,
+        analysis_job: AnalysisJob | None = None,
     ) -> Task:
         with self._transaction() as snapshot:
             return self.enqueue_in_snapshot(
-                snapshot, repository, key, priority=priority, fail_once=fail_once
+                snapshot,
+                repository,
+                key,
+                priority=priority,
+                fail_once=fail_once,
+                analysis_job=analysis_job,
             )
 
     def enqueue_in_snapshot(
@@ -94,11 +106,16 @@ class Scheduler:
         priority: int = 0,
         fail_once: bool = False,
         actor: str = "local-user",
+        analysis_job: AnalysisJob | None = None,
     ) -> Task:
         """Compose enqueue with another state change in the caller's transaction."""
         for task in snapshot.tasks.values():
             if task.repository.casefold() == repository.casefold() and task.idempotency_key == key:
-                if task.priority != priority or task.fail_once != fail_once:
+                if (
+                    task.priority != priority
+                    or task.fail_once != fail_once
+                    or task.analysis_job != analysis_job
+                ):
                     raise ValueError("idempotency key reused with different options")
                 return task.model_copy(deep=True)
         task = Task(
@@ -108,7 +125,11 @@ class Scheduler:
             sequence=len(snapshot.tasks),
             priority=priority,
             fail_once=fail_once,
+            analysis_job=analysis_job,
+            stages=["analyze", "approval"] if analysis_job else ["analyze", "approval", "render"],
         )
+        if analysis_job:
+            snapshot.schema_version = 2
         snapshot.tasks[task.id] = task
         self._event(snapshot, task, "enqueued", actor)
         return task.model_copy(deep=True)
@@ -191,12 +212,18 @@ class Scheduler:
     def finish(
         self, claim: Task, result: StageResult, *, failure_code: str = "worker_failure"
     ) -> None:
-        if failure_code not in {"worker_failure", "stage_timeout", "invalid_worker_result"}:
+        if failure_code not in {
+            "worker_failure",
+            "stage_timeout",
+            "invalid_worker_result",
+            "source_rate_limited",
+            "source_read_failure",
+        }:
             raise ValueError("invalid worker failure code")
         with self._transaction() as snapshot:
             task = self._owned(snapshot, claim)
             if result.outcome == "failure":
-                if failure_code == "worker_failure":
+                if failure_code == "worker_failure" and task.analysis_job is None:
                     task.simulated_failure_seen = True
                 self._retry(snapshot, task, failure_code)
                 return

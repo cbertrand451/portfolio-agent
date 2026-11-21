@@ -10,15 +10,37 @@ from multiprocessing.connection import Connection
 
 from pydantic import ValidationError
 
-from .artifacts import MAX_RESULT_BYTES, ArtifactError, ArtifactStore, ResultData, StageArtifact
+from .analysis import AnalysisError
+from .artifacts import (
+    MAX_ANALYSIS_RESULT_BYTES,
+    MAX_RESULT_BYTES,
+    ArtifactError,
+    ArtifactStore,
+    ResultData,
+    StageArtifact,
+)
 from .checkpoints import Checkpoints
+from .github import GitHubClient, GitHubError
+from .jobs import (
+    AnalysisResultError,
+    AnalysisWorker,
+    ReviewWorker,
+    persist_report,
+    read_report,
+    validate_current,
+)
 from .models import Task
 from .scheduler import Scheduler
+from .source import GitHubAnalyzer
 from .worker import SimulatedWorker, StageResult
 
 
 class ExecutionError(Exception):
     """A control-plane failure; leave ownership to expire rather than guess."""
+
+
+class PreparationStop(Exception):
+    """A bounded source-acquisition cancellation; not a storage failure."""
 
 
 def _execute(connection: Connection, worker: SimulatedWorker, task: Task) -> None:
@@ -34,9 +56,11 @@ def _execute(connection: Connection, worker: SimulatedWorker, task: Task) -> Non
         ):
             result = worker.execute(task)
             value = (
-                ResultData(outcome=result.outcome, output=result.output).model_dump_json().encode()
+                ResultData(outcome=result.outcome, output=result.output, analysis=result.analysis)
+                .model_dump_json()
+                .encode()
             )
-        if len(value) > MAX_RESULT_BYTES:
+        if len(value) > (MAX_ANALYSIS_RESULT_BYTES if task.analysis_job else MAX_RESULT_BYTES):
             value = b'{"outcome":"invalid"}'
     except (ValidationError, AttributeError):
         value = b'{"outcome":"invalid"}'
@@ -93,17 +117,56 @@ class BoundedRunner:
         worker: SimulatedWorker | None = None,
         monotonic: Callable[[], float] = time.monotonic,
         cancelled: threading.Event | None = None,
+        source_api=None,
     ):
         self.scheduler, self.checkpoints, self.artifacts = scheduler, checkpoints, artifacts
         self.worker, self.monotonic = worker or SimulatedWorker(), monotonic
         self.cancelled = cancelled or threading.Event()
+        self.source_api, self.captured = source_api, None
 
     def _stage(self, claim: Task, keeper: LeaseKeeper, deadline: float) -> tuple[StageResult, str]:
         if self.monotonic() >= deadline:
             return StageResult("failure"), "stage_timeout"
+        worker = self.worker
+        if claim.analysis_job is not None:
+            job = claim.analysis_job
+            validate_current(job)
+            if claim.stages[claim.checkpoint] == "analyze":
+
+                def control():
+                    keeper.check()
+                    if self.cancelled.is_set():
+                        raise PreparationStop("worker_cancelled")
+                    if self.monotonic() >= deadline:
+                        raise PreparationStop("stage_timeout")
+
+                api = self.source_api or GitHubClient.from_environment(
+                    token_variable="PORTFOLIO_SOURCE_TOKEN"
+                )
+                try:
+                    self.captured = GitHubAnalyzer(
+                        api, job.analysis_limits, job.source_limits
+                    ).capture(
+                        job.repository,
+                        job.commit_sha,
+                        expected=(job.repository_id, job.commit_sha, job.tree_sha),
+                        check_external=control,
+                    )
+                except PreparationStop as error:
+                    return StageResult("failure"), str(error)
+                except (AnalysisError, GitHubError, ValidationError) as error:
+                    reason = (
+                        "source_rate_limited"
+                        if isinstance(error, GitHubError) and str(error) == "github_rate_limited"
+                        else "source_read_failure"
+                    )
+                    return StageResult("failure"), reason
+                worker = AnalysisWorker(self.captured)
+            else:
+                worker = ReviewWorker()
         context = multiprocessing.get_context("spawn")
         receive, send = context.Pipe(duplex=False)
-        process = context.Process(target=_execute, args=(send, self.worker, claim), daemon=True)
+        process = context.Process(target=_execute, args=(send, worker, claim), daemon=True)
         try:
             process.start()
             send.close()
@@ -122,7 +185,11 @@ class BoundedRunner:
                 if readable:
                     try:
                         result = ResultData.model_validate_json(
-                            receive.recv_bytes(MAX_RESULT_BYTES)
+                            receive.recv_bytes(
+                                MAX_ANALYSIS_RESULT_BYTES
+                                if claim.analysis_job
+                                else MAX_RESULT_BYTES
+                            )
                         )
                     except (EOFError, BrokenPipeError, ConnectionResetError):
                         return StageResult("failure"), "worker_failure"
@@ -165,12 +232,19 @@ class BoundedRunner:
             reason = "worker_failure"
             artifact = None
             interrupted = False
+            self.captured = None
             try:
+                if claim.analysis_job:
+                    validate_current(claim.analysis_job)
+                    if claim.checkpoint > 0:
+                        read_report(claim, self.artifacts)
                 if claim.checkpoint == len(claim.stages):
                     result = StageResult("completed")
                 else:
                     artifact = self.checkpoints.prepared(claim, self.artifacts)
                     if artifact is not None:
+                        if claim.analysis_job and claim.checkpoint == 0:
+                            read_report(claim, self.artifacts, artifact.result.output)
                         result = artifact.result.stage_result()
                     else:
                         stage_deadline = min(
@@ -182,8 +256,16 @@ class BoundedRunner:
                             reason = "job_budget_yield"
                         if result.outcome != "failure":
                             try:
+                                if claim.analysis_job and claim.checkpoint == 0:
+                                    result = persist_report(
+                                        claim, result, self.captured, self.artifacts
+                                    )
                                 artifact = StageArtifact.create(claim, result)
-                            except (ArtifactError, ValidationError):
+                            except (AnalysisResultError, ValidationError):
+                                result, reason = StageResult("failure"), "invalid_worker_result"
+                            except ArtifactError as error:
+                                if str(error) != "artifact_stage_mismatch":
+                                    raise
                                 result, reason = StageResult("failure"), "invalid_worker_result"
                     if artifact is not None:
                         ref = self.artifacts.put(artifact.encode())

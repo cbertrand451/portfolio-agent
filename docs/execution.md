@@ -1,12 +1,14 @@
 # Phase 4d: supervised workers and durable checkpoints
 
-`run` now starts each trusted simulated stage in a spawned Python process. The
+`run` starts trusted simulated stages and approved static-analysis parsers in
+spawned Python processes. The
 parent owns the task lease, renews it while work and artifact I/O are in progress,
 and stops the child on timeout, cancellation or an unconfirmed lease. It confirms
 that the heartbeat has stopped before renewing and committing from the main thread.
 Expired or replaced owners cannot renew, register results, yield or finish.
 
-This remains simulation: no repository code or real inference runs. The child
+Legacy tasks remain simulated; Phase 5d jobs perform real static inspection.
+No repository code or real inference runs. The child
 receives a detached task, emits bounded JSON through a pipe, and has its Python
 stdout/stderr suppressed. Known token/secret environment variables are removed
 before the stage executes. This is not a security sandbox for untrusted code;
@@ -60,7 +62,9 @@ measure quotas before enabling hosted operation.
 
 Successful stage results use a version-1 JSON contract containing task/repository,
 stage index/name, an input hash and the typed result. Documents are at most 256 KiB;
-child IPC is at most 128 KiB and output is limited to 65,536 characters.
+simulation IPC is at most 128 KiB and output is limited to 65,536 characters.
+Real-analysis IPC allows up to 1 MiB for an encoded report; durable report wrappers
+remain capped at 256 KiB and task outputs contain only compact references.
 
 1. Validate the result against the claimed stage. Failure results are not artifacts.
 2. Persist an immutable SHA-256-addressed document. Local mode uses
@@ -79,13 +83,16 @@ load and validate that artifact and finish without executing the stage again.
 The input hash includes the simulated-stage contract, task identity, repository,
 pipeline, checkpoint, prior outputs and simulation failure flags. It excludes
 lease/owner/retry counters so lease recovery alone does not invalidate a result.
-Future analysis must bind its source revision and analysis contract into this hash.
+Real analysis additionally binds its immutable source, policy, target scope,
+contracts and parser runtime into this hash.
 Changed inputs or corrupt/missing documents fail closed; there is no blind fallback
 to execution. Unreferenced blobs from crashes before step 3 are ignored. They may
 remain as orphans; retention/garbage collection is not implemented.
 
-The checkpoint tables are a separate version-1 family. Existing task snapshot
-version 1 stays intact. Local first-use migration backs up an existing database
+The checkpoint tables remain a separate version-1 family. Phase 5d explicitly
+upgrades snapshots to version 2 for real jobs, backing up existing local state
+as `*.before-analysis-jobs-*.sqlite3` while preserving legacy stage bytes/hashes.
+The checkpoint first-use migration backs up an existing database
 as `*.before-checkpoints-*.sqlite3`; shared migrations preserve Git history.
 Back up both the local database and its artifact directory. Shared artifacts live
 in the private state repository, not an ephemeral Actions cache or upload.
@@ -93,6 +100,7 @@ in the private state repository, not an ephemeral Actions cache or upload.
 The direct `Scheduler.tick/run` library helpers remain deterministic synchronous
 simulation tools for policy tests. CLI `run` and the inactive Actions worker use
 `BoundedRunner` and the durable artifact protocol.
+The [analysis-job guide](analysis-jobs.md) covers real tasks and source acquisition.
 
 ## Test on Windows
 

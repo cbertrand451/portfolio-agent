@@ -2,13 +2,15 @@
 
 Phase 5a adds a standalone local inspection command producing versioned JSON.
 It does not execute source, run tests, install packages, invoke Git, fetch URLs,
-initialize task state or contact GitHub. Queued workers still use simulated stages.
+initialize task state or contact GitHub. Explicit real-analysis tasks are now
+available through the [approved analysis-job workflow](analysis-jobs.md).
 Analysis does not approve, enqueue or advance a task.
 
 Phase 5b now adds explicit public GitHub inspection with immutable source identity.
 Both commands reuse the same bounded inventory and declaration extraction rules.
 Phase 5c enriches both reports with static source/configuration evidence using
-schema version 2; see [structural evidence](#structural-evidence-5c).
+schema version 2; see [structural evidence](#structural-evidence-5c). Phase 5d connects
+these reports to approved tasks and durable checkpoint recovery.
 
 ## Try it on Windows
 
@@ -205,7 +207,8 @@ Both commands now return `schema_version: 2`, with contracts
 `structure` block uses `static-evidence-v1`. Existing version-1 JSON reports remain
 historical files; the version-2 models reject them rather than silently treating
 them as enriched reports. Re-run inspection to obtain version 2. This does not
-migrate or change task snapshot/checkpoint schemas, and queued stages stay simulated.
+change existing checkpoint schemas. Explicit Phase 5d jobs use snapshot version 2;
+legacy simulated tasks retain their execution contract.
 
 `structure.facts` contains syntactic observations, each with a relative file path,
 SHA-256 and line or field locator:
@@ -279,8 +282,8 @@ and [Dockerfile declarations](https://docs.docker.com/reference/dockerfile/).
 | 5a | Local bounded inventory, typed evidence, Python/Node declarations, CLI/tests | Implemented |
 | 5b | Bounded public GitHub source access pinned to an immutable commit, blob/tree integrity and identity | Implemented |
 | 5c | Python structure/import candidates, notebook summaries, Dockerfile declarations and bounded parsing tests | Implemented |
-| 5d | Approved-task integration, versioned analysis artifacts, source/contract-bound checkpoint recovery | Planned |
+| 5d | Approved tasks, versioned report artifacts, scoped opt-in binding and source/contract-bound checkpoint recovery | Implemented |
 
-Worker integration must bind source revision, analyzer contract and policy before
-checkpoint reuse, preserve approval/scoped-target/owner fences and keep bulky
-analysis out of task snapshots. Inference remains Phase 6. No workflow is activated.
+The [analysis-job guide](analysis-jobs.md) covers approval, scopes, source/contract
+binding, snapshot backups and recovery. Inference remains Phase 6.
+No workflow is activated automatically.

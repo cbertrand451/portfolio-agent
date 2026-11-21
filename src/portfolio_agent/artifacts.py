@@ -17,6 +17,7 @@ from .worker import StageResult, stage_input_hash
 
 MAX_ARTIFACT_BYTES = 256 * 1024
 MAX_RESULT_BYTES = 128 * 1024
+MAX_ANALYSIS_RESULT_BYTES = 1024 * 1024
 
 
 class ArtifactError(Exception):
@@ -27,9 +28,10 @@ class ResultData(BaseModel):
     model_config = ConfigDict(extra="forbid", frozen=True)
     outcome: Literal["completed", "approval", "failure"]
     output: str | None = Field(default=None, max_length=65536)
+    analysis: str | None = Field(default=None, max_length=MAX_ARTIFACT_BYTES)
 
     def stage_result(self) -> StageResult:
-        return StageResult(self.outcome, self.output)
+        return StageResult(self.outcome, self.output, self.analysis)
 
 
 class ArtifactRef(BaseModel):
@@ -71,13 +73,15 @@ class StageArtifact(BaseModel):
             or self.stage_name != task.stages[task.checkpoint]
             or self.input_hash != stage_input_hash(task)
             or self.result.outcome == "failure"
+            or self.result.analysis is not None
             or (self.stage_name == "approval") != (self.result.outcome == "approval")
             or (self.result.outcome == "approval" and self.result.output is not None)
         ):
             raise ArtifactError("artifact_stage_mismatch")
 
     def encode(self) -> bytes:
-        value = self.model_dump_json().encode()
+        # Preserve canonical version-1 stage blobs, including legacy prepared references.
+        value = self.model_dump_json(exclude={"result": {"analysis"}}).encode()
         if len(value) > MAX_ARTIFACT_BYTES:
             raise ArtifactError("artifact_too_large")
         return value

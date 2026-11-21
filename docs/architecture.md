@@ -203,7 +203,7 @@ Verified bytes feed the same in-memory inventory engine used by local inspection
 No checkout, extraction, task database or code execution is involved. A separate
 report contract records repository/commit/tree identity and per-path blob references;
 both source kinds share the same inventory engine. Structural enrichment is now 5c;
-approved-job artifact integration remains 5d.
+approved-job artifact integration is implemented in 5d.
 
 ## Phase 5c static evidence
 
@@ -213,4 +213,20 @@ Dockerfile subset yield safe facts and per-file issues. Candidate import links u
 only retained facts and uniquely matching parsed paths; they do not claim runtime
 resolution. Local/GitHub analysis reports advance to version 2, binding structural
 findings and parser runtime in their fingerprints. Task snapshot/checkpoint versions
-stay unchanged. No source is executed and no task is advanced by inspection.
+remain unchanged in that increment. Standalone inspection executes no source and
+advances no task.
+
+## Phase 5d approved analysis jobs
+
+An immutable task descriptor pins source ID/commit/tree, scope, contracts, parser
+runtime and policy. Explicit creation/binding upgrades the task snapshot to version
+2 with local backup/shared history. Legacy task serialization and prepared-stage
+hashes remain compatible. Binding composes scope checks, snapshot update, audit and
+READY wakeup in one transaction; it cannot adopt previously executed work.
+
+The parent captures verified source under its lease, then passes only bytes/metadata
+to a supervised parser child. The validated report is stored as a separate immutable
+wrapper, followed by a small prepared stage receipt and final checkpoint. Restart
+uses only a matching registered receipt/report; orphan blobs grant no progress.
+Review approval completes analysis without rendering or publication. See
+[analysis jobs](analysis-jobs.md) for limits, compatibility and hosted runtime setup.

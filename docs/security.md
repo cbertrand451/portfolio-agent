@@ -217,4 +217,20 @@ File/byte limits, fact/node caps and cooperative deadlines apply. AST/JSON alloc
 precedes node-count validation, so the standalone in-process parser is not an OS
 resource sandbox. Parse errors emit safe codes without source diagnostics. Analysis
 contracts advance to version 2 and bind parser runtime; existing task checkpoints
-are not migrated or reused for real analysis until Phase 5d integration.
+retain their legacy hashes. Phase 5d introduces an explicit new analysis-job identity.
+
+## Phase 5d approved analysis
+
+Only explicitly opted-in tasks use real source inspection. Public source is pinned
+before execution approval. Issue/project tasks require trusted explicit binding,
+preserving existing target scopes and repository identity. Binding rechecks current
+task eligibility/receipts/scope and atomically signals READY continuation. Snapshots
+upgrade explicitly to version 2 with backups/history; older agents must be updated.
+
+Source credentials/API objects remain in the parent. The child receives bounded
+captured bytes and metadata, with existing token stripping and stage supervision.
+The parent validates report source/policy/runtime, captured hashes, evidence and
+fingerprints before storing a wrapper. Queue outputs contain only its immutable
+reference. Corrupt/incompatible prepared results stop instead of triggering a
+silent rerun; unregistered orphan blobs are ignored. No page, model or publication
+executes. See [analysis-job boundaries](analysis-jobs.md).

@@ -100,3 +100,9 @@ and ambiguous imports, parser/fact limits, notebook output suppression, conserva
 Docker handling, safe parse issues and versioned fingerprints. Fixtures use exact
 bytes across Windows/Linux so evidence hashes are consistent. Both source adapters
 exercise the same parser. See [structural testing](analysis.md#structural-evidence-5c).
+
+Phase 5d's `test_analysis_jobs.py` exercises real spawned analysis with fake source
+and private artifact APIs, local/shared state, approval/review, scope binding,
+snapshot backups, legacy bytes, cancellation, large report IPC and recovery across
+crash/uncertain saves. Orphan artifacts do not grant progress. Serialization tests
+check policy/hash stability across JSON round trips. See [analysis-job testing](analysis-jobs.md).

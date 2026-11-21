@@ -109,6 +109,58 @@ class GitFile:
     sha: str
 
 
+@dataclass(frozen=True)
+class CapturedSource:
+    repository: str
+    source: Provenance
+    files: list[GitFile]
+    skipped: Counter
+    downloaded: dict[str, bytes]
+    limits: AnalysisLimits
+    source_limits: SourceLimits
+    requests_made: int
+
+
+def analyze_capture(captured: CapturedSource, monotonic=time.monotonic, check_external=None):
+    deadline = monotonic() + captured.limits.timeout_seconds
+
+    def check_time():
+        if check_external is not None:
+            check_external()
+        if monotonic() >= deadline:
+            raise SourceError("analysis_deadline_exceeded")
+
+    inventory = LocalAnalyzer(captured.limits).inspect_inventory(
+        captured.repository,
+        list(captured.files),
+        captured.skipped.copy(),
+        lambda file: captured.downloaded[file.path],
+        check_time,
+    )
+    fingerprint = {
+        "contract": SOURCE_CONTRACT,
+        "source": captured.source.model_dump(),
+        "source_limits": captured.source_limits.model_dump(),
+        "inventory_sha256": inventory.input_sha256,
+    }
+    report = GitHubAnalysisReport.model_validate(
+        {
+            **inventory.model_dump(
+                exclude={"contract", "source_kind", "input_sha256", "limitations"}
+            ),
+            "input_sha256": hashlib.sha256(
+                json.dumps(fingerprint, sort_keys=True, separators=(",", ":")).encode()
+            ).hexdigest(),
+            "source": captured.source,
+            "source_limits": captured.source_limits,
+            "requests_made": captured.requests_made,
+        }
+    )
+    report.encode()
+    check_time()
+    return report
+
+
 def git_sha(kind: str, value: bytes) -> str:
     return hashlib.sha1(
         f"{kind} {len(value)}\0".encode() + value, usedforsecurity=False
@@ -155,6 +207,23 @@ class GitHubAnalyzer:
         self.source_limits, self.monotonic = source_limits or SourceLimits(), monotonic
 
     def inspect(self, repository: str, ref: str | None = None) -> GitHubAnalysisReport:
+        deadline = self.monotonic() + self.source_limits.timeout_seconds
+
+        def check_time():
+            if self.monotonic() >= deadline:
+                raise SourceError("source_deadline_exceeded")
+
+        captured = self.capture(repository, ref)
+        return analyze_capture(captured, self.monotonic, check_time)
+
+    def capture(
+        self,
+        repository: str,
+        ref: str | None = None,
+        *,
+        expected: tuple[int, str, str] | None = None,
+        check_external=None,
+    ) -> "CapturedSource":
         try:
             repository = TypeAdapter(RepositoryName).validate_python(repository).casefold()
             if ref is not None:
@@ -163,6 +232,8 @@ class GitHubAnalyzer:
             requests = 0
 
             def check_time():
+                if check_external is not None:
+                    check_external()
                 if self.monotonic() >= deadline:
                     raise SourceError("source_deadline_exceeded")
 
@@ -177,12 +248,18 @@ class GitHubAnalyzer:
                 return value
 
             metadata = self._metadata(repository, call(self.api.repository))
+            if expected is not None and metadata.id != expected[0]:
+                raise SourceError("source_repository_changed")
             ref = ref if ref is not None else metadata.default_branch
             if ref is None:
                 raise SourceError("source_empty_repository")
             self._ref(ref)
             commit = Commit.model_validate(call(self.api.source_commit, ref))
             if re.fullmatch(r"[0-9a-fA-F]{40}", ref) and ref.casefold() != commit.sha:
+                raise SourceError("source_commit_mismatch")
+            if expected is not None and (
+                commit.sha != expected[1] or commit.commit.tree.sha != expected[2]
+            ):
                 raise SourceError("source_commit_mismatch")
             files, skipped = self._inventory(commit.commit.tree.sha, call, check_time)
             selected = sorted(files, key=inventory_order)[: self.limits.max_files]
@@ -209,16 +286,6 @@ class GitHubAnalyzer:
             current = self._metadata(repository, call(self.api.repository))
             if current.id != metadata.id:
                 raise SourceError("source_repository_changed")
-            analysis_deadline = self.monotonic() + self.limits.timeout_seconds
-
-            def check_analysis():
-                check_time()
-                if self.monotonic() >= analysis_deadline:
-                    raise SourceError("analysis_deadline_exceeded")
-
-            inventory = LocalAnalyzer(self.limits).inspect_inventory(
-                repository, files, skipped, lambda file: downloaded[file.path], check_analysis
-            )
             source = Provenance(
                 repository_id=metadata.id,
                 commit_sha=commit.sha,
@@ -226,28 +293,16 @@ class GitHubAnalyzer:
                 blob_shas={file.path: file.sha for file in selected},
                 verified_blob_paths=tuple(sorted(downloaded)),
             )
-            fingerprint = {
-                "contract": SOURCE_CONTRACT,
-                "source": source.model_dump(),
-                "source_limits": self.source_limits.model_dump(),
-                "inventory_sha256": inventory.input_sha256,
-            }
-            report = GitHubAnalysisReport.model_validate(
-                {
-                    **inventory.model_dump(
-                        exclude={"contract", "source_kind", "input_sha256", "limitations"}
-                    ),
-                    "input_sha256": hashlib.sha256(
-                        json.dumps(fingerprint, sort_keys=True, separators=(",", ":")).encode()
-                    ).hexdigest(),
-                    "source": source,
-                    "source_limits": self.source_limits,
-                    "requests_made": requests,
-                }
+            return CapturedSource(
+                repository,
+                source,
+                files,
+                skipped,
+                downloaded,
+                self.limits,
+                self.source_limits,
+                requests,
             )
-            report.encode()
-            check_analysis()
-            return report
         except (ValidationError, UnicodeError):
             raise SourceError("source_invalid_response") from None
 

@@ -23,7 +23,7 @@ class DiscoveryAPI(Protocol):
 
 
 class Registry:
-    """Additive tables in the selected Database; task snapshots stay at schema 1."""
+    """Independent version-1 discovery tables in the selected Database."""
 
     def __init__(self, path: Path, *, database: Database | None = None):
         self.path = path

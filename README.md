@@ -9,7 +9,7 @@ inference hardware are required. Issue creation requires a GitHub token.
 The main portfolio website (`cbertrand451.github.io`) is outside this project's
 scope. The agent does not generate pages or publish content yet. Local `analyze`
 produces a bounded technical inventory without executing source. Only explicit
-discovery, public source inspection, notification, comment intake, response-delivery and dispatch commands contact
+discovery, public source inspection, analysis-job, notification, comment intake, response-delivery and dispatch commands contact
 GitHub in local mode; explicit `--shared` simulation also persists state and stage
 artifacts to the configured private repository.
 
@@ -102,6 +102,8 @@ src/portfolio_agent/
   source.py       Public commit-pinned GitHub trees/blobs with integrity checks
   evidence.py     Shared typed evidence and duplicate-key JSON checks
   structure.py    Static Python/import, notebook and Dockerfile findings
+  job_models.py   Frozen source, target, runtime and policy identities
+  jobs.py         Approved analysis jobs and durable report wrappers/references
 examples/         Non-secret example configuration
 tests/            Deterministic unit and local integration tests
 docs/             Architecture, state machine, security, and roadmap
@@ -176,7 +178,7 @@ hashed evidence and explicit unknown fields. Try:
 ```
 
 See [repository analysis and testing](docs/analysis.md). Queued workers remain
-simulated until approved-worker artifact integration is implemented.
+simulated for legacy tasks; explicit Phase 5d jobs use real approved analysis.
 
 Phase 5b adds explicit `analyze-github OWNER/REPO --ref BRANCH_OR_SHA`, with public
 identity checks, pinned commit/tree/blob verification and capped read-only requests.
@@ -188,8 +190,13 @@ local-module links, notebook summaries and basic Dockerfile declarations. Inspec
 the `structure` field; [structural evidence](docs/analysis.md#structural-evidence-5c)
 explains parser limits and the distinction between declarations and runtime behavior.
 
-Planned: approved-worker analysis/artifact integration (5d);
-local LLM adapters and benchmarks (6);
+Phase 5d adds `enqueue-analysis`, scoped `bind-analysis --apply` for unstarted tasks,
+and `analysis-report`. Approved jobs run real pinned inspection, persist compact
+report references and pause for report review. See the
+[Windows analysis-job walkthrough](docs/analysis-jobs.md). Snapshot version 2 is
+opt-in with backups; legacy tasks and stage artifacts remain compatible.
+
+Planned: local LLM adapters and benchmarks (6);
 case-study pages (7); pixel-art scenes and asset approvals (8); gallery cards (9); PR publishing
 and manual edit preservation (10); private repositories and advanced tooling (11).
 

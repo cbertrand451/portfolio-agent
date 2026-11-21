@@ -20,6 +20,9 @@ def stage_input_hash(task: Task) -> str:
         "fail_once": task.fail_once,
         "failure_seen": task.simulated_failure_seen,
     }
+    if task.analysis_job is not None:
+        values["contract"] = "analysis-stage-v1"
+        values["analysis_job"] = task.analysis_job.model_dump(mode="json")
     return hashlib.sha256(
         json.dumps(values, sort_keys=True, separators=(",", ":")).encode()
     ).hexdigest()
@@ -41,10 +44,13 @@ def require_owner(snapshot: Snapshot, claim: Task, now: float) -> Task:
 class StageResult:
     outcome: Literal["completed", "approval", "failure"]
     output: str | None = None
+    analysis: str | None = None
 
 
 class SimulatedWorker:
     def execute(self, task: Task) -> StageResult:
+        if task.analysis_job is not None:
+            raise ValueError("real analysis cannot use a simulated worker")
         if task.fail_once and not task.simulated_failure_seen:
             return StageResult("failure")
         if task.checkpoint == len(task.stages):

@@ -1,9 +1,12 @@
 """Validated state and the complete Phase 1 transition graph."""
 
+import re
 from enum import StrEnum
 from typing import Literal
 
-from pydantic import BaseModel, ConfigDict, Field, model_validator
+from pydantic import BaseModel, ConfigDict, Field, model_serializer, model_validator
+
+from .job_models import AnalysisJob
 
 
 class Model(BaseModel):
@@ -59,13 +62,35 @@ class Task(Model):
     fail_once: bool = False
     simulated_failure_seen: bool = False
     last_error: str | None = None
-    # Only deterministic, non-sensitive simulation output is persisted in Phase 1.
+    # Small simulation outputs or immutable report references; bodies live in artifacts.
     outputs: dict[str, str] = Field(default_factory=dict)
+    analysis_job: AnalysisJob | None = None
+
+    @model_serializer(mode="wrap")
+    def preserve_legacy_format(self, handler):
+        data = handler(self)
+        if self.analysis_job is None:
+            data.pop("analysis_job", None)
+        return data
 
     @model_validator(mode="after")
     def checkpoint_in_range(self) -> "Task":
         if self.checkpoint > len(self.stages):
             raise ValueError("checkpoint exceeds stage count")
+        if self.analysis_job and (self.stages != ["analyze", "approval"] or self.fail_once):
+            raise ValueError("invalid analysis pipeline")
+        if (
+            self.analysis_job
+            and self.repository.casefold() != self.analysis_job.repository.casefold()
+        ):
+            raise ValueError("analysis repository mismatch")
+        if self.analysis_job:
+            if set(self.outputs) - {"0:analyze"}:
+                raise ValueError("invalid analysis output keys")
+            if self.checkpoint and not re.fullmatch(
+                r"analysis:[0-9a-f]{64}:[1-9][0-9]{0,6}", self.outputs.get("0:analyze", "")
+            ):
+                raise ValueError("missing durable analysis reference")
         return self
 
 
@@ -83,7 +108,7 @@ class AuditEvent(Model):
 
 
 class Snapshot(Model):
-    schema_version: Literal[1] = 1
+    schema_version: Literal[1, 2] = 1
     tasks: dict[str, Task] = Field(default_factory=dict)
     audit: list[AuditEvent] = Field(default_factory=list)
 
@@ -92,6 +117,8 @@ class Snapshot(Model):
         running = 0
         identities = set()
         for task_id, task in self.tasks.items():
+            if task.analysis_job and self.schema_version != 2:
+                raise ValueError("analysis jobs require snapshot version 2")
             if task_id != task.id:
                 raise ValueError("task dictionary key must match its ID")
             identity = (task.repository.casefold(), task.idempotency_key)

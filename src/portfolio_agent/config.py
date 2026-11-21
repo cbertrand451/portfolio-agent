@@ -87,14 +87,14 @@ class AnalysisLimits(BaseModel):
     max_dependencies: int = Field(default=200, ge=1, le=500)
     max_structure_facts: int = Field(default=200, ge=1, le=500)
     max_parse_nodes: int = Field(default=10000, ge=1, le=50000)
-    timeout_seconds: float = Field(default=10, ge=0.05, le=60)
+    timeout_seconds: float = Field(default=10.0, ge=0.05, le=60)
 
 
 class SourceLimits(BaseModel):
     model_config = ConfigDict(extra="forbid", frozen=True, allow_inf_nan=False)
 
     max_requests: int = Field(default=100, ge=4, le=1000)
-    timeout_seconds: float = Field(default=120, ge=1, le=600)
+    timeout_seconds: float = Field(default=120.0, ge=1, le=600)
 
 
 class AgentConfig(BaseModel):

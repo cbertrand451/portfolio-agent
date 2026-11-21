@@ -19,6 +19,7 @@ from .dispatch import Dispatcher
 from .execution import BoundedRunner, ExecutionError
 from .github import GitHubClient, GitHubError
 from .ingress import CommentIngress, CommentRef
+from .jobs import AnalysisJobs, read_report
 from .logging import configure_logging
 from .projects import CommentContext, ProjectCommands
 from .scheduler import Scheduler
@@ -46,6 +47,26 @@ def parser() -> argparse.ArgumentParser:
     enqueue.add_argument("--key", required=True, help="per-repository idempotency key")
     enqueue.add_argument("--priority", type=int, default=0)
     enqueue.add_argument("--fail-once", action="store_true")
+    real = commands.add_parser(
+        "enqueue-analysis", help="queue real public analysis; ready approves execution"
+    )
+    real.add_argument("repository")
+    real.add_argument("--key", required=True)
+    real.add_argument("--ref")
+    real.add_argument("--priority", type=int, default=0)
+    real.add_argument(
+        "--targets", choices=["card", "case_study"], nargs="+", default=["card", "case_study"]
+    )
+    bind = commands.add_parser(
+        "bind-analysis", help="preview real analysis for an unstarted task; --apply opts in"
+    )
+    bind.add_argument("task_id")
+    bind.add_argument("--commit", required=True, help="full commit SHA to authorize")
+    bind.add_argument("--apply", action="store_true")
+    report = commands.add_parser(
+        "analysis-report", help="read a task's validated durable analysis artifact"
+    )
+    report.add_argument("task_id")
     for name in ("ready", "approve", "reject"):
         command = commands.add_parser(name)
         command.add_argument("task_id")
@@ -237,6 +258,31 @@ def main(argv: list[str] | None = None) -> int:
                     result = discovery.scan()
                 else:
                     result = discovery.notify() if args.apply else discovery.plan()
+            print(json.dumps(result, indent=2))
+            return 0
+        if args.command in {"enqueue-analysis", "bind-analysis", "analysis-report"}:
+            selected_database = database or LocalDatabase(config.state_path)
+            if args.command == "analysis-report":
+                service = AnalysisJobs(config, selected_database)
+                artifacts = (
+                    GitHubArtifactStore(config.shared_state, client)
+                    if args.shared
+                    else LocalArtifactStore(config.state_path.parent / "artifacts")
+                )
+                result = read_report(service.task(args.task_id), artifacts).model_dump(mode="json")
+            else:
+                api = GitHubClient.from_environment(token_variable="PORTFOLIO_SOURCE_TOKEN")
+                service = AnalysisJobs(config, selected_database, api)
+                if args.command == "enqueue-analysis":
+                    result = service.enqueue(
+                        args.repository,
+                        args.key,
+                        ref=args.ref,
+                        priority=args.priority,
+                        targets=tuple(args.targets),
+                    ).model_dump(mode="json")
+                else:
+                    result = service.bind(args.task_id, args.commit, apply=args.apply)
             print(json.dumps(result, indent=2))
             return 0
         scheduler = Scheduler(SQLiteStateStore(config.state_path, database=database), config)
