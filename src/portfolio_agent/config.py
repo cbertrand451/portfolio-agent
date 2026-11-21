@@ -88,6 +88,13 @@ class AnalysisLimits(BaseModel):
     timeout_seconds: float = Field(default=10, ge=0.05, le=60)
 
 
+class SourceLimits(BaseModel):
+    model_config = ConfigDict(extra="forbid", frozen=True, allow_inf_nan=False)
+
+    max_requests: int = Field(default=100, ge=4, le=1000)
+    timeout_seconds: float = Field(default=120, ge=1, le=600)
+
+
 class AgentConfig(BaseModel):
     model_config = ConfigDict(extra="forbid", frozen=True)
 
@@ -103,6 +110,7 @@ class AgentConfig(BaseModel):
     dispatch: DispatchConfig | None = None
     execution: ExecutionConfig = Field(default_factory=ExecutionConfig)
     analysis: AnalysisLimits = Field(default_factory=AnalysisLimits)
+    source: SourceLimits = Field(default_factory=SourceLimits)
 
     @classmethod
     def load(cls, path: Path | None = None) -> "AgentConfig":

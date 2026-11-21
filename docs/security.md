@@ -186,3 +186,20 @@ Local analysis bypasses task storage and GitHub clients and rejects `--shared` a
 public visibility. Hashes cover reported inputs, not an atomic Git revision.
 Review reports before sharing. Scheduled stages remain simulated; see
 [analysis boundaries](analysis.md) for limits and the integration plan.
+
+## Phase 5b public source reads
+
+`analyze-github` is an explicit read-only command. Ref resolution happens once;
+tree/blob requests use validated SHA-1 object IDs on the fixed GitHub API host.
+Visited trees and downloaded blobs are checked against Git's object format. Commit
+binding is trusted to GitHub HTTPS, not independently authenticated by signatures.
+The adapter rejects private/mismatched sources and rechecks public visibility and
+numeric repository identity after acquisition. It does not extract files or follow
+symlink, submodule, dependency or LFS URLs. Source data remains in bounded memory.
+
+Source credentials use `PORTFOLIO_SOURCE_TOKEN`, with the manual `GITHUB_TOKEN`
+fallback; no credential is required for public resources. Keep permissions to read
+access. The command has request/deadline and existing file/byte/entry caps, emits
+safe failures without partial reports, and makes no task-state writes or uploads.
+Exclusions remain conservative rather than complete secret sanitization. Future
+worker integration must bind source/contract identity to prepared checkpoints.

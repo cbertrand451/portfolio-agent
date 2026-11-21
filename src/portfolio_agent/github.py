@@ -1,4 +1,4 @@
-"""Bounded GitHub REST adapter. No repository code is fetched or executed."""
+"""Bounded GitHub REST adapter. Repository data is never executed."""
 
 import json
 import os
@@ -6,6 +6,7 @@ from collections.abc import Iterator
 from http.client import HTTPException
 from typing import Any, Literal
 from urllib.error import HTTPError, URLError
+from urllib.parse import quote
 from urllib.request import HTTPRedirectHandler, Request, build_opener
 
 from pydantic import AwareDatetime, BaseModel, ConfigDict, Field
@@ -167,6 +168,15 @@ class GitHubClient:
 
     def repository(self, repository: RepositoryName) -> PublicRepository:
         return PublicRepository.model_validate(self._request("GET", f"/repos/{repository}"))
+
+    def source_commit(self, repository: RepositoryName, ref: str) -> dict:
+        return self._request("GET", f"/repos/{repository}/commits/{quote(ref, safe='')}?per_page=1")
+
+    def source_tree(self, repository: RepositoryName, sha: str) -> dict:
+        return self._request("GET", f"/repos/{repository}/git/trees/{sha}")
+
+    def source_blob(self, repository: RepositoryName, sha: str) -> dict:
+        return self._request("GET", f"/repos/{repository}/git/blobs/{sha}")
 
     def issue(self, repository: RepositoryName, number: int) -> CommandIssue:
         return CommandIssue.model_validate(

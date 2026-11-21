@@ -217,6 +217,10 @@ class Candidate:
     path: str
     metadata: os.stat_result
 
+    @property
+    def size(self) -> int:
+        return self.metadata.st_size
+
 
 def _linked(info: os.stat_result) -> bool:
     return stat.S_ISLNK(info.st_mode) or bool(
@@ -254,6 +258,10 @@ def _role(path: str) -> str:
     return "source" if item.suffix.casefold() in LANGUAGES else "configuration"
 
 
+def inventory_order(file):
+    return ({"manifest": 0, "documentation": 1}.get(_role(file.path), 2), file.path)
+
+
 class LocalAnalyzer:
     def __init__(
         self, limits: AnalysisLimits | None = None, monotonic: Callable[[], float] = time.monotonic
@@ -273,107 +281,104 @@ class LocalAnalyzer:
                 raise AnalysisError("analysis_invalid_source")
             root = source.resolve(strict=True)
             candidates, skipped = self._inventory(root, check_time)
-            records, bodies, remaining = [], {}, self.limits.max_total_bytes
-            # Read manifests/docs first under finite file/byte budgets, then stable path order.
-            candidates.sort(
-                key=lambda file: (
-                    {"manifest": 0, "documentation": 1}.get(_role(file.path), 2),
-                    file.path,
-                )
+            return self.inspect_inventory(
+                repository, candidates, skipped, lambda item: self._read(root, item), check_time
             )
-            skipped["file_limit"] += max(0, len(candidates) - self.limits.max_files)
-            for candidate in candidates[: self.limits.max_files]:
-                check_time()
-                size = candidate.metadata.st_size
-                status, digest = "too_large", None
-                if size <= self.limits.max_file_bytes:
-                    status = "byte_budget"
-                    if size <= remaining:
-                        value = self._read(root, candidate)
-                        remaining -= len(value)
-                        status = "binary"
-                        if b"\0" not in value:
-                            status = "non_utf8"
-                            try:
-                                text = value.decode("utf-8-sig")
-                            except UnicodeDecodeError:
-                                pass
-                            else:
-                                status, digest = "inspected", hashlib.sha256(value).hexdigest()
-                                if _role(candidate.path) == "manifest":
-                                    bodies[candidate.path] = text
-                records.append(
-                    FileRecord(
-                        path=candidate.path,
-                        size=size,
-                        role=_role(candidate.path),
-                        language_hint=LANGUAGES.get(
-                            PurePosixPath(candidate.path).suffix.casefold()
-                        ),
-                        status=status,
-                        sha256=digest,
-                    )
-                )
-            records.sort(key=lambda record: record.path)
-            dependencies, projects, entry_points, errors = [], [], [], []
-            for record in records:
-                check_time()
-                if record.path in bodies:
-                    prior = (len(dependencies), len(projects), len(entry_points))
-                    prior_skipped = skipped.copy()
-                    try:
-                        self._manifest(
-                            record,
-                            bodies[record.path],
-                            dependencies,
-                            projects,
-                            entry_points,
-                            skipped,
-                            check_time,
-                        )
-                    except (ValueError, TypeError, RecursionError):
-                        del dependencies[prior[0] :]
-                        del projects[prior[1] :]
-                        del entry_points[prior[2] :]
-                        skipped = prior_skipped
-                        errors.append(record.path)
-            dependencies.sort(
-                key=lambda dep: (dep.evidence.path, dep.ecosystem, dep.scope, dep.name)
-            )
-            fingerprint = {
-                "contract": CONTRACT,
-                "repository": repository,
-                "limits": self.limits.model_dump(),
-                "files": [record.model_dump() for record in records],
-                "skipped": dict(sorted(skipped.items())),
-            }
-            check_time()
-            report = AnalysisReport(
-                repository=repository,
-                input_sha256=hashlib.sha256(
-                    json.dumps(fingerprint, sort_keys=True, separators=(",", ":")).encode()
-                ).hexdigest(),
-                limits=self.limits,
-                files=tuple(records),
-                language_hints=dict(
-                    sorted(
-                        Counter(
-                            record.language_hint
-                            for record in records
-                            if record.language_hint and record.status == "inspected"
-                        ).items()
-                    )
-                ),
-                dependencies=tuple(dependencies[: self.limits.max_dependencies]),
-                project_declarations=tuple(projects),
-                entry_points=tuple(entry_points),
-                skipped=dict(sorted(skipped.items())),
-                manifest_errors=tuple(errors),
-            )
-            report.encode()
-            return report
         except OSError:
             raise AnalysisError("analysis_source_unavailable") from None
+
+    def inspect_inventory(self, repository, candidates, skipped, read, check_time):
+        """Analyze a bounded inventory using a caller's verified byte reader."""
+        records, bodies, remaining = [], {}, self.limits.max_total_bytes
+        # Read manifests/docs first under finite file/byte budgets, then stable path order.
+        candidates.sort(key=inventory_order)
+        skipped["file_limit"] += max(0, len(candidates) - self.limits.max_files)
+        for candidate in candidates[: self.limits.max_files]:
+            check_time()
+            size = candidate.size
+            status, digest = "too_large", None
+            if size <= self.limits.max_file_bytes:
+                status = "byte_budget"
+                if size <= remaining:
+                    value = read(candidate)
+                    remaining -= len(value)
+                    status = "binary"
+                    if b"\0" not in value:
+                        status = "non_utf8"
+                        try:
+                            text = value.decode("utf-8-sig")
+                        except UnicodeDecodeError:
+                            pass
+                        else:
+                            status, digest = "inspected", hashlib.sha256(value).hexdigest()
+                            if _role(candidate.path) == "manifest":
+                                bodies[candidate.path] = text
+            records.append(
+                FileRecord(
+                    path=candidate.path,
+                    size=size,
+                    role=_role(candidate.path),
+                    language_hint=LANGUAGES.get(PurePosixPath(candidate.path).suffix.casefold()),
+                    status=status,
+                    sha256=digest,
+                )
+            )
+        records.sort(key=lambda record: record.path)
+        dependencies, projects, entry_points, errors = [], [], [], []
+        for record in records:
+            check_time()
+            if record.path in bodies:
+                prior = (len(dependencies), len(projects), len(entry_points))
+                prior_skipped = skipped.copy()
+                try:
+                    self._manifest(
+                        record,
+                        bodies[record.path],
+                        dependencies,
+                        projects,
+                        entry_points,
+                        skipped,
+                        check_time,
+                    )
+                except (ValueError, TypeError, RecursionError):
+                    del dependencies[prior[0] :]
+                    del projects[prior[1] :]
+                    del entry_points[prior[2] :]
+                    skipped = prior_skipped
+                    errors.append(record.path)
+        dependencies.sort(key=lambda dep: (dep.evidence.path, dep.ecosystem, dep.scope, dep.name))
+        fingerprint = {
+            "contract": CONTRACT,
+            "repository": repository,
+            "limits": self.limits.model_dump(),
+            "files": [record.model_dump() for record in records],
+            "skipped": dict(sorted(skipped.items())),
+        }
+        check_time()
+        report = AnalysisReport(
+            repository=repository,
+            input_sha256=hashlib.sha256(
+                json.dumps(fingerprint, sort_keys=True, separators=(",", ":")).encode()
+            ).hexdigest(),
+            limits=self.limits,
+            files=tuple(records),
+            language_hints=dict(
+                sorted(
+                    Counter(
+                        record.language_hint
+                        for record in records
+                        if record.language_hint and record.status == "inspected"
+                    ).items()
+                )
+            ),
+            dependencies=tuple(dependencies[: self.limits.max_dependencies]),
+            project_declarations=tuple(projects),
+            entry_points=tuple(entry_points),
+            skipped=dict(sorted(skipped.items())),
+            manifest_errors=tuple(errors),
+        )
+        report.encode()
+        return report
 
     def _inventory(self, root, check_time):
         candidates, skipped, stack, entries = [], Counter(), [(root, 0)], 0

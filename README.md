@@ -9,7 +9,7 @@ inference hardware are required. Issue creation requires a GitHub token.
 The main portfolio website (`cbertrand451.github.io`) is outside this project's
 scope. The agent does not generate pages or publish content yet. Local `analyze`
 produces a bounded technical inventory without executing source. Only explicit
-discovery, notification, comment intake, response-delivery and dispatch commands contact
+discovery, public source inspection, notification, comment intake, response-delivery and dispatch commands contact
 GitHub in local mode; explicit `--shared` simulation also persists state and stage
 artifacts to the configured private repository.
 
@@ -99,6 +99,7 @@ src/portfolio_agent/
   dispatch.py     Leased Actions dispatch and missed-wakeup reconciliation
   actions.py      Trusted-context entry point for inactive workflow examples
   analysis.py     Bounded local inventory and evidence-backed manifest declarations
+  source.py       Public commit-pinned GitHub trees/blobs with integrity checks
 examples/         Non-secret example configuration
 tests/            Deterministic unit and local integration tests
 docs/             Architecture, state machine, security, and roadmap
@@ -175,7 +176,12 @@ hashed evidence and explicit unknown fields. Try:
 See [repository analysis and testing](docs/analysis.md). Queued workers remain
 simulated until source access and artifact integration are implemented.
 
-Planned: commit-pinned sources, richer analysis and worker integration (5b–5d);
+Phase 5b adds explicit `analyze-github OWNER/REPO --ref BRANCH_OR_SHA`, with public
+identity checks, pinned commit/tree/blob verification and capped read-only requests.
+Use `--config examples/analysis-github.json` for a smaller selection. See the
+[GitHub source walkthrough](docs/analysis.md#public-github-source-inspection-5b).
+
+Planned: richer analysis and worker integration (5c–5d);
 local LLM adapters and benchmarks (6);
 case-study pages (7); pixel-art scenes and asset approvals (8); gallery cards (9); PR publishing
 and manual edit preservation (10); private repositories and advanced tooling (11).

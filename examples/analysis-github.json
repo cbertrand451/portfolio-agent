@@ -1,0 +1,9 @@
+{
+  "analysis": {
+    "max_files": 40
+  },
+  "source": {
+    "max_requests": 100,
+    "timeout_seconds": 120
+  }
+}

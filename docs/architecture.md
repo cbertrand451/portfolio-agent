@@ -190,5 +190,17 @@ crash. Direct scheduler helpers remain synchronous policy-test tools. See
 Standalone `analyze` inventories a bounded local folder and extracts Python/Node
 declarations into typed JSON evidence. It has no task-state, network or execution
 dependency and does not alter simulated worker stages. The fingerprint covers
-captured inputs, not a verified Git revision. Pinned public sources, richer structural
-analysis and worker artifact integration follow separately. See [analysis](analysis.md).
+captured inputs, not a verified Git revision. Public source pinning is implemented
+in 5b; richer structural analysis and worker artifact integration follow separately.
+See [analysis](analysis.md).
+
+## Phase 5b source acquisition
+
+`GitHubAnalyzer` resolves a public ref once and traverses nonrecursive Git trees by
+object ID. It verifies canonical tree hashes, applies the shared exclusions and
+budgets, validates selected blob hashes, and rechecks public repository identity.
+Verified bytes feed the same in-memory inventory engine used by local inspection.
+No checkout, extraction, task database or code execution is involved. A separate
+report contract records repository/commit/tree identity and per-path blob references;
+the local report format is preserved. Structural enrichment and approved-job
+artifact integration remain 5c/5d.

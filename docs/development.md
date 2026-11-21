@@ -88,3 +88,9 @@ inventories/evidence, source-change rejection, read/entry/dependency limits,
 malformed and duplicate-key manifests, exclusions, reparse/symlink handling and
 a CLI with no state or network access. Symlink tests may skip when Windows denies
 creation. Run `pytest tests/test_analysis.py -v`; see [local analysis](analysis.md).
+
+Phase 5b's `test_source.py` uses in-memory GitHub trees/blobs to exercise commit
+pinning, object integrity, path/mode safety, source identity, privacy changes,
+bounded acquisition and CLI isolation. Its hash vectors include an independently
+generated `git hash-object` tree value. The shared inventory engine preserves the
+local report contract. Tests are offline; see [public source testing](analysis.md#public-github-source-inspection-5b).

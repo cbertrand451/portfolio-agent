@@ -5,6 +5,9 @@ It does not execute source, run tests, install packages, invoke Git, fetch URLs,
 initialize task state or contact GitHub. Queued workers still use simulated stages.
 Analysis does not approve, enqueue or advance a task.
 
+Phase 5b now adds explicit public GitHub inspection with immutable source identity.
+Both commands reuse the same bounded inventory and declaration extraction rules.
+
 ## Try it on Windows
 
 From the `portfolio-agent` repository root:
@@ -104,12 +107,94 @@ inventory, inspected text hashes and skip counts. Identical captured inputs prod
 identical reports. This is not a Git commit hash; out-of-scope changes may not alter it.
 No task schema changes, migrations, state writes or automatic uploads are introduced.
 
+## Public GitHub source inspection (5b)
+
+This explicit command makes read-only GitHub requests and outputs a separate
+`github-repository-analysis-v1` report:
+
+```powershell
+$report = .\.venv\Scripts\python.exe -m portfolio_agent --config examples/analysis-github.json analyze-github cbertrand451/portfolio-agent --ref develop | ConvertFrom-Json
+$report.source
+$report.project_declarations
+$report.dependencies | Select-Object ecosystem, name, scope
+$report.files | Select-Object path, status
+$report.skipped
+```
+
+Omit `--ref` to use the repository's default branch. Supply a branch, tag or full
+40-character commit SHA; the report always records the resolved full SHA. Rerun
+with that SHA to inspect the same revision. Ref text is encoded into the fixed
+API endpoint, and invalid/control/dot-segment refs fail before source reads.
+
+Authentication is optional for public resources. `PORTFOLIO_SOURCE_TOKEN` is the
+preferred source-read credential, with `GITHUB_TOKEN` as a manual fallback. Keep
+tokens out of configuration. If using a token, grant only the necessary metadata
+and Contents-read access. API quotas still apply; anonymous quota can be exhausted
+quickly. Rate limits and transient errors stop without automatic retry or partial
+JSON. Narrow the selection or retry explicitly after resolving the limit.
+
+The example limits selection to 40 files. Without it, existing `analysis` defaults
+apply. The additional `source` defaults are 100 API requests and a 120-second
+cooperative deadline. Requests include metadata before/after acquisition, commit
+resolution, visited directory trees and eligible selected blobs. Hitting the request
+or entry cap fails explicitly. Byte/file/depth limits produce the same skipped
+statuses as local analysis. Metadata/tree traffic is not part of the blob byte budget;
+the HTTP adapter separately caps every response at 4,000,000 bytes. The source
+deadline covers acquisition and parsing, with an additional `analysis.timeout_seconds`
+budget for in-memory analysis. Checks cannot interrupt blocked HTTP calls; existing
+30-second socket timeouts remain in force, so this is not a hard total wall-time cap.
+
+The source adapter:
+
+1. Validates public repository identity, resolves the ref once, and records numeric
+   repository ID, commit SHA and root tree SHA. An explicit full SHA must match.
+2. Visits nonrecursive tree endpoints by SHA. Truncated trees, duplicate/invalid
+   entries, mode/type mismatches and tree hash mismatches fail closed. Tree hashes
+   use Git's canonical filename ordering, modes and raw child object IDs.
+3. Applies exclusions before fetching child trees or blobs. Symlinks, submodules,
+   unsafe paths and unsupported types are not followed. No archives are downloaded,
+   files extracted, external URLs followed or Git/source code executed. LFS pointer
+   blobs are ordinary Git data; their external objects are not fetched.
+4. Downloads only selected blobs that fit per-file and cumulative byte limits.
+   It validates encoding, declared sizes and SHA-1 Git blob hashes before analysis.
+5. Rechecks public visibility, requested name and numeric ID before producing the
+   report. A privacy change or repository replacement prevents output. Visibility
+   checks do not revoke previously emitted reports or guarantee future visibility.
+
+Tree/blob integrity is checked locally. Commit-to-tree binding is trusted to
+GitHub's HTTPS API; no signed-commit verification or independent commit-object hash
+verification is claimed. The report contains per-path Git blob IDs and an explicit
+list of downloaded/verified blob paths. Unselected or oversized blobs are not
+verified. Evidence keeps its UTF-8 content SHA-256 and manifest locator.
+
+The report fingerprint binds repository ID, pinned commit/tree, selected blob IDs,
+verified paths, source limits and the shared inventory fingerprint. A new commit
+changes this fingerprint even when selected text stays unchanged. The local 5a
+report contract/output remains intact. Both commands still reject `--shared` and
+`--state`; there is no task mutation, result upload or workflow activation.
+
+Offline validation:
+
+```powershell
+.\.venv\Scripts\python.exe -m pytest tests/test_source.py tests/test_analysis.py tests/test_github.py -v
+```
+
+Fixtures exercise ref movement, real Git hash vectors, corrupt/truncated objects,
+privacy/identity changes, exclusions, submodules, unsafe paths, repeated trees,
+byte/request/entry/depth limits and read-only CLI behavior. A separate manual smoke
+test read this project's public `develop`, pinned it to `50b667c`, and verified only
+`pyproject.toml` in 13 requests. Tests themselves never contact GitHub.
+
+Protocol references: [commit resolution](https://docs.github.com/en/rest/commits/commits#get-a-commit),
+[Git trees](https://docs.github.com/en/rest/git/trees#get-a-tree), and
+[Git blobs](https://docs.github.com/en/rest/git/blobs#get-a-blob).
+
 ## Next increments
 
 | Increment | Deliverable | Status |
 | --- | --- | --- |
 | 5a | Local bounded inventory, typed evidence, Python/Node declarations, CLI/tests | Implemented |
-| 5b | Bounded public GitHub source access pinned to an immutable commit, blob integrity and identity | Planned |
+| 5b | Bounded public GitHub source access pinned to an immutable commit, blob/tree integrity and identity | Implemented |
 | 5c | Richer deterministic code/configuration evidence and analyzer coverage | Planned |
 | 5d | Approved-task integration, versioned analysis artifacts, source/contract-bound checkpoint recovery | Planned |
 

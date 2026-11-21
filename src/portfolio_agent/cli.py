@@ -23,6 +23,7 @@ from .logging import configure_logging
 from .projects import CommentContext, ProjectCommands
 from .scheduler import Scheduler
 from .shared import GitHubSnapshotStore, SharedStateError
+from .source import GitHubAnalyzer
 from .store import SQLiteStateStore
 
 
@@ -37,6 +38,9 @@ def parser() -> argparse.ArgumentParser:
     analyze = commands.add_parser("analyze", help="inspect a local source folder without execution")
     analyze.add_argument("repository", help="owner/name label; not verified against GitHub")
     analyze.add_argument("--source", type=Path, default=Path("."), help="local folder (default: .)")
+    github = commands.add_parser("analyze-github", help="inspect public source at a pinned commit")
+    github.add_argument("repository", help="public owner/repository")
+    github.add_argument("--ref", help="branch, tag or full commit SHA (default: default branch)")
     enqueue = commands.add_parser("enqueue", help="register a task; does not approve execution")
     enqueue.add_argument("repository", help="owner/repository")
     enqueue.add_argument("--key", required=True, help="per-repository idempotency key")
@@ -121,10 +125,17 @@ def main(argv: list[str] | None = None) -> int:
     configure_logging()
     try:
         config = AgentConfig.load(args.config)
-        if args.command == "analyze":
+        if args.command in {"analyze", "analyze-github"}:
             if args.shared or args.state is not None:
-                raise ValueError("local analysis does not use task state")
-            print(LocalAnalyzer(config.analysis).inspect(args.source, args.repository).encode())
+                raise ValueError("analysis does not use task state")
+            if args.command == "analyze":
+                report = LocalAnalyzer(config.analysis).inspect(args.source, args.repository)
+            else:
+                api = GitHubClient.from_environment(token_variable="PORTFOLIO_SOURCE_TOKEN")
+                report = GitHubAnalyzer(api, config.analysis, config.source).inspect(
+                    args.repository, args.ref
+                )
+            print(report.encode())
             return 0
         if args.shared and (
             args.state is not None or args.command in {"demo-init", "shared-init", "shared-status"}

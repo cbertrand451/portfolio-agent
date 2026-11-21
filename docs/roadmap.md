@@ -10,7 +10,7 @@ specification; existing functionality is preserved.
 | 2 | Public repository discovery (including empty repositories), durable registry, duplicate-safe approval Issues | Implemented for review |
 | 3 | Deterministic Issue commands, authorized users, decisions and audit | Implemented for manual operation: REST-verified intake, persistent decisions, scoped simulated queue and recoverable responses; live validation pending |
 | 4 | Shared durable queue, distributed locking, checkpoint artifacts, dispatch/reconciliation, lost-wakeup protection | 4a–4d implemented and tested offline; live activation/runner/quota drills pending |
-| 5 | Deterministic bounded repository analysis, no code execution | 5a local inventory/declarations implemented; pinned remote sources, richer evidence and worker integration pending |
+| 5 | Deterministic bounded repository analysis, no code execution | 5a local inventory and 5b public commit-pinned sources implemented; richer evidence and worker integration pending |
 | 6 | Ollama/llama.cpp/mock provider contract, schemas, compact model benchmarks | Planned |
 | 7 | Case-study pages, reusable editable components and preview builds | Planned |
 | 8 | Primary pixel-art scene architecture, art direction, assets, interactions and visual review | Planned |
