@@ -76,6 +76,18 @@ class ExecutionConfig(BaseModel):
     commit_reserve_seconds: float = Field(default=30, ge=0, le=300)
 
 
+class AnalysisLimits(BaseModel):
+    model_config = ConfigDict(extra="forbid", frozen=True, allow_inf_nan=False)
+
+    max_entries: int = Field(default=10000, ge=1, le=50000)
+    max_files: int = Field(default=300, ge=1, le=1000)
+    max_depth: int = Field(default=20, ge=1, le=40)
+    max_file_bytes: int = Field(default=131072, ge=1, le=1048576)
+    max_total_bytes: int = Field(default=2097152, ge=1, le=8388608)
+    max_dependencies: int = Field(default=200, ge=1, le=500)
+    timeout_seconds: float = Field(default=10, ge=0.05, le=60)
+
+
 class AgentConfig(BaseModel):
     model_config = ConfigDict(extra="forbid", frozen=True)
 
@@ -90,6 +102,7 @@ class AgentConfig(BaseModel):
     shared_state: SharedStateConfig | None = None
     dispatch: DispatchConfig | None = None
     execution: ExecutionConfig = Field(default_factory=ExecutionConfig)
+    analysis: AnalysisLimits = Field(default_factory=AnalysisLimits)
 
     @classmethod
     def load(cls, path: Path | None = None) -> "AgentConfig":

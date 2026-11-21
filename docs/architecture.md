@@ -71,8 +71,8 @@ snapshot protocol may need refinement to express remote compare-and-swap safely.
 Future generation stages should write immutable, task-specific artifacts and
 commit references after validation. A bounded worker needs stage deadlines,
 heartbeat/lease renewal, checkpoint compatibility checks, and continuation dispatch.
-The current budget only checks between instantaneous simulated stages; it cannot
-interrupt or safely bound real LLM execution.
+Phase 4d now bounds trusted simulated stage processes and renews ownership from
+the parent. Real inference still needs separate isolation and resource controls.
 
 ## Future boundaries
 
@@ -178,3 +178,17 @@ context; lookup IDs are refetched through REST and grant no authority. Separate
 state, dispatch and Issue credentials can keep repository permissions isolated.
 No template is copied to active workflows or enabled automatically. See
 [dispatch](dispatch.md) for activation boundaries and the uncommitted-event limitation.
+
+## Phase 4d execution and Phase 5a analysis boundaries
+
+CLI `run` supervises stage processes with parent renewal, cancellation and timeout
+handling. Immutable result artifacts receive owner-fenced prepared references
+before final checkpoints; a new owner can reuse matching prepared results after a
+crash. Direct scheduler helpers remain synchronous policy-test tools. See
+[execution](execution.md).
+
+Standalone `analyze` inventories a bounded local folder and extracts Python/Node
+declarations into typed JSON evidence. It has no task-state, network or execution
+dependency and does not alter simulated worker stages. The fingerprint covers
+captured inputs, not a verified Git revision. Pinned public sources, richer structural
+analysis and worker artifact integration follow separately. See [analysis](analysis.md).

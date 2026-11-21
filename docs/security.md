@@ -170,3 +170,19 @@ a crash; stale blobs grant no progress. Shared migrations preserve history and
 local migrations create backups. No artifact content or raw exception text is
 logged. Local state and artifact directories, private repository history and its
 credentials remain trusted confidential data.
+
+## Phase 5a local inspection
+
+`analyze` reads an explicit local folder with bounded traversal and file reads.
+It never executes source, scripts, tests, Git hooks or subprocesses, installs
+dependencies or follows dependency URLs. Links/reparse points and special files
+are skipped; containment and file identity/size/time checks reject observed changes.
+Known secret/cache/state paths are excluded before content reads. No raw source,
+dependency values/URLs or parser errors enter the report. This is a fixed exclusion
+policy, not a complete secret scanner or hostile-filesystem sandbox.
+
+Local analysis bypasses task storage and GitHub clients and rejects `--shared` and
+`--state`. The operator's repository label does not verify source ownership or
+public visibility. Hashes cover reported inputs, not an atomic Git revision.
+Review reports before sharing. Scheduled stages remain simulated; see
+[analysis boundaries](analysis.md) for limits and the integration plan.

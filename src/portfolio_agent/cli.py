@@ -7,6 +7,7 @@ from pathlib import Path
 
 from pydantic import ValidationError
 
+from .analysis import AnalysisError, LocalAnalyzer
 from .artifacts import ArtifactError, GitHubArtifactStore, LocalArtifactStore
 from .checkpoints import Checkpoints
 from .commands import CommandError
@@ -33,6 +34,9 @@ def parser() -> argparse.ArgumentParser:
         "--shared", action="store_true", help="explicitly use shared state; no local fallback"
     )
     commands = root.add_subparsers(dest="command", required=True)
+    analyze = commands.add_parser("analyze", help="inspect a local source folder without execution")
+    analyze.add_argument("repository", help="owner/name label; not verified against GitHub")
+    analyze.add_argument("--source", type=Path, default=Path("."), help="local folder (default: .)")
     enqueue = commands.add_parser("enqueue", help="register a task; does not approve execution")
     enqueue.add_argument("repository", help="owner/repository")
     enqueue.add_argument("--key", required=True, help="per-repository idempotency key")
@@ -117,6 +121,11 @@ def main(argv: list[str] | None = None) -> int:
     configure_logging()
     try:
         config = AgentConfig.load(args.config)
+        if args.command == "analyze":
+            if args.shared or args.state is not None:
+                raise ValueError("local analysis does not use task state")
+            print(LocalAnalyzer(config.analysis).inspect(args.source, args.repository).encode())
+            return 0
         if args.shared and (
             args.state is not None or args.command in {"demo-init", "shared-init", "shared-status"}
         ):
@@ -241,7 +250,7 @@ def main(argv: list[str] | None = None) -> int:
         print(json.dumps(result, indent=2))
     except KeyboardInterrupt:
         return 130
-    except (CommandError, SharedStateError, ArtifactError, ExecutionError) as error:
+    except (AnalysisError, CommandError, SharedStateError, ArtifactError, ExecutionError) as error:
         root.exit(2, f"error: {error}\n")
     except GitHubError as error:
         root.exit(

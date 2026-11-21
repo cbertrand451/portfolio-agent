@@ -82,3 +82,9 @@ tests. Run `pytest tests/test_execution.py tests/test_checkpoints.py -v`; Window
 must permit multiprocessing named pipes. Tests remain offline. See
 [execution and recovery testing](execution.md) for an isolated interactive demo,
 process/storage limits and remaining live activation drills.
+
+Phase 5a's `test_analysis.py` uses temporary folders to verify deterministic
+inventories/evidence, source-change rejection, read/entry/dependency limits,
+malformed and duplicate-key manifests, exclusions, reparse/symlink handling and
+a CLI with no state or network access. Symlink tests may skip when Windows denies
+creation. Run `pytest tests/test_analysis.py -v`; see [local analysis](analysis.md).

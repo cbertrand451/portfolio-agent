@@ -10,7 +10,7 @@ specification; existing functionality is preserved.
 | 2 | Public repository discovery (including empty repositories), durable registry, duplicate-safe approval Issues | Implemented for review |
 | 3 | Deterministic Issue commands, authorized users, decisions and audit | Implemented for manual operation: REST-verified intake, persistent decisions, scoped simulated queue and recoverable responses; live validation pending |
 | 4 | Shared durable queue, distributed locking, checkpoint artifacts, dispatch/reconciliation, lost-wakeup protection | 4a–4d implemented and tested offline; live activation/runner/quota drills pending |
-| 5 | Deterministic bounded repository analysis, no code execution | Planned |
+| 5 | Deterministic bounded repository analysis, no code execution | 5a local inventory/declarations implemented; pinned remote sources, richer evidence and worker integration pending |
 | 6 | Ollama/llama.cpp/mock provider contract, schemas, compact model benchmarks | Planned |
 | 7 | Case-study pages, reusable editable components and preview builds | Planned |
 | 8 | Primary pixel-art scene architecture, art direction, assets, interactions and visual review | Planned |
@@ -39,6 +39,12 @@ Private repository access and sanitization remain future work. Playwright belong
 with frontend validation when pages exist, rather than being deferred entirely
 to Phase 11. Model/provider and asset backends must satisfy the $0 recurring-cost
 constraint; availability and runner performance must be measured.
+
+Phase 5 proceeds through local inspection (5a), public sources pinned to an immutable
+commit (5b), richer deterministic evidence (5c), and approved worker/artifact
+integration (5d). See [analysis and local testing](analysis.md). The local folder
+label is not verified GitHub identity, and standalone inspection does not advance
+simulated tasks or make external writes.
 
 Before Phase 2, review the local state semantics and CLI behavior. Confirm the
 account and destination repository for discovery, repository exclusions (including
