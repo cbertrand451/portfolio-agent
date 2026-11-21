@@ -93,4 +93,10 @@ Phase 5b's `test_source.py` uses in-memory GitHub trees/blobs to exercise commit
 pinning, object integrity, path/mode safety, source identity, privacy changes,
 bounded acquisition and CLI isolation. Its hash vectors include an independently
 generated `git hash-object` tree value. The shared inventory engine preserves the
-local report contract. Tests are offline; see [public source testing](analysis.md#public-github-source-inspection-5b).
+local inventory semantics. Tests are offline; see [public source testing](analysis.md#public-github-source-inspection-5b).
+
+Phase 5c's `test_structure.py` verifies syntax-only Python findings, scopes, relative
+and ambiguous imports, parser/fact limits, notebook output suppression, conservative
+Docker handling, safe parse issues and versioned fingerprints. Fixtures use exact
+bytes across Windows/Linux so evidence hashes are consistent. Both source adapters
+exercise the same parser. See [structural testing](analysis.md#structural-evidence-5c).

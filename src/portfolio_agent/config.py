@@ -85,6 +85,8 @@ class AnalysisLimits(BaseModel):
     max_file_bytes: int = Field(default=131072, ge=1, le=1048576)
     max_total_bytes: int = Field(default=2097152, ge=1, le=8388608)
     max_dependencies: int = Field(default=200, ge=1, le=500)
+    max_structure_facts: int = Field(default=200, ge=1, le=500)
+    max_parse_nodes: int = Field(default=10000, ge=1, le=50000)
     timeout_seconds: float = Field(default=10, ge=0.05, le=60)
 
 

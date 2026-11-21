@@ -1,12 +1,14 @@
 # Phase 5: repository analysis
 
-Phase 5a adds a standalone local inspection command producing version-1 JSON.
+Phase 5a adds a standalone local inspection command producing versioned JSON.
 It does not execute source, run tests, install packages, invoke Git, fetch URLs,
 initialize task state or contact GitHub. Queued workers still use simulated stages.
 Analysis does not approve, enqueue or advance a task.
 
 Phase 5b now adds explicit public GitHub inspection with immutable source identity.
 Both commands reuse the same bounded inventory and declaration extraction rules.
+Phase 5c enriches both reports with static source/configuration evidence using
+schema version 2; see [structural evidence](#structural-evidence-5c).
 
 ## Try it on Windows
 
@@ -21,6 +23,10 @@ $report.entry_points
 $report.files | Select-Object path, role, status
 $report.skipped
 $report.unknown_fields
+$report.structure.facts | Select-Object kind, name, scope, conditional
+$report.structure.candidate_imports | Select-Object importer, target, resolution
+$report.structure.issues
+$report.structure.skipped
 ```
 
 Use `--source "C:\path\to\another-project"` for a different local folder. The
@@ -78,6 +84,8 @@ Optional `analysis` configuration defaults:
     "max_file_bytes": 131072,
     "max_total_bytes": 2097152,
     "max_dependencies": 200,
+    "max_structure_facts": 200,
+    "max_parse_nodes": 10000,
     "timeout_seconds": 10
   }
 }
@@ -110,7 +118,7 @@ No task schema changes, migrations, state writes or automatic uploads are introd
 ## Public GitHub source inspection (5b)
 
 This explicit command makes read-only GitHub requests and outputs a separate
-`github-repository-analysis-v1` report:
+`github-repository-analysis-v2` report:
 
 ```powershell
 $report = .\.venv\Scripts\python.exe -m portfolio_agent --config examples/analysis-github.json analyze-github cbertrand451/portfolio-agent --ref develop | ConvertFrom-Json
@@ -169,8 +177,9 @@ verified. Evidence keeps its UTF-8 content SHA-256 and manifest locator.
 
 The report fingerprint binds repository ID, pinned commit/tree, selected blob IDs,
 verified paths, source limits and the shared inventory fingerprint. A new commit
-changes this fingerprint even when selected text stays unchanged. The local 5a
-report contract/output remains intact. Both commands still reject `--shared` and
+changes this fingerprint even when selected text stays unchanged. Phase 5c binds
+structural findings and parser runtime through the inventory fingerprint. Both
+commands still reject `--shared` and
 `--state`; there is no task mutation, result upload or workflow activation.
 
 Offline validation:
@@ -189,13 +198,87 @@ Protocol references: [commit resolution](https://docs.github.com/en/rest/commits
 [Git trees](https://docs.github.com/en/rest/git/trees#get-a-tree), and
 [Git blobs](https://docs.github.com/en/rest/git/blobs#get-a-blob).
 
+## Structural evidence (5c)
+
+Both commands now return `schema_version: 2`, with contracts
+`local-repository-analysis-v2` or `github-repository-analysis-v2`. The new
+`structure` block uses `static-evidence-v1`. Existing version-1 JSON reports remain
+historical files; the version-2 models reject them rather than silently treating
+them as enriched reports. Re-run inspection to obtain version 2. This does not
+migrate or change task snapshot/checkpoint schemas, and queued stages stay simulated.
+
+`structure.facts` contains syntactic observations, each with a relative file path,
+SHA-256 and line or field locator:
+
+- Python imports/from-imports, classes, functions, async functions, `test_*` function
+  candidates and exact `__name__ == "__main__"` guards. Comments, docstrings, string
+  literals and dynamic imports do not become declarations. Function/class scope
+  is recorded; `conditional` marks declarations inside control flow or a non-module
+  scope. No target module, decorator, annotation, default or callable is evaluated.
+- Notebook-format-4 counts for code/markdown/raw cells and code cells with stored
+  outputs. A small allowlist reports declared Python/R/Julia language metadata.
+  Cell sources, outputs, execution counts, model metrics and arbitrary metadata
+  strings are not copied, executed or treated as verified results.
+- Basic single-line `Dockerfile` FROM stages, allowlisted literal base-image
+  families and literal EXPOSE ports/protocols. Private/dynamic image names,
+  versions, aliases, build commands and environment values are not exported.
+  Stage aliases are not mistaken for fresh base-image declarations. Heredocs,
+  continuation lines and escape directives produce an unsupported-syntax issue
+  instead of guessed findings. Dynamic ports are skipped. This is not Dockerfile
+  validation, a build or proof that a service is deployed.
+
+`candidate_imports` links emitted Python import declarations to uniquely matching,
+successfully parsed inspected files. It supports root modules, conventional `src/`
+layout, package `__init__.py` and explicit relative imports. It does not search
+outside inspected files or resolve `sys.path`, environment-specific packages,
+runtime hooks, attributes or dynamic imports. Ambiguous module paths are skipped.
+These links suggest local code relationships, not a proven runtime architecture
+or data-flow graph. Architecture narratives and deployment/performance claims
+remain unknown.
+
+`structure.issues` records safe error codes and file evidence, never parser messages
+or source excerpts. A malformed or unsupported file contributes no partial facts;
+other inspected files can still contribute. Successful UTF-8 reading in `files`
+does not guarantee successful structural parsing. `parsed_files` identifies which
+supported files passed this structural pass.
+
+`analysis.max_structure_facts` defaults to 200 (hard maximum 500). Truncation appears
+in `structure.skipped.fact_limit`; candidate links come only from retained facts.
+`max_parse_nodes` defaults to 10,000 (maximum 50,000), limiting Python AST nodes,
+notebook cell count or Dockerfile line count per file. An exceeded limit yields a
+file issue. Existing byte/file/deadline and final 256-KiB report limits still apply.
+Other languages keep their existing inventory/dependency support; structural
+JavaScript/TypeScript parsing and advanced Python flow analysis are not implemented.
+
+Python parsing requests the Python 3.11 grammar. Unsupported newer syntax can
+produce a syntax issue without proving the source is invalid for its own runtime.
+The report records the host Python parser version; fingerprints bind that runtime,
+the structural contract, findings and limits. Parsing uses bounded input and
+cooperative checks, not an OS resource sandbox: AST/JSON construction happens before
+the node-count check and cannot be interrupted in-process. No project code runs.
+
+Offline checks and a local walkthrough:
+
+```powershell
+.\.venv\Scripts\python.exe -m pytest tests/test_structure.py tests/test_analysis.py tests/test_source.py -v
+$report = .\.venv\Scripts\python.exe -m portfolio_agent analyze cbertrand451/portfolio-agent --source . | ConvertFrom-Json
+$report.structure.facts | Where-Object kind -eq python_class
+$report.structure.candidate_imports | Select-Object importer, target
+$report.structure.issues
+$report.structure.skipped
+```
+
+Implementation references: [Python AST parsing](https://docs.python.org/3.11/library/ast.html#ast.parse),
+[notebook format](https://nbformat.readthedocs.io/en/latest/format_description.html),
+and [Dockerfile declarations](https://docs.docker.com/reference/dockerfile/).
+
 ## Next increments
 
 | Increment | Deliverable | Status |
 | --- | --- | --- |
 | 5a | Local bounded inventory, typed evidence, Python/Node declarations, CLI/tests | Implemented |
 | 5b | Bounded public GitHub source access pinned to an immutable commit, blob/tree integrity and identity | Implemented |
-| 5c | Richer deterministic code/configuration evidence and analyzer coverage | Planned |
+| 5c | Python structure/import candidates, notebook summaries, Dockerfile declarations and bounded parsing tests | Implemented |
 | 5d | Approved-task integration, versioned analysis artifacts, source/contract-bound checkpoint recovery | Planned |
 
 Worker integration must bind source revision, analyzer contract and policy before

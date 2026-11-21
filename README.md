@@ -100,6 +100,8 @@ src/portfolio_agent/
   actions.py      Trusted-context entry point for inactive workflow examples
   analysis.py     Bounded local inventory and evidence-backed manifest declarations
   source.py       Public commit-pinned GitHub trees/blobs with integrity checks
+  evidence.py     Shared typed evidence and duplicate-key JSON checks
+  structure.py    Static Python/import, notebook and Dockerfile findings
 examples/         Non-secret example configuration
 tests/            Deterministic unit and local integration tests
 docs/             Architecture, state machine, security, and roadmap
@@ -174,14 +176,19 @@ hashed evidence and explicit unknown fields. Try:
 ```
 
 See [repository analysis and testing](docs/analysis.md). Queued workers remain
-simulated until source access and artifact integration are implemented.
+simulated until approved-worker artifact integration is implemented.
 
 Phase 5b adds explicit `analyze-github OWNER/REPO --ref BRANCH_OR_SHA`, with public
 identity checks, pinned commit/tree/blob verification and capped read-only requests.
 Use `--config examples/analysis-github.json` for a smaller selection. See the
 [GitHub source walkthrough](docs/analysis.md#public-github-source-inspection-5b).
 
-Planned: richer analysis and worker integration (5c–5d);
+Phase 5c adds version-2 reports with static Python imports/definitions and candidate
+local-module links, notebook summaries and basic Dockerfile declarations. Inspect
+the `structure` field; [structural evidence](docs/analysis.md#structural-evidence-5c)
+explains parser limits and the distinction between declarations and runtime behavior.
+
+Planned: approved-worker analysis/artifact integration (5d);
 local LLM adapters and benchmarks (6);
 case-study pages (7); pixel-art scenes and asset approvals (8); gallery cards (9); PR publishing
 and manual edit preservation (10); private repositories and advanced tooling (11).

@@ -336,7 +336,7 @@ def test_cli_analysis_does_not_initialize_state_or_make_github_requests(
     monkeypatch.setattr("portfolio_agent.cli.GitHubClient.from_environment", forbidden)
     assert main(["analyze", "owner/project", "--source", str(project)]) == 0
     report = json.loads(capsys.readouterr().out)
-    assert report["repository"] == "owner/project" and report["schema_version"] == 1
+    assert report["repository"] == "owner/project" and report["schema_version"] == 2
     assert not (project / ".portfolio-agent").exists()
     for flags in (["--shared"], ["--state", str(tmp_path / "unused.sqlite3")]):
         with pytest.raises(SystemExit) as error:

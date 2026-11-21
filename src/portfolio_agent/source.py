@@ -28,7 +28,7 @@ from .analysis import (
 from .config import AnalysisLimits, RepositoryName, SourceLimits
 from .github import PublicRepository
 
-SOURCE_CONTRACT = "github-repository-analysis-v1"
+SOURCE_CONTRACT = "github-repository-analysis-v2"
 GitSHA = Annotated[str, Field(pattern=r"^[0-9a-f]{40}$")]
 
 
@@ -90,9 +90,9 @@ class Provenance(Record):
 
 
 class GitHubAnalysisReport(AnalysisReport):
-    contract: Literal["github-repository-analysis-v1"] = SOURCE_CONTRACT
+    contract: Literal["github-repository-analysis-v2"] = SOURCE_CONTRACT
     source_kind: Literal["github_commit"] = "github_commit"
-    inventory_contract: Literal["local-repository-analysis-v1"] = CONTRACT
+    inventory_contract: Literal["local-repository-analysis-v2"] = CONTRACT
     source: Provenance
     source_limits: SourceLimits
     requests_made: int = Field(ge=0, strict=True)

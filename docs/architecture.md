@@ -191,7 +191,7 @@ Standalone `analyze` inventories a bounded local folder and extracts Python/Node
 declarations into typed JSON evidence. It has no task-state, network or execution
 dependency and does not alter simulated worker stages. The fingerprint covers
 captured inputs, not a verified Git revision. Public source pinning is implemented
-in 5b; richer structural analysis and worker artifact integration follow separately.
+in 5b and structural evidence in 5c; worker artifact integration follows separately.
 See [analysis](analysis.md).
 
 ## Phase 5b source acquisition
@@ -202,5 +202,15 @@ budgets, validates selected blob hashes, and rechecks public repository identity
 Verified bytes feed the same in-memory inventory engine used by local inspection.
 No checkout, extraction, task database or code execution is involved. A separate
 report contract records repository/commit/tree identity and per-path blob references;
-the local report format is preserved. Structural enrichment and approved-job
-artifact integration remain 5c/5d.
+both source kinds share the same inventory engine. Structural enrichment is now 5c;
+approved-job artifact integration remains 5d.
+
+## Phase 5c static evidence
+
+Shared typed evidence primitives feed a bounded structural collector during the
+existing verified-byte pass. Python AST syntax, notebook cell summaries and a narrow
+Dockerfile subset yield safe facts and per-file issues. Candidate import links use
+only retained facts and uniquely matching parsed paths; they do not claim runtime
+resolution. Local/GitHub analysis reports advance to version 2, binding structural
+findings and parser runtime in their fingerprints. Task snapshot/checkpoint versions
+stay unchanged. No source is executed and no task is advanced by inspection.

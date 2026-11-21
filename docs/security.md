@@ -203,3 +203,18 @@ access. The command has request/deadline and existing file/byte/entry caps, emit
 safe failures without partial reports, and makes no task-state writes or uploads.
 Exclusions remain conservative rather than complete secret sanitization. Future
 worker integration must bind source/contract identity to prepared checkpoints.
+
+## Phase 5c static parsers
+
+The structural collector parses bounded text using Python AST/JSON and a narrow
+Dockerfile declaration reader. It never imports a target module, evaluates source,
+executes a cell or builds/runs a container. Literal source strings, notebook
+outputs, Docker commands/environment values and private image names are not copied
+into findings. Every fact carries hashed file evidence; candidate imports are not
+trusted runtime resolution. Ambiguity and unsupported syntax are explicit.
+
+File/byte limits, fact/node caps and cooperative deadlines apply. AST/JSON allocation
+precedes node-count validation, so the standalone in-process parser is not an OS
+resource sandbox. Parse errors emit safe codes without source diagnostics. Analysis
+contracts advance to version 2 and bind parser runtime; existing task checkpoints
+are not migrated or reused for real analysis until Phase 5d integration.

@@ -349,7 +349,7 @@ def test_deadline_and_http_failure_do_not_retry():
     assert len([call for call in api.calls if call[0] == "blob"]) == 1
 
 
-def test_remote_and_local_share_inventory_logic_and_local_contract_is_unchanged(tmp_path):
+def test_remote_and_local_share_inventory_logic_with_matching_contract_versions(tmp_path):
     files = {"package.json": b'{"name":"demo","dependencies":{"react":"1"}}', "main.ts": b"text"}
     for name, content in files.items():
         (tmp_path / name).write_bytes(content)
@@ -357,7 +357,7 @@ def test_remote_and_local_share_inventory_logic_and_local_contract_is_unchanged(
     remote = GitHubAnalyzer(FakeSourceAPI(files)).inspect("owner/project")
     assert local.files == remote.files and local.dependencies == remote.dependencies
     assert (
-        local.contract == "local-repository-analysis-v1" and local.source_kind == "local_directory"
+        local.contract == "local-repository-analysis-v2" and local.source_kind == "local_directory"
     )
     assert "source" not in local.model_dump()
 

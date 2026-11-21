@@ -13,12 +13,15 @@ from dataclasses import dataclass
 from pathlib import Path, PurePosixPath
 from typing import Literal
 
-from pydantic import BaseModel, ConfigDict, Field, TypeAdapter
+from pydantic import TypeAdapter
 
 from .artifacts import MAX_ARTIFACT_BYTES
 from .config import AnalysisLimits, RepositoryName
+from .evidence import Evidence, Record
+from .evidence import json_object as _json_object
+from .structure import StructuralReport, StructureCollector
 
-CONTRACT = "local-repository-analysis-v1"
+CONTRACT = "local-repository-analysis-v2"
 EXCLUDED_DIRECTORIES = frozenset(
     {
         ".git",
@@ -101,15 +104,6 @@ class AnalysisError(Exception):
     """Only fixed error codes may leave this boundary."""
 
 
-def _json_object(pairs):
-    result = {}
-    for key, value in pairs:
-        if key in result:
-            raise ValueError("duplicate manifest field")
-        result[key] = value
-    return result
-
-
 def _python_name(value: str) -> str:
     # Do not turn prose into package facts or resolve includes/URLs.
     declaration = value.split(";", 1)[0].split("#", 1)[0].strip()
@@ -130,16 +124,6 @@ def _python_name(value: str) -> str:
         elif rest[0] not in "<>=!~" or not re.fullmatch(r"[A-Za-z0-9*+_.!<>=~, \t-]+", rest):
             return ""
     return name
-
-
-class Record(BaseModel):
-    model_config = ConfigDict(extra="forbid", frozen=True)
-
-
-class Evidence(Record):
-    path: str
-    sha256: str = Field(pattern=r"^[0-9a-f]{64}$")
-    locator: str  # A manifest field or 'file'; source bodies are never copied.
 
 
 class FileRecord(Record):
@@ -170,8 +154,8 @@ class EntryPoint(Record):
 
 
 class AnalysisReport(Record):
-    schema_version: Literal[1] = 1
-    contract: Literal["local-repository-analysis-v1"] = CONTRACT
+    schema_version: Literal[2] = 2
+    contract: Literal["local-repository-analysis-v2"] = CONTRACT
     repository: RepositoryName
     source_kind: Literal["local_directory"] = "local_directory"
     input_sha256: str
@@ -186,6 +170,7 @@ class AnalysisReport(Record):
     entry_points: tuple[EntryPoint, ...]
     skipped: dict[str, int]
     manifest_errors: tuple[str, ...]  # Paths only, never parser error bodies.
+    structure: StructuralReport
     unknown_fields: tuple[str, ...] = (
         "purpose",
         "category",
@@ -290,6 +275,7 @@ class LocalAnalyzer:
     def inspect_inventory(self, repository, candidates, skipped, read, check_time):
         """Analyze a bounded inventory using a caller's verified byte reader."""
         records, bodies, remaining = [], {}, self.limits.max_total_bytes
+        collector = StructureCollector(self.limits, check_time)
         # Read manifests/docs first under finite file/byte budgets, then stable path order.
         candidates.sort(key=inventory_order)
         skipped["file_limit"] += max(0, len(candidates) - self.limits.max_files)
@@ -311,6 +297,7 @@ class LocalAnalyzer:
                             pass
                         else:
                             status, digest = "inspected", hashlib.sha256(value).hexdigest()
+                            collector.inspect(candidate.path, digest, text)
                             if _role(candidate.path) == "manifest":
                                 bodies[candidate.path] = text
             records.append(
@@ -347,12 +334,14 @@ class LocalAnalyzer:
                     skipped = prior_skipped
                     errors.append(record.path)
         dependencies.sort(key=lambda dep: (dep.evidence.path, dep.ecosystem, dep.scope, dep.name))
+        structure = collector.finish()
         fingerprint = {
             "contract": CONTRACT,
             "repository": repository,
             "limits": self.limits.model_dump(),
             "files": [record.model_dump() for record in records],
             "skipped": dict(sorted(skipped.items())),
+            "structure": structure.model_dump(),
         }
         check_time()
         report = AnalysisReport(
@@ -376,6 +365,7 @@ class LocalAnalyzer:
             entry_points=tuple(entry_points),
             skipped=dict(sorted(skipped.items())),
             manifest_errors=tuple(errors),
+            structure=structure,
         )
         report.encode()
         return report
