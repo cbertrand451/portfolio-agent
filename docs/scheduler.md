@@ -33,8 +33,8 @@ The worker receives a detached copy, so it cannot mutate durable state directly.
 
 Completion checks task state, owner token, and expiry before any output writes.
 Completion and checkpoint updates share the same transaction as their audit.
-A replayed or expired completion is rejected. Workers must finish within the
-lease in this prototype; no heartbeat is implemented.
+A replayed or expired completion is rejected. CLI workers renew live leases from
+their supervising parent; renewal cannot revive expired or replaced owners.
 
 ## Recovery and retries
 
@@ -45,15 +45,18 @@ enters RETRY_PENDING. Recovery consumes the same finite retry budget as failures
 
 Retry number `n` waits `min(cap, base * 2 ** (n - 1))` seconds. When due, it becomes
 READY on a subsequent `run`. The previous committed checkpoint resumes. A crash
-before the completion transaction commits may repeat the stage; simulation has
-no external side effects. Real workers must use idempotent artifact operations
-and stale-owner fencing before this can be used for generation.
+before a prepared result reference commits may repeat the stage; simulation has
+no external side effects. After a prepared reference commits, the next valid owner
+can validate and reuse it without executing the stage again. See the
+[durable result protocol](execution.md).
 
 The CLI never waits for humans or retry deadlines. Automatic dispatch, scheduled
 reconciliation, transactional wakeup records, and lost-wakeup protection across
-runner exits are **Phase 4 requirements**, not present guarantees. Local users
+runner exits are implemented with opt-in shared mode and inactive Actions templates. Local users
 explicitly invoke `run` after a state change. The in-process loop drains available
-work immediately, including other repositories after approval waits.
+work immediately, including other repositories after approval waits. Budget or
+supervised cancellation yields a live claim to READY without consuming a retry;
+hard worker loss follows normal expiry/backoff. Stage timeouts consume retries.
 
 ## Audit and observability
 

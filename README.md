@@ -9,7 +9,8 @@ inference hardware are required. Issue creation requires a GitHub token.
 The main portfolio website (`cbertrand451.github.io`) is outside this project's
 scope. The agent does not generate pages or publish content yet. Only explicit
 discovery, notification, comment intake, response-delivery and dispatch commands contact
-GitHub; simulation remains offline.
+GitHub in local mode; explicit `--shared` simulation also persists state and stage
+artifacts to the configured private repository.
 
 ## Setup
 
@@ -80,6 +81,9 @@ src/portfolio_agent/
   store.py        StateStore protocol and SQLite transactions
   scheduler.py    Queue, ownership, decisions, retry, and recovery policy
   worker.py       Pure simulated stage execution
+  execution.py    Bounded child processes, parent heartbeats and graceful yield
+  artifacts.py    Validated immutable local/private-GitHub result storage
+  checkpoints.py  Owner-fenced prepared result references and recovery
   logging.py      Allowlisted JSON events
   cli.py          Local command interface
   github.py       Bounded public GitHub REST adapter
@@ -155,8 +159,11 @@ Phase 4c adds atomic dispatch generations, leased bounded dispatch, periodic
 reconciliation and inactive worker/comment/sweep templates. No live workflow or
 schedule is enabled. See [dispatch testing and activation](docs/dispatch.md).
 
-Planned: bounded worker renewal/cancellation and durable result artifacts (4d);
-analysis (5); local LLM adapters and benchmarks (6);
+Phase 4d adds supervised stage processes, owner-fenced heartbeats, budget/cancellation
+continuation and immutable durable stage results with crash recovery. Follow
+[worker execution and Windows testing](docs/execution.md); live activation remains pending.
+
+Planned: analysis (5); local LLM adapters and benchmarks (6);
 case-study pages (7); pixel-art scenes and asset approvals (8); gallery cards (9); PR publishing
 and manual edit preservation (10); private repositories and advanced tooling (11).
 

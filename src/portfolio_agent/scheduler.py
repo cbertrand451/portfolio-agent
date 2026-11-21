@@ -9,7 +9,7 @@ from .config import AgentConfig
 from .logging import log_event
 from .models import TRANSITIONS, AuditEvent, Snapshot, Task, TaskState
 from .store import StateStore
-from .worker import SimulatedWorker, StageResult
+from .worker import SimulatedWorker, StageResult, require_owner
 
 
 class Scheduler:
@@ -170,18 +170,35 @@ class Scheduler:
             self._transition(snapshot, task, TaskState.RUNNING, "claimed")
             return task.model_copy(deep=True)
 
-    def finish(self, claim: Task, result: StageResult) -> None:
+    def _owned(self, snapshot: Snapshot, claim: Task) -> Task:
+        return require_owner(snapshot, claim, self.clock())
+
+    def renew(self, claim: Task) -> Task:
+        """Extend only a currently live matching owner; never revive an old claim."""
         with self._transaction() as snapshot:
-            task = snapshot.tasks[claim.id]
-            if (
-                task.state != TaskState.RUNNING
-                or task.owner_token != claim.owner_token
-                or (task.lease_until or 0) <= self.clock()
-            ):
-                raise ValueError("stale or expired worker ownership")
+            task = self._owned(snapshot, claim)
+            task.lease_until = max(task.lease_until, self.clock() + self.config.lease_seconds)
+            self._event(snapshot, task, "lease_renewed", "worker")
+            return task.model_copy(deep=True)
+
+    def yield_claim(self, claim: Task, reason: str = "job_budget_yield") -> None:
+        if reason not in {"job_budget_yield", "worker_cancelled"}:
+            raise ValueError("invalid yield reason")
+        with self._transaction() as snapshot:
+            task = self._owned(snapshot, claim)
+            self._transition(snapshot, task, TaskState.READY, reason, "worker")
+
+    def finish(
+        self, claim: Task, result: StageResult, *, failure_code: str = "worker_failure"
+    ) -> None:
+        if failure_code not in {"worker_failure", "stage_timeout", "invalid_worker_result"}:
+            raise ValueError("invalid worker failure code")
+        with self._transaction() as snapshot:
+            task = self._owned(snapshot, claim)
             if result.outcome == "failure":
-                task.simulated_failure_seen = True
-                self._retry(snapshot, task, "worker_failure")
+                if failure_code == "worker_failure":
+                    task.simulated_failure_seen = True
+                self._retry(snapshot, task, failure_code)
                 return
             if result.outcome == "approval" and (
                 task.checkpoint >= len(task.stages) or task.stages[task.checkpoint] != "approval"

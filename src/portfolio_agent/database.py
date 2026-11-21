@@ -10,6 +10,7 @@ from typing import Protocol
 
 from pydantic import ValidationError
 
+from .artifacts import CheckpointRef
 from .github import PublicRepository
 from .models import Snapshot
 from .outbox import read_queue
@@ -46,6 +47,12 @@ TABLES = {
         "id",
     ),
     "dispatch_audit": ("sequence timestamp event generation attempt owner_token error", "sequence"),
+    "checkpoint_schema": ("version", ""),
+    "stage_checkpoints": (
+        "task_id stage_index input_hash artifact_hash artifact_size outcome producer_token",
+        "task_id stage_index",
+    ),
+    "checkpoint_audit": ("sequence timestamp task_id stage_index event artifact_hash", "sequence"),
 }
 FAMILIES = {
     "discovery_schema": {"discovery_schema", "repositories", "notifications", "discovery_audit"},
@@ -58,6 +65,7 @@ FAMILIES = {
     },
     "comment_schema": {"comment_schema", "comment_receipts", "comment_audit"},
     "dispatch_schema": {"dispatch_schema", "dispatch_queue", "dispatch_audit"},
+    "checkpoint_schema": {"checkpoint_schema", "stage_checkpoints", "checkpoint_audit"},
 }
 PROJECT_STATES = {"discovered", "deferred", "ready", "draft", "published", "excluded"}
 
@@ -161,6 +169,14 @@ def validate_database(db: sqlite3.Connection) -> list[str]:
             if "state" not in names:
                 raise SharedStateError("shared_database_incomplete_schema")
             read_queue(db)
+        if "checkpoint_schema" in names:
+            if "state" not in names:
+                raise SharedStateError("shared_database_incomplete_schema")
+            for row in db.execute("SELECT * FROM stage_checkpoints"):
+                ref = CheckpointRef.model_validate(dict(row))
+                task = snapshot.tasks.get(ref.task_id)
+                if task is None or ref.stage_index >= len(task.stages):
+                    raise SharedStateError("shared_database_invalid_checkpoint")
         repository_ids = set()
         if "repositories" in names:
             for row in db.execute("SELECT * FROM repositories"):

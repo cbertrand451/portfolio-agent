@@ -129,8 +129,8 @@ refuses overwriting existing remote state. Local migration backups remain local;
 shared migrations preserve their preceding Git revision. The configured state
 repository and its history remain trusted confidential application data.
 
-Long-running worker heartbeat/cancellation and durable result artifacts remain
-Phase 4d work. Workers stay simulated; no publication or Actions workflow is enabled.
+Phase 4d adds worker heartbeat/cancellation and durable result artifacts. Workers
+stay simulated; no publication or Actions workflow is enabled.
 
 ## Phase 4c dispatch and Actions context
 
@@ -153,5 +153,20 @@ There is no publishing credential or untrusted PR code execution in these templa
 The outbox is a separate version-1 schema; local migration backs up existing state
 before adding it, and shared snapshots preserve previous Git revisions. Incomplete
 or invalid outbox state fails closed. Sweeps repair committed work, not missing or
-failed uncommitted intake events. Heartbeats/process cancellation and durable
-generation artifacts are still Phase 4d work. See [dispatch](dispatch.md).
+failed uncommitted intake events. See [dispatch](dispatch.md).
+
+## Phase 4d worker results
+
+The CLI supervises trusted simulated stages in child processes, with parent-only
+storage access, bounded JSON results, owner-fenced renewal and termination on lost
+or uncertain ownership. Known credential environment variables are stripped before
+stage execution; this is defense in depth, not an OS sandbox. No untrusted code
+or descendant-process isolation is provided. See [execution limits](execution.md).
+
+Immutable results live beside local state or in the configured private state
+repository. Hash/size/schema and stage-input validation precede owner-fenced
+prepared reference commits. Only a registered matching result can be reused after
+a crash; stale blobs grant no progress. Shared migrations preserve history and
+local migrations create backups. No artifact content or raw exception text is
+logged. Local state and artifact directories, private repository history and its
+credentials remain trusted confidential data.

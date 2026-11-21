@@ -1,9 +1,40 @@
 """Pure, deterministic simulated execution; no network, subprocesses, or LLMs."""
 
+import hashlib
+import json
 from dataclasses import dataclass
 from typing import Literal
 
-from .models import Task
+from .models import Snapshot, Task, TaskState
+
+
+def stage_input_hash(task: Task) -> str:
+    """Versioned simulated-stage contract; exclude leases and retry bookkeeping."""
+    values = {
+        "contract": "simulated-stage-v1",
+        "task_id": task.id,
+        "repository": task.repository,
+        "stages": task.stages,
+        "checkpoint": task.checkpoint,
+        "outputs": task.outputs,
+        "fail_once": task.fail_once,
+        "failure_seen": task.simulated_failure_seen,
+    }
+    return hashlib.sha256(
+        json.dumps(values, sort_keys=True, separators=(",", ":")).encode()
+    ).hexdigest()
+
+
+def require_owner(snapshot: Snapshot, claim: Task, now: float) -> Task:
+    task = snapshot.tasks[claim.id]
+    if (
+        task.state != TaskState.RUNNING
+        or task.owner_token != claim.owner_token
+        or (task.lease_until or 0) <= now
+        or stage_input_hash(task) != stage_input_hash(claim)
+    ):
+        raise ValueError("stale or expired worker ownership")
+    return task
 
 
 @dataclass(frozen=True)

@@ -7,12 +7,15 @@ from pathlib import Path
 
 from pydantic import ValidationError
 
+from .artifacts import ArtifactError, GitHubArtifactStore, LocalArtifactStore
+from .checkpoints import Checkpoints
 from .commands import CommandError
 from .config import AgentConfig
 from .database import LocalDatabase, SharedDatabase
 from .demo import initialize_demo
 from .discovery import Discovery, Registry
 from .dispatch import Dispatcher
+from .execution import BoundedRunner, ExecutionError
 from .github import GitHubClient, GitHubError
 from .ingress import CommentIngress, CommentRef
 from .logging import configure_logging
@@ -42,6 +45,8 @@ def parser() -> argparse.ArgumentParser:
         "run", help="run eligible simulated stages until idle or bounded limit"
     )
     run.add_argument("--max-steps", type=int, default=100)
+    checkpoints = commands.add_parser("checkpoints", help="inspect durable stage references")
+    checkpoints.add_argument("--audit", action="store_true")
     commands.add_parser("status")
     commands.add_parser("audit")
     commands.add_parser("discover", help="read public repository metadata into the local registry")
@@ -139,6 +144,12 @@ def main(argv: list[str] | None = None) -> int:
                 require_token=True, token_variable="PORTFOLIO_STATE_TOKEN"
             )
             database = SharedDatabase(GitHubSnapshotStore(config.shared_state, client))
+        if args.command == "checkpoints":
+            result = Checkpoints(
+                config, database or LocalDatabase(config.state_path), initialize=False
+            ).records(audit=args.audit)
+            print(json.dumps(result, indent=2))
+            return 0
         if args.command in {"dispatch", "reconcile", "dispatch-status"}:
             apply = getattr(args, "apply", False)
             retry = getattr(args, "retry_exhausted", False)
@@ -216,13 +227,21 @@ def main(argv: list[str] | None = None) -> int:
         elif args.command in {"ready", "approve", "reject"}:
             result = scheduler.decide(args.task_id, args.command).model_dump(mode="json")
         elif args.command == "run":
-            result = {"steps": scheduler.run(args.max_steps)}
+            checkpoints = Checkpoints(config, scheduler.store.database)
+            artifacts = (
+                GitHubArtifactStore(config.shared_state, client)
+                if args.shared
+                else LocalArtifactStore(config.state_path.parent / "artifacts")
+            )
+            result = {"steps": BoundedRunner(scheduler, checkpoints, artifacts).run(args.max_steps)}
         elif args.command == "status":
             result = [task.model_dump(mode="json") for task in scheduler.snapshot().tasks.values()]
         else:
             result = [event.model_dump(mode="json") for event in scheduler.snapshot().audit]
         print(json.dumps(result, indent=2))
-    except (CommandError, SharedStateError) as error:
+    except KeyboardInterrupt:
+        return 130
+    except (CommandError, SharedStateError, ArtifactError, ExecutionError) as error:
         root.exit(2, f"error: {error}\n")
     except GitHubError as error:
         root.exit(

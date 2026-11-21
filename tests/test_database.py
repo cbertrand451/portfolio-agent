@@ -353,9 +353,12 @@ def test_unknown_version_written_in_transaction_is_rejected_before_publishing(ru
 
 
 def test_shared_cli_bootstrap_and_scheduler_use_remote_state_only(tmp_path, monkeypatch, capsys):
+    from test_checkpoints import ArtifactAPI
+
     backend = MemorySnapshots()
     monkeypatch.setattr("portfolio_agent.cli.GitHubSnapshotStore", lambda config, client: backend)
-    monkeypatch.setattr(GitHubClient, "from_environment", lambda **kwargs: object())
+    artifact_api = ArtifactAPI()
+    monkeypatch.setattr(GitHubClient, "from_environment", lambda **kwargs: artifact_api)
     config = AgentConfig(
         state_path=tmp_path / "unused" / "local.sqlite3",
         shared_state=SharedStateConfig(repository="demo/state"),

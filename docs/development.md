@@ -75,3 +75,10 @@ repositories, edits and malformed IDs before any API work. HTTP tests cover empt
 204 and verified 200 dispatch responses. YAML templates are inactive examples;
 their live activation/permissions remain a separate validation step. See
 [dispatch testing](dispatch.md).
+
+Phase 4d adds real spawned-process tests for renewal, timeout, cancellation and
+budget yield, plus local/shared prepared-result recovery and artifact integrity
+tests. Run `pytest tests/test_execution.py tests/test_checkpoints.py -v`; Windows
+must permit multiprocessing named pipes. Tests remain offline. See
+[execution and recovery testing](execution.md) for an isolated interactive demo,
+process/storage limits and remaining live activation drills.

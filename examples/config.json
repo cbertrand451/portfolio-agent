@@ -4,5 +4,11 @@
   "retry_base_seconds": 30,
   "retry_cap_seconds": 3600,
   "lease_seconds": 300,
-  "job_budget_seconds": 5400
+  "job_budget_seconds": 5400,
+  "execution": {
+    "stage_timeout_seconds": 300,
+    "heartbeat_seconds": 30,
+    "stop_grace_seconds": 2,
+    "commit_reserve_seconds": 30
+  }
 }

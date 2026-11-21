@@ -15,7 +15,7 @@ previewed operation and never replaces existing remote state. See
 | 4a | Bounded, versioned shared snapshots; conditional saves; ambiguous-write handling | Implemented; remote deployment untested |
 | 4b | Remote unit of work for all SQLite tables; verified materialization; fenced claims and command/reply integration | Implemented opt-in; live deployment untested |
 | 4c | Atomic dispatch outbox, generation-aware wakeups, retries and scheduled reconciliation | Implemented with inactive Actions templates; live activation untested |
-| 4d | Lease renewal, bounded worker execution, immutable checkpoint artifacts and recovery drills | Planned |
+| 4d | Lease renewal, bounded worker execution, immutable checkpoint artifacts and recovery drills | Implemented offline; live activation drills pending |
 
 ## Storage decision
 
@@ -177,15 +177,17 @@ outside the active workflow directory and require explicit variable/secret setup
 and activation. Periodic sweeps repair committed work, not an uncommitted Issue
 intake event; no universal durable event inbox is claimed.
 
-## Phase 4d: bounded workers and checkpoint artifacts
+## Phase 4d: bounded workers and checkpoint artifacts (implemented)
 
-Add owner-fenced lease renewal, bounded stage execution and graceful continuation
-before the configured approximately 90-minute job budget expires. Heartbeats must
-not revive expired claims or let a stale runner finish. Longer work must checkpoint
-immutable task-specific artifacts with hashes/schema versions and commit references
-only after validation. Ephemeral artifacts/caches cannot be their only durable copy.
+The CLI now provides owner-fenced lease renewal, bounded stage execution and graceful continuation
+before the configured approximately 90-minute job budget expires. Heartbeats cannot
+revive expired claims or let a stale runner finish. Validated, immutable task-specific
+result artifacts have hashes/schema versions and durable prepared references. A new
+owner can reuse a prepared result after a crash without executing the stage again.
+See [worker execution and recovery testing](execution.md) for storage boundaries,
+configuration, budget limitations and the Windows walkthrough.
 
-Keep existing priority/FIFO behavior unless a separately tested fairness policy is
-introduced. Run full lifecycle/recovery drills across approval waits, worker loss,
-retry limits, source updates, delayed dispatch and stale artifact results before
-enabling unattended production Actions runs. Real inference remains a later phase.
+Priority/FIFO behavior is preserved. Offline tests cover approval waits, worker loss,
+retry limits, changed stage inputs, delayed dispatch and stale/corrupt artifacts.
+Live permissions, quota, runner interruption and reconciliation drills remain required
+before enabling unattended production Actions runs. Real inference remains a later phase.

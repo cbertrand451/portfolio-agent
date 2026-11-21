@@ -124,7 +124,7 @@ class GitHubSnapshotStore:
         self.repository = config.repository.casefold()
         self.scope = f"github:{self.repository}:{config.branch}:state/snapshot.json"
 
-    def _preflight(self) -> None:
+    def check_location(self) -> None:
         try:
             repository = self.api.repository(self.repository)
             if (
@@ -141,7 +141,7 @@ class GitHubSnapshotStore:
             raise SharedStateError("shared_state_unavailable") from None
 
     def load(self) -> StoredSnapshot:
-        self._preflight()
+        self.check_location()
         try:
             record = self.api.state_file(self.repository, self.config.branch)
         except GitHubError as error:
@@ -186,7 +186,7 @@ class GitHubSnapshotStore:
             .model_dump_json()
             .encode()
         )
-        self._preflight()
+        self.check_location()
         try:
             reply = self.api.update_state_file(
                 self.repository,

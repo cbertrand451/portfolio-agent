@@ -67,6 +67,15 @@ class DispatchConfig(BaseModel):
     redispatch_seconds: int = Field(default=600, ge=1, le=86400)
 
 
+class ExecutionConfig(BaseModel):
+    model_config = ConfigDict(extra="forbid", frozen=True, allow_inf_nan=False)
+
+    stage_timeout_seconds: float = Field(default=300, ge=0.05, le=5400)
+    heartbeat_seconds: float = Field(default=30, ge=0.01, le=300)
+    stop_grace_seconds: float = Field(default=2, ge=0.05, le=10)
+    commit_reserve_seconds: float = Field(default=30, ge=0, le=300)
+
+
 class AgentConfig(BaseModel):
     model_config = ConfigDict(extra="forbid", frozen=True)
 
@@ -80,6 +89,7 @@ class AgentConfig(BaseModel):
     issue_commands: IssueCommandsConfig = Field(default_factory=IssueCommandsConfig)
     shared_state: SharedStateConfig | None = None
     dispatch: DispatchConfig | None = None
+    execution: ExecutionConfig = Field(default_factory=ExecutionConfig)
 
     @classmethod
     def load(cls, path: Path | None = None) -> "AgentConfig":

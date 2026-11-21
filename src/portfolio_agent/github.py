@@ -241,3 +241,23 @@ class GitHubClient:
                 != f"https://github.com/{repository}/actions/runs/{run_id}"
             ):
                 raise GitHubError("github_invalid_response")
+
+    def artifact_file(self, repository: RepositoryName, branch: str, digest: str) -> dict:
+        return self._request(
+            "GET", f"/repos/{repository}/contents/artifacts/{digest}.json?ref={branch}"
+        )
+
+    def create_artifact_file(
+        self, repository: RepositoryName, branch: str, digest: str, content: str
+    ) -> dict:
+        if not self._token:
+            raise GitHubError("github_token_required")
+        return self._request(
+            "PUT",
+            f"/repos/{repository}/contents/artifacts/{digest}.json",
+            {
+                "branch": branch,
+                "content": content,
+                "message": f"Store immutable stage artifact {digest}",
+            },
+        )

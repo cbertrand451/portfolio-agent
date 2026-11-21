@@ -183,6 +183,6 @@ decision committed. Failed/uncommitted intake may require rerunning that intake 
 posting a new explicit comment. Historical command/response identities still prevent
 duplicate accepted work. No durable inbox for every GitHub event is claimed.
 
-Long-running worker renewal/cancellation and immutable result artifacts remain
-Phase 4d. No real inference, publication, live workflow activation or deployment
-verification is included in this increment.
+Phase 4d now adds worker renewal/cancellation and immutable result artifacts; see
+[execution and checkpoint testing](execution.md). Real inference, publication,
+live workflow activation and deployment verification remain separate work.

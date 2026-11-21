@@ -130,16 +130,16 @@ mode retains its existing SQLite migration backups.
 Worker claims commit before execution. A claim must still be unexpired after that
 commit before its worker starts. Results require a fresh authoritative snapshot,
 matching owner token and live lease. Stale results are rejected after another
-runner recovers a task. No heartbeat or long-running process cancellation is added
-yet; those are Phase 4d work, so workers remain simulated.
+runner recovers a task. Phase 4d adds parent heartbeats and supervised stage processes;
+workers remain simulated. See [execution and checkpoint recovery](execution.md).
 
 A lost save acknowledgement may leave a durable claim or reservation. Stop rather
 than execute work on an uncertain claim. Inspect shared `status`, `audit`, registry
 and reply delivery records; expired claims recover through existing lease/retry
 policy on a later `run`. Command/comment identities survive restarts and preserve
 historical results. A save conflict while committing a stage can preserve its known
-result for an explicit recommit if ownership is still valid; real durable result
-artifacts are planned for Phase 4d.
+result for a later valid owner when its prepared reference committed. Unregistered
+blobs are ignored; corrupt or mismatched prepared results fail closed.
 
 Notification and reply reservations also commit remotely before HTTP. A conflict
 or uncertainty at that boundary stops the POST. A committed uncertain reservation
@@ -152,4 +152,6 @@ procedures against shared state. No exactly-once external HTTP guarantee is made
 Phase 4c now persists task-wakeup generations atomically and adds explicit dispatch
 and reconciliation. Follow [dispatch testing](dispatch.md) for preview/apply,
 bounded retry and inactive Actions templates. Nothing is activated automatically.
-Phase 4d will add long-running worker renewal/cancellation and durable result artifacts.
+Phase 4d now adds worker renewal/cancellation and durable result artifacts. Use
+`--shared checkpoints` and `--shared checkpoints --audit` to inspect committed
+references without fetching artifact bodies. Live activation remains a separate gate.
