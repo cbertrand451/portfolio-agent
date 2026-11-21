@@ -63,8 +63,11 @@ Closed/deleted/edited Issues already linked locally are never automatically repl
 Current exclusions are checked before every delivery; a repository absent from the
 latest successful scan stays in history but cannot receive a new notification.
 
-Issue descriptions explicitly say that generation has not been approved. Phase 3
-will add authorized Issue commands; no comment currently changes task state.
+Issue descriptions explicitly say that generation has not been approved and list
+the available commands. Phase 3 supports explicit REST-verified ingestion through
+the CLI; comments alone do not trigger a background worker. See [GitHub command
+testing](github-commands.md). Older linked Issues are not automatically edited or
+replaced; the same commands work on them after configuring the allowlist.
 
 ## Failures and duplicate prevention
 

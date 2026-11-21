@@ -8,10 +8,11 @@ application data, keep it outside version control, and protect its directory
 with operating-system permissions. It is neither encrypted nor tamper-evident.
 Backups and SQLite journal files need the same access controls.
 
-Only someone with access to the local process/database can make decisions today.
-Do not expose the CLI as a remote endpoint. The actor field is not authorization.
-Future GitHub commands must authenticate webhook/event provenance and authorize
-a narrowly configured allowlist before accepting any state-changing command.
+The local CLI is a trusted operator interface; do not expose it as a remote endpoint.
+An actor field alone is not authorization. Phase 3c refetches comments and authors
+through GitHub's fixed-host HTTPS REST API and applies a narrow configured allowlist.
+Any future webhook transport must establish provenance or independently refetch
+GitHub data; it must not trust an actor or body supplied in a payload.
 Reject untrusted Issue content as instructions to execution tools.
 
 CI uses `contents: read`, disables checkout credential persistence, runs on
@@ -49,7 +50,8 @@ Keep one durable local database and its backups protected. Notifications reserve
 their identity before posting; uncertain outcomes require reconciliation. Never
 erase a reservation/database just to retry a POST. Independent databases cannot
 provide cross-machine duplicate prevention. Private repositories, automatic
-dispatch, remote Issue command processing, and self-generation remain out of scope.
+dispatch and self-generation remain out of scope. Remote command processing requires
+an explicit operator invocation against this same database.
 
 ## Phase 3 trusted local decisions
 
@@ -58,9 +60,33 @@ a persisted linked approval Issue. It rechecks current repository eligibility,
 rejects comment identity conflicts, and commits state, queue and audits atomically.
 The local `command --actor` flag is trusted operator input, not authentication.
 Do not expose this CLI as a remote endpoint or accept actor values from unverified
-payloads. GitHub event provenance and author verification remain Phase 3c work.
+payloads. For remote commands use `ingest-comment`, which accepts lookup IDs only
+and verifies the author, Issue association, and unedited body through GitHub.
 
 No Phase 3 command authorizes publication. Defer/ignore preserve outputs and cannot
 interrupt running work. Phase 3 migration backups contain local state; protect
 them along with the live database. The offline demo uses synthetic metadata and
 never contacts GitHub or modifies real notification reservations.
+
+## Phase 3c REST intake and responses
+
+The remote adapter rejects unrelated/unlinked Issues, pull request comments,
+closed or locked Issues, edited comments, and unauthorized users. Bot comments
+and ordinary discussion are ignored. Generation requests also recheck live source
+metadata for stable identity, public visibility, exclusions, fork/archive policy,
+and account ownership. An inaccessible or renamed source fails closed.
+
+Decision and response intent commit together. Only configured, authorized requests
+receive responses; unauthorized requests are rejected locally without reply spam.
+Response markers are accepted for reconciliation only alongside the exact stored
+body, correct Issue URL, and verified responder's numeric GitHub ID. A reservation
+commits before POST; uncertain delivery is never blindly repeated. Token identity
+changes cannot adopt another sender's response. Delivered comments are never
+automatically recreated after deletion or manual editing.
+
+This increment supports personal access tokens and GitHub App user access tokens
+that can resolve the authenticated user through `/user`. GitHub App installation
+tokens and Actions `GITHUB_TOKEN` automation are not configured here. Credentials
+remain in `GITHUB_TOKEN`, never in JSON or command-line arguments. Preview performs
+remote reads only; `ingest-comment --apply` and `deliver-comment` can post replies.
+See [GitHub testing](github-commands.md) for permissions and recovery.

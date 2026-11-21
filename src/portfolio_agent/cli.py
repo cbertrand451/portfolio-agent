@@ -12,6 +12,7 @@ from .config import AgentConfig
 from .demo import initialize_demo
 from .discovery import Discovery, Registry
 from .github import GitHubClient, GitHubError
+from .ingress import CommentIngress, CommentRef
 from .logging import configure_logging
 from .projects import CommentContext, ProjectCommands
 from .scheduler import Scheduler
@@ -58,6 +59,21 @@ def parser() -> argparse.ArgumentParser:
         "--actor", required=True, help="trusted local test actor, not authentication"
     )
     comment.add_argument("--body", required=True)
+    intake = commands.add_parser(
+        "ingest-comment", help="preview a GitHub-verified comment; --apply decides and replies"
+    )
+    intake.add_argument("--issue", type=int, required=True)
+    intake.add_argument("--comment-id", type=int, required=True)
+    intake.add_argument("--apply", action="store_true")
+    reply = commands.add_parser(
+        "deliver-comment", help="recover an already committed response only"
+    )
+    reply.add_argument("--issue", type=int, required=True)
+    reply.add_argument("--comment-id", type=int, required=True)
+    deliveries = commands.add_parser(
+        "comment-deliveries", help="inspect local response reservations"
+    )
+    deliveries.add_argument("--audit", action="store_true")
     return root
 
 
@@ -69,6 +85,21 @@ def main(argv: list[str] | None = None) -> int:
         config = AgentConfig.load(args.config)
         if args.state is not None:
             config = AgentConfig.model_validate({**config.model_dump(), "state_path": args.state})
+        if args.command in {"ingest-comment", "deliver-comment", "comment-deliveries"}:
+            client = GitHubClient.from_environment(
+                require_token=args.command != "comment-deliveries"
+            )
+            ingress = CommentIngress(config, client)
+            if args.command == "comment-deliveries":
+                result = ingress.deliveries(audit=args.audit)
+            else:
+                ref = CommentRef(issue_number=args.issue, comment_id=args.comment_id)
+                if args.command == "deliver-comment":
+                    result = ingress.deliver(ref)
+                else:
+                    result = ingress.apply(ref) if args.apply else ingress.preview(ref)
+            print(json.dumps(result, indent=2))
+            return 0
         if args.command in {"demo-init", "command", "projects", "project-audit"}:
             if args.command == "demo-init":
                 result = initialize_demo(config)

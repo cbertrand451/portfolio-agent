@@ -9,5 +9,8 @@
     "include_forks": false,
     "include_archived": false,
     "mentions": []
+  },
+  "issue_commands": {
+    "authorized_users": []
   }
 }

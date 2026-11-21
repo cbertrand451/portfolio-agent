@@ -111,3 +111,17 @@ Separate versioned project tables preserve Phase 1 and Phase 2 schemas. A SQLite
 backup precedes first migration of an existing database. Project status/commands
 observe simulation progress and record a draft; completion cannot publish anything.
 See [Issue commands](issue-commands.md) for replay and cancellation semantics.
+
+## Phase 3 REST boundary
+
+The manually invoked ingress adapter refetches GitHub comments, authors and Issue
+metadata before calling the local service. Lookup IDs carry no authority. Preview
+only reads; apply commits the decision and response intent in the same SQLite
+transaction, using a savepoint to isolate a rejected decision. Remote HTTP occurs
+after releasing the transaction. A separate versioned receipt store reserves each
+reply before POST and conservatively reconciles ambiguous outcomes by exact body,
+Issue URL and responder numeric ID. Delivery-only recovery does not repeat decisions.
+
+This runtime consumes no webhook payload and dispatches no Actions workflow. It uses
+one durable local database. Automated transport, remote ownership and reliable wakeups
+remain Phase 4 work; the local transaction is not a distributed queue.

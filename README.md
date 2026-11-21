@@ -7,8 +7,9 @@ registry, and explicit approval Issue delivery. No paid APIs, model downloads, o
 inference hardware are required. Issue creation requires a GitHub token.
 
 The main portfolio website (`cbertrand451.github.io`) is outside this project's
-scope. The agent does not generate pages or publish content yet. Only the explicit
-discovery and notification commands contact GitHub; simulation remains offline.
+scope. The agent does not generate pages or publish content yet. Only explicit
+discovery, notification, comment intake and response-delivery commands contact
+GitHub; simulation remains offline.
 
 ## Setup
 
@@ -86,6 +87,7 @@ src/portfolio_agent/
   commands.py     Strict command parsing and explicit user allowlist
   projects.py     Project lifecycle and atomic local command decisions
   demo.py         Isolated offline registry/Issue fixture
+  ingress.py      REST-verified comment intake and durable response delivery
 examples/         Non-secret example configuration
 tests/            Deterministic unit and local integration tests
 docs/             Architecture, state machine, security, and roadmap
@@ -129,11 +131,13 @@ GitHub adapter/integration tests.
 Phase 3 now includes the command parser, explicit user allowlist, persistent project
 decisions, replay protection, scoped simulated tasks, and atomic decision/enqueue/audit
 commits. Try the [Windows testing walkthrough](docs/local-testing.md) for automated
-checks and an isolated interactive demo. GitHub comments do not trigger work yet;
-see the [command contract and next increments](docs/issue-commands.md).
+checks and an isolated interactive demo. Phase 3c adds REST-verified GitHub comments,
+read-only intake previews, durable confirmation/error responses, and conservative
+reconciliation after uncertain writes. Follow [GitHub command testing](docs/github-commands.md).
+Intake is explicitly invoked against the same local database; there is no automatic
+listener or Actions dispatcher yet. See the [command contract](docs/issue-commands.md).
 
-Planned: authenticated GitHub event processing and responses (3);
-shared durable storage, automatic dispatch,
+Planned: shared durable storage, automatic event dispatch,
 cross-runner locking,
 and robust recovery (4); analysis (5); local LLM adapters and benchmarks (6);
 case-study pages (7); pixel-art scenes and asset approvals (8); gallery cards (9); PR publishing

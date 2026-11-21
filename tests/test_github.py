@@ -145,3 +145,67 @@ def test_destination_preflight_and_missing_token(monkeypatch):
     with pytest.raises(GitHubError, match="github_token_required"):
         GitHubClient().create_issue("owner/project", "title", "body")
     assert NoRedirects().redirect_request(None, None, 302, "", {}, "https://elsewhere") is None
+
+
+def comment_record(comment_id=12):
+    return {
+        "id": comment_id,
+        "body": "/portfolio ready",
+        "user": {"id": 42, "login": "owner", "type": "User"},
+        "issue_url": "https://api.github.com/repos/owner/approvals/issues/7",
+        "created_at": "2026-11-20T12:00:00Z",
+        "updated_at": "2026-11-20T12:00:00Z",
+    }
+
+
+def test_command_issue_comment_and_identity_endpoints():
+    record = comment_record()
+    api = client(
+        {"number": 7, "state": "open", "locked": False},
+        record,
+        [record],
+        record["user"],
+        repo(),
+        record,
+    )
+    assert api.issue("owner/approvals", 7).state == "open"
+    assert api.comment("owner/approvals", 12).user.login == "owner"
+    assert len(api.comments("owner/approvals", 7)) == 1
+    assert api.authenticated_user().id == 42
+    assert api.repository("owner/repo1").id == 1
+    assert api.create_comment("owner/approvals", 7, "response").id == 12
+    requests = [item[0] for item in api._opener.requests]
+    assert [request.full_url for request in requests] == [
+        "https://api.github.com/repos/owner/approvals/issues/7",
+        "https://api.github.com/repos/owner/approvals/issues/comments/12",
+        "https://api.github.com/repos/owner/approvals/issues/7/comments?per_page=100&page=1",
+        "https://api.github.com/user",
+        "https://api.github.com/repos/owner/repo1",
+        "https://api.github.com/repos/owner/approvals/issues/7/comments",
+    ]
+    assert requests[-1].method == "POST"
+    assert json.loads(requests[-1].data) == {"body": "response"}
+    assert all(request.get_header("Authorization") == "Bearer secret-token" for request in requests)
+
+
+def test_comment_pagination_and_missing_token():
+    api = client([comment_record(i) for i in range(1, 101)], [comment_record(101)])
+    assert len(api.comments("owner/approvals", 7)) == 101
+    with pytest.raises(GitHubError, match="github_token_required"):
+        GitHubClient().authenticated_user()
+    with pytest.raises(GitHubError, match="github_token_required"):
+        GitHubClient().create_comment("owner/approvals", 7, "response")
+
+
+@pytest.mark.parametrize(
+    "changes",
+    [
+        {"user": {"login": "owner", "type": "User"}},
+        {"created_at": "not a date"},
+        {"issue_url": "x" * 501},
+        {"id": "12"},
+    ],
+)
+def test_comment_metadata_is_validated(changes):
+    with pytest.raises(ValidationError):
+        client({**comment_record(), **changes}).comment("owner/approvals", 12)

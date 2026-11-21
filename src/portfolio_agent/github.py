@@ -4,11 +4,11 @@ import json
 import os
 from collections.abc import Iterator
 from http.client import HTTPException
-from typing import Any
+from typing import Any, Literal
 from urllib.error import HTTPError, URLError
 from urllib.request import HTTPRedirectHandler, Request, build_opener
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import AwareDatetime, BaseModel, ConfigDict, Field
 
 from .config import AccountName, RepositoryName
 
@@ -35,6 +35,30 @@ class Issue(BaseModel):
     number: int = Field(gt=0, strict=True)
     body: str | None = None
     pull_request: dict[str, Any] | None = None
+
+
+class CommentAuthor(BaseModel):
+    model_config = ConfigDict(extra="ignore", frozen=True)
+
+    id: int = Field(gt=0, le=2**63 - 1, strict=True)
+    login: str = Field(min_length=1, max_length=100)
+    type: Literal["User", "Bot", "Organization", "Mannequin"]
+
+
+class IssueComment(BaseModel):
+    model_config = ConfigDict(extra="ignore", frozen=True)
+
+    id: int = Field(gt=0, le=2**63 - 1, strict=True)
+    body: str = Field(max_length=65536)
+    user: CommentAuthor
+    issue_url: str = Field(max_length=500)
+    created_at: AwareDatetime
+    updated_at: AwareDatetime
+
+
+class CommandIssue(Issue):
+    state: Literal["open", "closed"]
+    locked: bool = Field(strict=True)
 
 
 class NoRedirects(HTTPRedirectHandler):
@@ -131,3 +155,34 @@ class GitHubClient:
             "POST", f"/repos/{repository}/issues", {"title": title, "body": body}
         )
         return Issue.model_validate(record)
+
+    def repository(self, repository: RepositoryName) -> PublicRepository:
+        return PublicRepository.model_validate(self._request("GET", f"/repos/{repository}"))
+
+    def issue(self, repository: RepositoryName, number: int) -> CommandIssue:
+        return CommandIssue.model_validate(
+            self._request("GET", f"/repos/{repository}/issues/{number}")
+        )
+
+    def comment(self, repository: RepositoryName, comment_id: int) -> IssueComment:
+        return IssueComment.model_validate(
+            self._request("GET", f"/repos/{repository}/issues/comments/{comment_id}")
+        )
+
+    def comments(self, repository: RepositoryName, number: int) -> list[IssueComment]:
+        return [
+            IssueComment.model_validate(row)
+            for row in self._pages(f"/repos/{repository}/issues/{number}/comments")
+        ]
+
+    def authenticated_user(self) -> CommentAuthor:
+        if not self._token:
+            raise GitHubError("github_token_required")
+        return CommentAuthor.model_validate(self._request("GET", "/user"))
+
+    def create_comment(self, repository: RepositoryName, number: int, body: str) -> IssueComment:
+        if not self._token:
+            raise GitHubError("github_token_required")
+        return IssueComment.model_validate(
+            self._request("POST", f"/repos/{repository}/issues/{number}/comments", {"body": body})
+        )

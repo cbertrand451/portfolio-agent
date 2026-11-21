@@ -41,4 +41,12 @@ automatic SQLite backup before first migration of an existing database. The task
 snapshot and discovery versions remain unchanged. Project command tests exercise
 atomic decisions/enqueue/audit, concurrent processors, rollback, replay conflicts,
 backup preservation and the trusted local CLI. Follow [local testing](local-testing.md)
-for the isolated PowerShell demo. No real GitHub comment is consumed yet.
+for the isolated PowerShell demo. REST-verified comment intake can now be invoked
+explicitly; [GitHub testing](github-commands.md) covers that separate live workflow.
+
+Ingress tests use the real SQLite store and a fake API. They cover preview safety,
+verified author/Issue binding, edited and bot comments, current source eligibility,
+atomic decision/response intent, competing delivery reservations, ambiguous POSTs,
+crash recovery and response-author verification. HTTP adapter tests mock all I/O.
+There are no live credentials or GitHub writes in CI. No automatic listener or
+Actions command workflow is deployed in Phase 3.

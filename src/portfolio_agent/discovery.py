@@ -173,8 +173,15 @@ class Discovery:
                 f"{marker(repo.id)}\n\n"
                 f"Review [{repo.full_name}](https://github.com/{repo.full_name}) "
                 "for a future portfolio case study.\n\n"
-                "This request does not approve or start generation. Issue commands "
-                "are not implemented yet (Phase 3).\n"
+                "This request does not approve or start generation.\n\n"
+                "Available commands (one standalone command per new comment):\n"
+                "`/portfolio ready`, `/portfolio defer`, `/portfolio ignore`, "
+                "`/portfolio update`, `/portfolio update-card`, `/portfolio update-all`, "
+                "`/portfolio status`.\n\n"
+                "Only configured authorized users may request decisions. An operator must "
+                "explicitly ingest comments with the agent CLI; there is no automatic listener. "
+                "Workers currently simulate generation. Ready approves eligibility only; "
+                "it never authorizes publication. Post a new comment instead of editing one.\n"
             )
             if mentions:
                 body += f"\nRequested reviewers: {mentions}\n"

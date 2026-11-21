@@ -5,7 +5,8 @@
 `commands.py` provides deterministic parsing and allowlist authorization as library
 functions. The parser itself performs no network calls or state changes. Phase 3b
 adds a local command service described below. Existing approval Issues retain
-their Phase 2 behavior: there is no Issue event handler or Actions command workflow yet.
+their explicit notification behavior. Phase 3c adds manually invoked REST-verified
+comment intake; there is no automatic listener or Actions command workflow yet.
 
 One comment must contain exactly one lowercase command. Leading/trailing ASCII
 spaces, tabs and line endings are allowed; the separator is spaces or tabs. No
@@ -100,22 +101,36 @@ Integration tests cover persistence, rollback after enqueue, replay conflicts,
 competing processors, current exclusions, unrelated/ambiguous Issues, renames,
 independent scopes, cancellation, backup/migration compatibility, and the CLI.
 
-## Then: Phase 3c, GitHub ingress and responses
+## Implemented: Phase 3c, explicit REST-verified intake and responses
 
-- Add an adapter for authenticated GitHub Issue-comment events. Establish event
-  provenance and author identity before calling the command service. Reject pull
-  request comments, unrelated destinations, unsupported event actions, and bot
-  feedback loops. Define edited-comment behavior explicitly.
-- Deduplicate using stable destination/comment identity; workflow delivery IDs
-  alone do not cover repeat dispatches or edited events.
-- Persist response intentions and reconcile ambiguous GitHub writes to avoid
-  duplicate confirmations. Use fixed safe messages and post only useful status.
-- Extend `github.py` with mocked comment reads/writes, then expose the reviewed
-  service through the CLI/adapter and update approval Issue instructions.
-- Gate Actions deployment on Phase 4's shared durability and recovery design.
-  Do not copy local SQLite to independent runners and claim a shared queue.
+`ingress.py` accepts Issue/comment lookup IDs, then refetches both through the
+fixed-host GitHub adapter. No caller-supplied actor, body or event payload is trusted.
+The CLI offers `ingest-comment` as a read-only preview; `--apply` explicitly records
+the decision and posts its response. The adapter rejects edited comments, PRs,
+closed/locked Issues and unrelated/unlinked requests, ignores bots/ordinary prose,
+and verifies the configured allowlist. Generation requests recheck live source
+identity and eligibility. New approval Issues explain the commands and manual trigger.
 
-Acceptance for complete Phase 3: an authorized decision on a linked approval Issue
+`ProjectCommands.process_in_snapshot` composes decisions with a durable response
+intent in the same transaction. A savepoint rolls back rejected decisions without
+losing their fixed error response. Local receipt identity includes destination,
+comment ID, author numeric ID/login, Issue number and body fingerprint. Successes
+and authorized rejections replay their historical outcome; none authorizes publishing.
+
+Separate `comment_schema` version 1 tables store receipts and delivery audits, with
+a SQLite backup before first migration. Response POSTs reserve `uncertain` state
+before HTTP, then save the returned comment identity. Retries reconcile exact stored
+content and the verified responder's numeric ID; they do not repeat uncertain POSTs.
+`deliver-comment` recovers only an already committed response, even if the original
+comment later changes. `comment-deliveries` exposes intentions and audit locally.
+
+Follow [GitHub command testing](github-commands.md) for token permissions, preview,
+apply and recovery. The implementation is covered by mocked HTTP and local integration
+tests; live delivery remains an operator test. Automatic event transport and Actions
+dispatch are deferred to Phase 4's shared durable storage design. No webhook HTTP
+endpoint or generic event-file command is exposed in this phase.
+
+Acceptance for manual Phase 3: an authorized decision on a linked approval Issue
 updates the project and creates the intended simulated work once, survives restart,
 returns useful status, rejects unauthorized/invalid requests without state changes,
 and never implies publication approval. Phases 1 and 2 must continue to pass.

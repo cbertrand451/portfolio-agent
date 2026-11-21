@@ -127,6 +127,7 @@ Discovery and approval-Issue delivery retain Phase 2 behavior. `notify` previews
 `notify --apply` writes Issues. Read [discovery](discovery.md) before using the
 latter with real configuration.
 
-Posting commands on GitHub does not trigger work yet. The next increment is
-authenticated event ingestion and responses; Actions deployment also needs
-Phase 4's shared-state design. This demo validates local decisions and queueing.
+GitHub comments can now be ingested explicitly, verified against the REST API, and
+answered through the CLI. See [GitHub command testing](github-commands.md). Posting
+a comment alone does not launch a worker; automatic Actions dispatch still needs
+Phase 4's shared-state design. This offline demo validates local decisions and queueing.

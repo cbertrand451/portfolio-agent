@@ -41,7 +41,7 @@ PROJECT_TRANSITIONS = {
 
 
 class CommentContext(BaseModel):
-    """Trusted local input now; future adapters must independently verify provenance."""
+    """Trusted local input; the REST ingress independently verifies remote provenance."""
 
     model_config = ConfigDict(extra="forbid", frozen=True)
 
@@ -135,6 +135,15 @@ class ProjectCommands:
         return {"repository_id": repository_id, "state": state, "tasks": tasks}
 
     def process(self, context: CommentContext, body: str) -> dict:
+        with self.registry.transaction() as db, self.store.snapshot_in(db) as snapshot:
+            return self.process_in_snapshot(db, snapshot, context, body)
+
+    def process_in_snapshot(
+        self, db: sqlite3.Connection, snapshot: Snapshot, context: CommentContext, body: str
+    ) -> dict:
+        """Apply inside a caller-owned transaction, including a remote response intent."""
+        if not db.in_transaction:
+            raise ValueError("decision requires an active transaction")
         command = parse_authorized_command(
             body, verified_actor=context.verified_actor, config=self.config.issue_commands
         )
@@ -147,116 +156,113 @@ class ProjectCommands:
         fingerprint = hashlib.sha256(
             json.dumps([context.issue_number, context.verified_actor.casefold(), body]).encode()
         ).hexdigest()
-        with self.registry.transaction() as db, self.store.snapshot_in(db) as snapshot:
-            previous = db.execute(
-                "SELECT * FROM project_commands WHERE destination=? AND comment_id=?",
-                (destination, context.comment_id),
-            ).fetchone()
-            if previous:
-                if previous["fingerprint"] != fingerprint:
-                    raise CommandError("comment_identity_conflict")
-                return {**json.loads(previous["result"]), "replayed": True}
-            links = db.execute(
-                "SELECT r.* FROM repositories r JOIN notifications n ON r.id=n.repository_id "
-                "WHERE n.destination=? AND n.issue_number=? AND n.status='linked'",
-                (destination, context.issue_number),
-            ).fetchall()
-            if len(links) != 1:
-                raise CommandError("unlinked_or_ambiguous_issue")
-            record = links[0]
-            repository = PublicRepository.model_validate_json(record["payload"])
-            repository_id = repository.id
-            if command.targets and (
-                not record["present"] or exclusion(repository, discovery) is not None
+        previous = db.execute(
+            "SELECT * FROM project_commands WHERE destination=? AND comment_id=?",
+            (destination, context.comment_id),
+        ).fetchone()
+        if previous:
+            if previous["fingerprint"] != fingerprint:
+                raise CommandError("comment_identity_conflict")
+            return {**json.loads(previous["result"]), "replayed": True}
+        links = db.execute(
+            "SELECT r.* FROM repositories r JOIN notifications n ON r.id=n.repository_id "
+            "WHERE n.destination=? AND n.issue_number=? AND n.status='linked'",
+            (destination, context.issue_number),
+        ).fetchall()
+        if len(links) != 1:
+            raise CommandError("unlinked_or_ambiguous_issue")
+        record = links[0]
+        repository = PublicRepository.model_validate_json(record["payload"])
+        repository_id = repository.id
+        if command.targets and (
+            not record["present"] or exclusion(repository, discovery) is not None
+        ):
+            raise CommandError("repository_not_eligible")
+        db.execute(
+            "INSERT OR IGNORE INTO projects VALUES(?,?,NULL)",
+            (repository_id, ProjectState.DISCOVERED),
+        )
+        view = self._view(db, snapshot, repository_id)
+        state = ProjectState(view["state"])
+        active = [task for task in view["tasks"] if task["state"] not in TERMINAL]
+        actor = context.verified_actor.casefold()
+        task_id = None
+        if command in {PortfolioCommand.DEFER, PortfolioCommand.IGNORE}:
+            if any(task["state"] == TaskState.RUNNING for task in active):
+                raise CommandError("task_is_running")
+            for task in active:
+                self.scheduler.decide_in_snapshot(snapshot, task["id"], "reject", actor)
+            target = (
+                ProjectState.DEFERRED
+                if command == PortfolioCommand.DEFER
+                else ProjectState.EXCLUDED
+            )
+            self._change(db, repository_id, state, target, command, actor)
+        elif command.targets:
+            if command == PortfolioCommand.READY and state == ProjectState.PUBLISHED:
+                raise CommandError("project_already_published")
+            initial = db.execute(
+                "SELECT initial_task_id FROM projects WHERE repository_id=?", (repository_id,)
+            ).fetchone()[0]
+            existing = snapshot.tasks.get(initial)
+            if (
+                command == PortfolioCommand.READY
+                and existing
+                and existing.state not in {TaskState.CANCELLED, TaskState.FAILED}
             ):
-                raise CommandError("repository_not_eligible")
-            db.execute(
-                "INSERT OR IGNORE INTO projects VALUES(?,?,NULL)",
-                (repository_id, ProjectState.DISCOVERED),
-            )
-            view = self._view(db, snapshot, repository_id)
-            state = ProjectState(view["state"])
-            active = [task for task in view["tasks"] if task["state"] not in TERMINAL]
-            actor = context.verified_actor.casefold()
-            task_id = None
-            if command in {PortfolioCommand.DEFER, PortfolioCommand.IGNORE}:
-                if any(task["state"] == TaskState.RUNNING for task in active):
-                    raise CommandError("task_is_running")
-                for task in active:
-                    self.scheduler.decide_in_snapshot(snapshot, task["id"], "reject", actor)
-                target = (
-                    ProjectState.DEFERRED
-                    if command == PortfolioCommand.DEFER
-                    else ProjectState.EXCLUDED
+                task_id = existing.id
+                if state in {ProjectState.DEFERRED, ProjectState.EXCLUDED}:
+                    target = ProjectState.DRAFT if existing.checkpoint else ProjectState.READY
+                    self._change(db, repository_id, state, target, command, actor)
+            else:
+                if command != PortfolioCommand.READY and state not in {
+                    ProjectState.DRAFT,
+                    ProjectState.PUBLISHED,
+                }:
+                    raise CommandError("project_not_ready_for_update")
+                if active:
+                    raise CommandError("project_has_active_work")
+                task = self.scheduler.enqueue_in_snapshot(
+                    snapshot,
+                    repository.full_name,
+                    f"portfolio:{repository_id}:{destination}:{context.comment_id}",
+                    actor=actor,
                 )
-                self._change(db, repository_id, state, target, command, actor)
-            elif command.targets:
-                if command == PortfolioCommand.READY and state == ProjectState.PUBLISHED:
-                    raise CommandError("project_already_published")
-                initial = db.execute(
-                    "SELECT initial_task_id FROM projects WHERE repository_id=?", (repository_id,)
-                ).fetchone()[0]
-                existing = snapshot.tasks.get(initial)
-                if (
-                    command == PortfolioCommand.READY
-                    and existing
-                    and existing.state not in {TaskState.CANCELLED, TaskState.FAILED}
-                ):
-                    task_id = existing.id
-                    if state in {ProjectState.DEFERRED, ProjectState.EXCLUDED}:
-                        target = ProjectState.DRAFT if existing.checkpoint else ProjectState.READY
-                        self._change(db, repository_id, state, target, command, actor)
-                else:
-                    if command != PortfolioCommand.READY and state not in {
-                        ProjectState.DRAFT,
-                        ProjectState.PUBLISHED,
-                    }:
-                        raise CommandError("project_not_ready_for_update")
-                    if active:
-                        raise CommandError("project_has_active_work")
-                    task = self.scheduler.enqueue_in_snapshot(
-                        snapshot,
-                        repository.full_name,
-                        f"portfolio:{repository_id}:{destination}:{context.comment_id}",
-                        actor=actor,
-                    )
-                    task_id = task.id
-                    self.scheduler.decide_in_snapshot(snapshot, task_id, "ready", actor)
+                task_id = task.id
+                self.scheduler.decide_in_snapshot(snapshot, task_id, "ready", actor)
+                db.execute(
+                    "INSERT INTO project_tasks VALUES(?,?,?)",
+                    (task_id, repository_id, json.dumps(command.targets)),
+                )
+                if command == PortfolioCommand.READY:
                     db.execute(
-                        "INSERT INTO project_tasks VALUES(?,?,?)",
-                        (task_id, repository_id, json.dumps(command.targets)),
+                        "UPDATE projects SET initial_task_id=? WHERE repository_id=?",
+                        (task_id, repository_id),
                     )
-                    if command == PortfolioCommand.READY:
-                        db.execute(
-                            "UPDATE projects SET initial_task_id=? WHERE repository_id=?",
-                            (task_id, repository_id),
-                        )
-                        self._change(db, repository_id, state, ProjectState.READY, command, actor)
-            view = self._view(db, snapshot, repository_id)
-            result = {
-                "status": "accepted",
-                "command": command,
-                "task_id": task_id,
-                "replayed": False,
-                **view,
-            }
-            # Even status and no-op ready decisions have a durable audit entry.
-            self._change(
-                db, repository_id, view["state"], view["state"], f"command:{command}", actor
-            )
-            db.execute(
-                "INSERT INTO project_commands VALUES(?,?,?,?,?,?,?)",
-                (
-                    destination,
-                    context.comment_id,
-                    context.issue_number,
-                    actor,
-                    command,
-                    fingerprint,
-                    json.dumps(result),
-                ),
-            )
-            return result
+                    self._change(db, repository_id, state, ProjectState.READY, command, actor)
+        view = self._view(db, snapshot, repository_id)
+        result = {
+            "status": "accepted",
+            "command": command,
+            "task_id": task_id,
+            "replayed": False,
+            **view,
+        }
+        # Even status and no-op ready decisions have a durable audit entry.
+        self._change(db, repository_id, view["state"], view["state"], f"command:{command}", actor)
+        db.execute(
+            "INSERT INTO project_commands VALUES(?,?,?,?,?,?,?)",
+            (
+                destination,
+                context.comment_id,
+                context.issue_number,
+                actor,
+                command,
+                fingerprint,
+                json.dumps(result),
+            ),
+        )
+        return result
 
     def projects(self) -> list[dict]:
         with self.registry.transaction() as db, self.store.snapshot_in(db) as snapshot:
