@@ -125,6 +125,36 @@ def test_invalid_child_results_never_advance_checkpoint(runner, worker, code):
     assert not multiprocessing.active_children()
 
 
+@pytest.mark.parametrize("operation", ["poll", "recv_bytes"])
+@pytest.mark.parametrize("error_type", [BrokenPipeError, EOFError, ConnectionResetError])
+def test_closed_child_pipe_records_failure_and_cleans_up(
+    runner, monkeypatch, operation, error_type
+):
+    context = multiprocessing.get_context("spawn")
+    original_pipe = context.Pipe
+    calls = []
+
+    def closed_pipe(*args, **kwargs):
+        calls.append(operation)
+        raise error_type("closed worker pipe")
+
+    def pipe(*args, **kwargs):
+        receive, send = original_pipe(*args, **kwargs)
+        monkeypatch.setattr(receive, operation, closed_pipe)
+        return receive, send
+
+    monkeypatch.setattr(context, "Pipe", pipe)
+    assert runner.run(1) == 1
+    assert calls == [operation]
+    task = task_state(runner)
+    assert task.state == TaskState.RETRY_PENDING
+    assert task.last_error == "worker_failure" and task.retries == 1
+    assert task.checkpoint == 0 and task.outputs == {}
+    assert task.owner_token is None and task.lease_until is None
+    assert runner.checkpoints.records() == []
+    assert not multiprocessing.active_children()
+
+
 def test_stage_timeout_consumes_bounded_retry_and_stops_child(runner):
     runner.scheduler.config = runner.scheduler.config.model_copy(
         update={

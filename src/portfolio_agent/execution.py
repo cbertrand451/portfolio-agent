@@ -114,12 +114,17 @@ class BoundedRunner:
                 remaining = deadline - self.monotonic()
                 if remaining <= 0:
                     return StageResult("failure"), "stage_timeout"
-                if receive.poll(min(0.02, remaining)):
+                try:
+                    readable = receive.poll(min(0.02, remaining))
+                except (EOFError, OSError):
+                    # Windows may report a closed child pipe from poll(), before recv().
+                    return StageResult("failure"), "worker_failure"
+                if readable:
                     try:
                         result = ResultData.model_validate_json(
                             receive.recv_bytes(MAX_RESULT_BYTES)
                         )
-                    except EOFError:
+                    except (EOFError, BrokenPipeError, ConnectionResetError):
                         return StageResult("failure"), "worker_failure"
                     except (ValidationError, OSError):
                         return StageResult("failure"), "invalid_worker_result"
