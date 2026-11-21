@@ -1,18 +1,39 @@
 # Milestones and review gates
 
+The [master specification](master-specification.md) is the long-term product target.
+Code and tests establish implemented behavior. Phase names below align with that
+specification; existing functionality is preserved.
+
 | Phase | Deliverable | Status |
 | --- | --- | --- |
 | 1 | Local scaffold, architecture, typed configuration/state, simulated scheduler, transactional store, tests, CLI, CI | Implemented for review |
 | 2 | Public repository discovery (including empty repositories), durable registry, duplicate-safe approval Issues | Implemented for review |
-| 3 | Deterministic Issue commands, authorized users, decisions and audit | Planned |
+| 3 | Deterministic Issue commands, authorized users, decisions and audit | Started: offline parser, allowlist and target contract; event processing pending |
 | 4 | Shared durable queue, distributed locking, checkpoint artifacts, dispatch/reconciliation, lost-wakeup protection | Planned |
 | 5 | Deterministic bounded repository analysis, no code execution | Planned |
 | 6 | Ollama/llama.cpp/mock provider contract, schemas, compact model benchmarks | Planned |
-| 7 | Design proposals, visual assets, preview and explicit approvals | Planned |
-| 8 | Modular accessible HTML/CSS/JS, component map and documentation | Planned |
+| 7 | Case-study pages, reusable editable components and preview builds | Planned |
+| 8 | Primary pixel-art scene architecture, art direction, assets, interactions and visual review | Planned |
 | 9 | Separate gallery card package and independent update contract | Planned |
 | 10 | Review branches/PRs, output contract, update conflicts and manual edit preservation | Planned |
-| 11 | GitHub App private access, sanitization, Playwright, advanced features | Planned |
+| 11 | Feedback/style memory, change-impact analysis, targeted regeneration and advanced refinement | Planned |
+
+Design 1 is the mature, cozy interactive pixel-art world. Design 2 is the preserved
+pegboard backup. Both are documented separately in sections 12 and 13 of the
+master specification. Routine content updates preserve approved designs and
+user-created artwork. Cards and case studies have independent update targets.
+No portfolio frontend or redesign is part of the current increment.
+
+Phase 3 proceeds in small increments; see the [command contract and implementation
+plan](issue-commands.md). Project lifecycle (discovered, deferred, ready, draft,
+published, excluded) is separate from the existing worker task state machine.
+Eligibility, content/design review, and publication require distinct decisions.
+`ready` never authorizes publication.
+
+Private repository access and sanitization remain future work. Playwright belongs
+with frontend validation when pages exist, rather than being deferred entirely
+to Phase 11. Model/provider and asset backends must satisfy the $0 recurring-cost
+constraint; availability and runner performance must be measured.
 
 Before Phase 2, review the local state semantics and CLI behavior. Confirm the
 account and destination repository for discovery, repository exclusions (including

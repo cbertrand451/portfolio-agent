@@ -109,6 +109,11 @@ recovery, and the requirement to share one durable local database.
 
 ## Implemented and planned
 
+The [master specification](docs/master-specification.md) defines the complete
+product target, including primary pixel-art Design 1 and preserved pegboard
+Design 2. It describes future capabilities as well as completed foundations;
+the implementation status below and the roadmap distinguish the two.
+
 Implemented: typed models, explicit transitions, initial and stage approvals,
 priority/FIFO selection, repository-scoped idempotency, single local worker claim,
 checkpoint persistence, bounded retries, expired-claim recovery, atomic audit,
@@ -118,10 +123,16 @@ exclusions, stable-ID registry persistence, previewed Issue requests, durable
 notification reservations, reconciliation after ambiguous failures, and mocked
 GitHub adapter/integration tests.
 
-Planned: authorized Issue commands (3); shared durable storage, automatic dispatch,
+Phase 3 has started with an offline command parser, explicit user allowlist, and
+independent case-study/card target rules. These library functions do not process
+GitHub events or change task/project state yet. See the [command contract and
+next increments](docs/issue-commands.md).
+
+Planned: persistent authorized Issue decisions and event processing (3);
+shared durable storage, automatic dispatch,
 cross-runner locking,
 and robust recovery (4); analysis (5); local LLM adapters and benchmarks (6);
-asset approvals (7); modular page generation (8); gallery cards (9); PR publishing
+case-study pages (7); pixel-art scenes and asset approvals (8); gallery cards (9); PR publishing
 and manual edit preservation (10); private repositories and advanced tooling (11).
 
 Read [architecture](docs/architecture.md), [scheduler and state machine](docs/scheduler.md),

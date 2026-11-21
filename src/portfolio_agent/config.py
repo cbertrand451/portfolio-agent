@@ -33,6 +33,13 @@ class DiscoveryConfig(BaseModel):
     mentions: tuple[AccountName, ...] = ()
 
 
+class IssueCommandsConfig(BaseModel):
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    # Opt in explicitly; discovery mentions and repository ownership grant no authority.
+    authorized_users: tuple[AccountName, ...] = ()
+
+
 class AgentConfig(BaseModel):
     model_config = ConfigDict(extra="forbid", frozen=True)
 
@@ -43,6 +50,7 @@ class AgentConfig(BaseModel):
     lease_seconds: int = Field(default=300, ge=1, le=86400)
     job_budget_seconds: int = Field(default=5400, ge=1, le=21600)
     discovery: DiscoveryConfig | None = None
+    issue_commands: IssueCommandsConfig = Field(default_factory=IssueCommandsConfig)
 
     @classmethod
     def load(cls, path: Path | None = None) -> "AgentConfig":
