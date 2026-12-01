@@ -302,7 +302,7 @@ The committed code changes no server settings and downloads no model.
 | 6a | Provider protocol, schemas, evidence-selected mock previews, offline CLI tests | Implemented |
 | 6b | Local Ollama/llama.cpp adapters, explicit model configuration, bounded requests and health checks | Implemented; real-model validation pending |
 | 6c | Reproducible model benchmarks, factuality/quality checks and grounded narrative paragraphs | Implemented; production model selection and editorial review remain open |
-| 6d | Durable generation jobs, draft artifacts, approval/review and recovery integration | Planned |
+| 6d | Durable generation jobs, draft artifacts, approval/review and recovery integration | Implemented for local/shared manual operation; hosted/model qualification remains open |
 
 There is nothing to install manually for 6a. For actual inference in 6b, you will
 need to install a supported local runner, download an explicitly selected model,
@@ -324,3 +324,9 @@ response limits and slow-header deadlines. No model downloads are part of tests.
 `pytest tests/test_benchmarks.py -v` checks fixed fixture identities, deterministic
 mock results, quality failures, budget exhaustion, safe partial reports, model
 digest changes, narrative grounding and offline CLI behavior.
+
+Phase 6d connects approved real analysis to separate durable generation/review
+tasks. See the [saved draft and content-review walkthrough](generation-jobs.md)
+for `enqueue-generation`, `generation-draft`, `approve-content`, snapshot version
+3, supervised workers and recovery. Standalone previews still grant no task or
+publication authority. Broader model qualification/editorial quality remains open.

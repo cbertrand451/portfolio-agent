@@ -29,9 +29,10 @@ class ResultData(BaseModel):
     outcome: Literal["completed", "approval", "failure"]
     output: str | None = Field(default=None, max_length=65536)
     analysis: str | None = Field(default=None, max_length=MAX_ARTIFACT_BYTES)
+    draft: str | None = Field(default=None, max_length=MAX_ARTIFACT_BYTES)
 
     def stage_result(self) -> StageResult:
-        return StageResult(self.outcome, self.output, self.analysis)
+        return StageResult(self.outcome, self.output, self.analysis, self.draft)
 
 
 class ArtifactRef(BaseModel):
@@ -46,12 +47,14 @@ class StageArtifact(BaseModel):
     task_id: str = Field(min_length=1, max_length=200)
     repository: str
     stage_index: int = Field(ge=0, strict=True)
-    stage_name: Literal["analyze", "approval", "render"]
+    stage_name: Literal["analyze", "approval", "render", "generate"]
     input_hash: str = Field(pattern=r"^[0-9a-f]{64}$")
     result: ResultData
 
     @classmethod
     def create(cls, task: Task, result: StageResult) -> "StageArtifact":
+        if result.analysis is not None or result.draft is not None:
+            raise ArtifactError("artifact_stage_mismatch")
         artifact = cls(
             schema_version=1,
             task_id=task.id,
@@ -74,6 +77,7 @@ class StageArtifact(BaseModel):
             or self.input_hash != stage_input_hash(task)
             or self.result.outcome == "failure"
             or self.result.analysis is not None
+            or self.result.draft is not None
             or (self.stage_name == "approval") != (self.result.outcome == "approval")
             or (self.result.outcome == "approval" and self.result.output is not None)
         ):
@@ -81,7 +85,7 @@ class StageArtifact(BaseModel):
 
     def encode(self) -> bytes:
         # Preserve canonical version-1 stage blobs, including legacy prepared references.
-        value = self.model_dump_json(exclude={"result": {"analysis"}}).encode()
+        value = self.model_dump_json(exclude={"result": {"analysis", "draft"}}).encode()
         if len(value) > MAX_ARTIFACT_BYTES:
             raise ArtifactError("artifact_too_large")
         return value

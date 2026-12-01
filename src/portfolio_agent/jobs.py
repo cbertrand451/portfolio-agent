@@ -346,7 +346,7 @@ class AnalysisJobs:
                 return {**result, "status": "already_bound"}
             if current.repository != task.repository:
                 raise ArtifactError("analysis_scope_changed")
-            snapshot.schema_version = 2
+            snapshot.schema_version = max(2, snapshot.schema_version)
             bound = Task.model_validate(
                 {**current.model_dump(), "analysis_job": job, "stages": ["analyze", "approval"]}
             )
@@ -359,7 +359,8 @@ class AnalysisJobs:
     @staticmethod
     def _bindable(task):
         if (
-            task.state not in {TaskState.QUEUED, TaskState.READY}
+            task.generation_job is not None
+            or task.state not in {TaskState.QUEUED, TaskState.READY}
             or task.checkpoint
             or task.outputs
             or task.retries

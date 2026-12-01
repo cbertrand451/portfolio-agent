@@ -11,7 +11,7 @@ specification; existing functionality is preserved.
 | 3 | Deterministic Issue commands, authorized users, decisions and audit | Implemented for manual operation: REST-verified intake, persistent decisions, scoped simulated queue and recoverable responses; live validation pending |
 | 4 | Shared durable queue, distributed locking, checkpoint artifacts, dispatch/reconciliation, lost-wakeup protection | 4a–4d implemented and tested offline; live activation/runner/quota drills pending |
 | 5 | Deterministic bounded repository analysis, no code execution | 5a–5d implemented: inspection, static evidence, approved jobs and durable report recovery; hosted live rollout pending |
-| 6 | Ollama/llama.cpp/mock provider contract, schemas, compact model benchmarks | 6a–6c implemented: adapters, strict previews and bounded synthetic benchmarks; durable generation/review jobs next |
+| 6 | Ollama/llama.cpp/mock provider contract, schemas, compact model benchmarks | 6a–6d implemented for manual operation: adapters, benchmarks and durable draft/review jobs; broader model/editorial qualification pending |
 | 7 | Case-study pages, reusable editable components and preview builds | Planned |
 | 8 | Primary pixel-art scene architecture, art direction, assets, interactions and visual review | Planned |
 | 9 | Separate gallery card package and independent update contract | Planned |
@@ -61,3 +61,6 @@ Phase 6 proceeds through the provider/schema/mock preview boundary (6a), local
 inference adapters (6b), benchmarks and narrative quality (6c), and durable
 generation/review jobs (6d). See [generation and manual setup](generation.md).
 The 6a mock requires no AI installation; it does not produce LLM-written prose.
+The [6d generation/review workflow](generation-jobs.md) requires a separate
+digest-bound content approval and introduces opt-in snapshot version 3. It does
+not publish pages or qualify a production model.

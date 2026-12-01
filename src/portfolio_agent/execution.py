@@ -20,6 +20,14 @@ from .artifacts import (
     StageArtifact,
 )
 from .checkpoints import Checkpoints
+from .generation_jobs import (
+    ContentReviewWorker,
+    DraftResultError,
+    GenerationWorker,
+    generation_source,
+    persist_draft,
+    read_draft,
+)
 from .github import GitHubClient, GitHubError
 from .jobs import (
     AnalysisResultError,
@@ -56,11 +64,20 @@ def _execute(connection: Connection, worker: SimulatedWorker, task: Task) -> Non
         ):
             result = worker.execute(task)
             value = (
-                ResultData(outcome=result.outcome, output=result.output, analysis=result.analysis)
+                ResultData(
+                    outcome=result.outcome,
+                    output=result.output,
+                    analysis=result.analysis,
+                    draft=result.draft,
+                )
                 .model_dump_json()
                 .encode()
             )
-        if len(value) > (MAX_ANALYSIS_RESULT_BYTES if task.analysis_job else MAX_RESULT_BYTES):
+        if len(value) > (
+            MAX_ANALYSIS_RESULT_BYTES
+            if task.analysis_job or task.generation_job
+            else MAX_RESULT_BYTES
+        ):
             value = b'{"outcome":"invalid"}'
     except (ValidationError, AttributeError):
         value = b'{"outcome":"invalid"}'
@@ -123,11 +140,18 @@ class BoundedRunner:
         self.worker, self.monotonic = worker or SimulatedWorker(), monotonic
         self.cancelled = cancelled or threading.Event()
         self.source_api, self.captured = source_api, None
+        self.generation_report = None
 
     def _stage(self, claim: Task, keeper: LeaseKeeper, deadline: float) -> tuple[StageResult, str]:
         if self.monotonic() >= deadline:
             return StageResult("failure"), "stage_timeout"
         worker = self.worker
+        if claim.generation_job is not None:
+            worker = (
+                GenerationWorker(self.generation_report)
+                if claim.stages[claim.checkpoint] == "generate"
+                else ContentReviewWorker()
+            )
         if claim.analysis_job is not None:
             job = claim.analysis_job
             validate_current(job)
@@ -187,7 +211,7 @@ class BoundedRunner:
                         result = ResultData.model_validate_json(
                             receive.recv_bytes(
                                 MAX_ANALYSIS_RESULT_BYTES
-                                if claim.analysis_job
+                                if claim.analysis_job or claim.generation_job
                                 else MAX_RESULT_BYTES
                             )
                         )
@@ -195,7 +219,11 @@ class BoundedRunner:
                         return StageResult("failure"), "worker_failure"
                     except (ValidationError, OSError):
                         return StageResult("failure"), "invalid_worker_result"
-                    return result.stage_result(), "worker_failure"
+                    return result.stage_result(), (
+                        "generation_failed"
+                        if claim.generation_job and result.outcome == "failure"
+                        else "worker_failure"
+                    )
                 if not process.is_alive():
                     return StageResult("failure"), "worker_failure"
         finally:
@@ -233,7 +261,19 @@ class BoundedRunner:
             artifact = None
             interrupted = False
             self.captured = None
+            self.generation_report = None
             try:
+                if claim.generation_job:
+                    self.generation_report = generation_source(
+                        claim, self.scheduler.store.database, self.artifacts
+                    )
+                    if claim.checkpoint > 0:
+                        read_draft(
+                            claim,
+                            self.scheduler.store.database,
+                            self.artifacts,
+                            report=self.generation_report,
+                        )
                 if claim.analysis_job:
                     validate_current(claim.analysis_job)
                     if claim.checkpoint > 0:
@@ -245,6 +285,14 @@ class BoundedRunner:
                     if artifact is not None:
                         if claim.analysis_job and claim.checkpoint == 0:
                             read_report(claim, self.artifacts, artifact.result.output)
+                        if claim.generation_job and claim.checkpoint == 0:
+                            read_draft(
+                                claim,
+                                self.scheduler.store.database,
+                                self.artifacts,
+                                artifact.result.output,
+                                self.generation_report,
+                            )
                         result = artifact.result.stage_result()
                     else:
                         stage_deadline = min(
@@ -260,8 +308,12 @@ class BoundedRunner:
                                     result = persist_report(
                                         claim, result, self.captured, self.artifacts
                                     )
+                                if claim.generation_job and claim.checkpoint == 0:
+                                    result = persist_draft(
+                                        claim, result, self.generation_report, self.artifacts
+                                    )
                                 artifact = StageArtifact.create(claim, result)
-                            except (AnalysisResultError, ValidationError):
+                            except (AnalysisResultError, DraftResultError, ValidationError):
                                 result, reason = StageResult("failure"), "invalid_worker_result"
                             except ArtifactError as error:
                                 if str(error) != "artifact_stage_mismatch":

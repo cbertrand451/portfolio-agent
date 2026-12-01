@@ -211,7 +211,13 @@ trials, latency/identity records and separate schema/usefulness checks. Version-
 previews include evidence-linked narrative paragraphs. An explicit Ollama CPU
 option supports fallback diagnostics. See [benchmarking and quality](docs/generation.md#repeatable-benchmarks-and-quality-checks-6c).
 
-Planned: durable generation/review jobs (6d), broader model/editorial validation;
+Phase 6d adds separate `enqueue-generation` jobs from approved real analysis,
+immutable saved drafts, supervised workers and digest-bound `approve-content`.
+Read drafts with `generation-draft`. Snapshot version 3 is explicit with local
+backups/shared history; content approval never publishes. Follow the
+[durable generation and review walkthrough](docs/generation-jobs.md).
+
+Planned: broader model/editorial validation;
 case-study pages (7); pixel-art scenes and asset approvals (8); gallery cards (9); PR publishing
 and manual edit preservation (10); private repositories and advanced tooling (11).
 

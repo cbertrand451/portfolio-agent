@@ -23,6 +23,10 @@ def stage_input_hash(task: Task) -> str:
     if task.analysis_job is not None:
         values["contract"] = "analysis-stage-v1"
         values["analysis_job"] = task.analysis_job.model_dump(mode="json")
+    if task.generation_job is not None:
+        values["contract"] = "generation-stage-v1"
+        values["generation_job"] = task.generation_job.model_dump(mode="json")
+        values["reviewed_draft_sha256"] = task.reviewed_draft_sha256
     return hashlib.sha256(
         json.dumps(values, sort_keys=True, separators=(",", ":")).encode()
     ).hexdigest()
@@ -45,12 +49,13 @@ class StageResult:
     outcome: Literal["completed", "approval", "failure"]
     output: str | None = None
     analysis: str | None = None
+    draft: str | None = None
 
 
 class SimulatedWorker:
     def execute(self, task: Task) -> StageResult:
-        if task.analysis_job is not None:
-            raise ValueError("real analysis cannot use a simulated worker")
+        if task.analysis_job is not None or task.generation_job is not None:
+            raise ValueError("real jobs cannot use a simulated worker")
         if task.fail_once and not task.simulated_failure_seen:
             return StageResult("failure")
         if task.checkpoint == len(task.stages):

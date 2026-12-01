@@ -219,6 +219,11 @@ def validate_database(db: sqlite3.Connection) -> list[str]:
                     or task.analysis_job.targets != tuple(sorted(targets))
                 ):
                     raise SharedStateError("shared_database_invalid_project")
+                if task.generation_job and (
+                    task.generation_job.analysis_job.repository_id != row["repository_id"]
+                    or task.generation_job.targets != tuple(sorted(targets))
+                ):
+                    raise SharedStateError("shared_database_invalid_project")
         if "comment_receipts" in names:
             for row in db.execute("SELECT * FROM comment_receipts"):
                 if (

@@ -19,6 +19,7 @@ from .discovery import Discovery, Registry
 from .dispatch import Dispatcher
 from .execution import BoundedRunner, ExecutionError
 from .generation import GenerationError, preview_file, preview_task
+from .generation_jobs import GenerationJobs
 from .github import GitHubClient, GitHubError
 from .ingress import CommentIngress, CommentRef
 from .jobs import AnalysisJobs, read_report
@@ -84,6 +85,22 @@ def parser() -> argparse.ArgumentParser:
     bench.add_argument("--cases", choices=CASES, nargs="+", default=list(CASES))
     bench.add_argument("--repetitions", type=int, default=1)
     bench.add_argument("--budget-seconds", type=float, default=60.0)
+    generated = commands.add_parser(
+        "enqueue-generation", help="queue a draft from approved analysis"
+    )
+    generated.add_argument("analysis_task_id")
+    generated.add_argument("--key", required=True)
+    generated.add_argument("--targets", choices=["card", "case_study"], nargs="+")
+    generated.add_argument("--priority", type=int, default=0)
+    draft_report = commands.add_parser(
+        "generation-draft", help="read and validate a saved content draft"
+    )
+    draft_report.add_argument("task_id")
+    content = commands.add_parser(
+        "approve-content", help="approve the exact saved draft for completion"
+    )
+    content.add_argument("task_id")
+    content.add_argument("--draft-sha256", required=True)
     for name in ("ready", "approve", "reject"):
         command = commands.add_parser(name)
         command.add_argument("task_id")
@@ -314,6 +331,25 @@ def main(argv: list[str] | None = None) -> int:
                 args.targets,
             )
             print(result.model_dump_json(indent=2))
+            return 0
+        if args.command in {"enqueue-generation", "generation-draft", "approve-content"}:
+            artifacts = (
+                GitHubArtifactStore(config.shared_state, client)
+                if args.shared
+                else LocalArtifactStore(config.state_path.parent / "artifacts")
+            )
+            service = GenerationJobs(
+                config, database or LocalDatabase(config.state_path), artifacts
+            )
+            if args.command == "enqueue-generation":
+                result = service.enqueue(
+                    args.analysis_task_id, args.key, targets=args.targets, priority=args.priority
+                ).model_dump(mode="json")
+            elif args.command == "approve-content":
+                result = service.approve(args.task_id, args.draft_sha256).model_dump(mode="json")
+            else:
+                result = service.report(args.task_id)
+            print(json.dumps(result, indent=2))
             return 0
         if args.command in {"enqueue-analysis", "bind-analysis", "analysis-report"}:
             selected_database = database or LocalDatabase(config.state_path)

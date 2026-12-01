@@ -126,3 +126,10 @@ tests additionally verify the request-specific decoding schema, CPU-only option,
 metadata and metric filtering. Benchmark reports distinguish measurements from
 unverified hardware, license and broader editorial quality. Real model results
 are observed manually; offline CI never starts or downloads a model.
+
+Phase 6d's `test_generation_jobs.py` covers separate generation/content approval,
+digest receipts, local/shared state, snapshot backups, source/scope/policy identity,
+idempotency and uncertain saves. It tests independent draft revalidation,
+registered prepared recovery without inference, orphan/corrupt artifacts, failed
+or invalid children and process timeouts. The existing analysis/checkpoint suites
+guard legacy bytes and hashes. See [generation-job testing](generation-jobs.md).

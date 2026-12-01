@@ -271,3 +271,18 @@ paragraphs join exact validated claim text with fact-ID references. This adds no
 free-form model claims or publication authority. Analysis/task/checkpoint formats
 remain unchanged. An explicit Ollama GPU-layer setting permits CPU-only diagnostics
 without changing server configuration. Durable generation/review is still 6d.
+
+## Phase 6d durable generation/review
+
+A new immutable generation descriptor references a completed approved analysis
+and freezes selected scope, generation policy and content contracts. Explicit
+enqueue upgrades snapshots to version 3 with local backup/shared history. Source
+tasks remain unchanged; older task/stage serialization and hashes are preserved.
+
+The renewing parent validates and supplies only the analysis report to a spawned
+worker. Parent-side selected-ID replay independently validates the returned draft
+without inference. Immutable draft wrappers and existing prepared receipts precede
+checkpoint progress; restart reuses only registered, matching artifacts. Queue
+outputs remain compact references. Separate digest-bound content approval stores
+a receipt and signals READY continuation; snapshots require that receipt before
+completion. No page render, PR or publication occurs. See [generation jobs](generation-jobs.md).

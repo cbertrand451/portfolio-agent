@@ -28,12 +28,12 @@ def test_unknown_schema_fails_closed(tmp_path):
     path = tmp_path / "state.sqlite3"
     store = SQLiteStateStore(path)
     with sqlite3.connect(path) as connection:
-        connection.execute("UPDATE state SET payload = ?", ('{"schema_version": 3}',))
+        connection.execute("UPDATE state SET payload = ?", ('{"schema_version": 99}',))
     with pytest.raises(ValidationError), store.transaction():
         pass
     with sqlite3.connect(path) as connection:
         assert json.loads(connection.execute("SELECT payload FROM state").fetchone()[0]) == {
-            "schema_version": 3
+            "schema_version": 99
         }
 
 

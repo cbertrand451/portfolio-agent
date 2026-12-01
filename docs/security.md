@@ -281,3 +281,20 @@ independent validation handles unsupported/ignored schema features. Version-2
 narrative paragraphs use exact validated claim sentences and retain fact-ID
 references. They introduce no unauthenticated free-form model assertions. The
 optional Ollama GPU-layer setting affects only the explicit inference request.
+
+## Phase 6d durable content boundaries
+
+Only completed approved real analysis may seed a generation job. Frozen scope
+cannot widen the analysis targets. New snapshot-version-3 validators preserve the
+parent task/report identity and require a matching reviewed-draft digest before
+generation completion. The trusted local `approve-content` command validates the
+exact artifact and records content approval; generic `approve` cannot bypass it.
+Approval never authorizes publishing or changes the source analysis approval.
+
+Workers inherit existing credential stripping and process/lease/deadline controls.
+They receive validated analysis, not source/state API clients. Returned drafts are
+untrusted until the parent independently replays IDs and compares all content and
+evidence. Registered prepared receipts govern recovery; orphan blobs do not.
+Model digests are checked when observable, with existing backend trust limits.
+Shared saves remain conditional and uncertain commits require reconciliation.
+See [generation/review recovery](generation-jobs.md) for migration and limits.

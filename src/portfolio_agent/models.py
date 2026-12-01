@@ -6,7 +6,7 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field, model_serializer, model_validator
 
-from .job_models import AnalysisJob
+from .job_models import AnalysisJob, GenerationJob
 
 
 class Model(BaseModel):
@@ -51,7 +51,7 @@ class Task(Model):
     sequence: int = Field(ge=0)
     priority: int = Field(default=0, ge=-100, le=100)
     state: TaskState = TaskState.QUEUED
-    stages: list[Literal["analyze", "approval", "render"]] = Field(
+    stages: list[Literal["analyze", "approval", "render", "generate"]] = Field(
         default_factory=lambda: ["analyze", "approval", "render"], min_length=1
     )
     checkpoint: int = Field(default=0, ge=0)
@@ -65,18 +65,51 @@ class Task(Model):
     # Small simulation outputs or immutable report references; bodies live in artifacts.
     outputs: dict[str, str] = Field(default_factory=dict)
     analysis_job: AnalysisJob | None = None
+    generation_job: GenerationJob | None = None
+    reviewed_draft_sha256: str | None = Field(default=None, pattern=r"^[0-9a-f]{64}$")
 
     @model_serializer(mode="wrap")
     def preserve_legacy_format(self, handler):
         data = handler(self)
         if self.analysis_job is None:
             data.pop("analysis_job", None)
+        if self.generation_job is None:
+            data.pop("generation_job", None)
+        if self.reviewed_draft_sha256 is None:
+            data.pop("reviewed_draft_sha256", None)
         return data
 
     @model_validator(mode="after")
     def checkpoint_in_range(self) -> "Task":
         if self.checkpoint > len(self.stages):
             raise ValueError("checkpoint exceeds stage count")
+        if self.generation_job:
+            job = self.generation_job
+            if (
+                self.analysis_job is not None
+                or self.stages != ["generate", "approval"]
+                or self.fail_once
+                or self.simulated_failure_seen
+                or self.repository.casefold() != job.analysis_job.repository.casefold()
+                or not set(job.targets) <= set(job.analysis_job.targets)
+                or set(self.outputs) - {"0:generate"}
+            ):
+                raise ValueError("invalid generation pipeline or scope")
+            if self.checkpoint and not re.fullmatch(
+                r"draft:[0-9a-f]{64}:[1-9][0-9]{0,6}", self.outputs.get("0:generate", "")
+            ):
+                raise ValueError("missing durable draft reference")
+            if self.state == TaskState.QUEUED and self.checkpoint:
+                raise ValueError("queued generation cannot have progress")
+            if self.reviewed_draft_sha256 is not None and (
+                self.checkpoint != len(self.stages)
+                or self.outputs.get("0:generate", "").split(":")[1] != self.reviewed_draft_sha256
+            ):
+                raise ValueError("reviewed draft does not match current content")
+        elif "generate" in self.stages:
+            raise ValueError("generation stage requires an explicit job")
+        elif self.reviewed_draft_sha256 is not None:
+            raise ValueError("content approval requires a generation job")
         if self.analysis_job and (self.stages != ["analyze", "approval"] or self.fail_once):
             raise ValueError("invalid analysis pipeline")
         if (
@@ -108,7 +141,7 @@ class AuditEvent(Model):
 
 
 class Snapshot(Model):
-    schema_version: Literal[1, 2] = 1
+    schema_version: Literal[1, 2, 3] = 1
     tasks: dict[str, Task] = Field(default_factory=dict)
     audit: list[AuditEvent] = Field(default_factory=list)
 
@@ -117,8 +150,38 @@ class Snapshot(Model):
         running = 0
         identities = set()
         for task_id, task in self.tasks.items():
-            if task.analysis_job and self.schema_version != 2:
+            if task.analysis_job and self.schema_version < 2:
                 raise ValueError("analysis jobs require snapshot version 2")
+            if task.generation_job:
+                job = task.generation_job
+                parent = self.tasks.get(job.analysis_task_id)
+                if (
+                    self.schema_version != 3
+                    or parent is None
+                    or parent.state != TaskState.COMPLETED
+                    or parent.analysis_job != job.analysis_job
+                    or parent.outputs.get("0:analyze") != job.analysis_ref
+                    or parent.checkpoint != len(parent.stages)
+                ):
+                    raise ValueError("generation requires approved immutable analysis")
+                if (
+                    task.checkpoint == len(task.stages)
+                    and task.state
+                    in {
+                        TaskState.READY,
+                        TaskState.RUNNING,
+                        TaskState.RETRY_PENDING,
+                        TaskState.FAILED,
+                        TaskState.COMPLETED,
+                    }
+                    and task.reviewed_draft_sha256 is None
+                ):
+                    raise ValueError("generation completion requires content approval")
+                if (
+                    task.state == TaskState.WAITING_FOR_USER
+                    and task.reviewed_draft_sha256 is not None
+                ):
+                    raise ValueError("approved content cannot remain awaiting review")
             if task_id != task.id:
                 raise ValueError("task dictionary key must match its ID")
             identity = (task.repository.casefold(), task.idempotency_key)

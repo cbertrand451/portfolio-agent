@@ -6,7 +6,7 @@ from contextlib import contextmanager
 from uuid import uuid4
 
 from .config import AgentConfig
-from .job_models import AnalysisJob
+from .job_models import AnalysisJob, GenerationJob
 from .logging import log_event
 from .models import TRANSITIONS, AuditEvent, Snapshot, Task, TaskState
 from .store import StateStore
@@ -107,6 +107,7 @@ class Scheduler:
         fail_once: bool = False,
         actor: str = "local-user",
         analysis_job: AnalysisJob | None = None,
+        generation_job: GenerationJob | None = None,
     ) -> Task:
         """Compose enqueue with another state change in the caller's transaction."""
         for task in snapshot.tasks.values():
@@ -115,6 +116,7 @@ class Scheduler:
                     task.priority != priority
                     or task.fail_once != fail_once
                     or task.analysis_job != analysis_job
+                    or task.generation_job != generation_job
                 ):
                     raise ValueError("idempotency key reused with different options")
                 return task.model_copy(deep=True)
@@ -126,10 +128,17 @@ class Scheduler:
             priority=priority,
             fail_once=fail_once,
             analysis_job=analysis_job,
-            stages=["analyze", "approval"] if analysis_job else ["analyze", "approval", "render"],
+            generation_job=generation_job,
+            stages=["generate", "approval"]
+            if generation_job
+            else ["analyze", "approval"]
+            if analysis_job
+            else ["analyze", "approval", "render"],
         )
         if analysis_job:
-            snapshot.schema_version = 2
+            snapshot.schema_version = max(2, snapshot.schema_version)
+        if generation_job:
+            snapshot.schema_version = 3
         snapshot.tasks[task.id] = task
         self._event(snapshot, task, "enqueued", actor)
         return task.model_copy(deep=True)
@@ -147,6 +156,8 @@ class Scheduler:
         if decision == "ready" and task.state == TaskState.QUEUED:
             self._transition(snapshot, task, TaskState.READY, "initial_approval", actor)
         elif decision == "approve" and task.state == TaskState.WAITING_FOR_USER:
+            if task.generation_job is not None:
+                raise ValueError("content requires explicit digest-bound approval")
             self._transition(snapshot, task, TaskState.READY, "stage_approved", actor)
         elif decision == "reject" and task.state in {
             TaskState.QUEUED,
@@ -218,12 +229,15 @@ class Scheduler:
             "invalid_worker_result",
             "source_rate_limited",
             "source_read_failure",
+            "generation_failed",
         }:
             raise ValueError("invalid worker failure code")
         with self._transaction() as snapshot:
             task = self._owned(snapshot, claim)
             if result.outcome == "failure":
-                if failure_code == "worker_failure" and task.analysis_job is None:
+                if failure_code == "worker_failure" and not (
+                    task.analysis_job or task.generation_job
+                ):
                     task.simulated_failure_seen = True
                 self._retry(snapshot, task, failure_code)
                 return
