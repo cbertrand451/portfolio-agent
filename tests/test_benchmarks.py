@@ -57,7 +57,13 @@ def test_decoding_schema_is_tied_to_exact_request_and_scope():
     schema = selection_schema(request)
     props = schema["properties"]
     assert props["request_sha256"]["const"] == request.request_sha256
-    assert props["summary_fact_ids"]["items"]["enum"] == [f.id for f in request.facts]
+    assert (
+        props["summary_fact_ids"]["const"]
+        == [f.id for f in request.facts if f.kind in {"project", "language_inventory"}][:3]
+    )
+    caps = [s["properties"]["fact_ids"]["maxItems"] for s in props["sections"]["prefixItems"]]
+    assert sum(caps) + len(props["summary_fact_ids"]["const"]) <= request.limits.max_claims
+    assert props["clarification_fields"]["const"] == list(request.unknown_fields)
     assert props["clarification_fields"]["minItems"] == 8
     assert props["clarification_fields"]["uniqueItems"] is True
     card_request = request.model_copy(

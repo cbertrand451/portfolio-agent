@@ -294,16 +294,48 @@ def selection_schema(request: DraftRequest):
     schema = DraftPlan.model_json_schema()
     fields = schema["properties"]
     fields["request_sha256"]["const"] = request.request_sha256
-    ids = [fact.id for fact in request.facts]
-    if ids:
-        fields["summary_fact_ids"]["items"]["enum"] = ids
-        schema["$defs"]["SectionPlan"]["properties"]["fact_ids"]["items"]["enum"] = ids
-    else:
-        fields["summary_fact_ids"]["maxItems"] = 0
-    if not ids or "case_study" not in request.source.targets:
-        fields["sections"]["maxItems"] = 0
+    summary = [f.id for f in request.facts if f.kind in {"project", "language_inventory"}][
+        : min(3, request.limits.max_claims)
+    ]
+    fields["summary_fact_ids"].update(const=summary, minItems=len(summary), maxItems=len(summary))
+    sections = []
+    remaining = request.limits.max_claims - len(summary)
+    if "case_study" in request.source.targets:
+        for key, kinds in SECTION_KINDS.items():
+            ids = [f.id for f in request.facts if f.kind in kinds and f.id not in summary]
+            cap = min(len(ids), remaining)
+            if cap:
+                sections.append(
+                    {
+                        "type": "object",
+                        "additionalProperties": False,
+                        "required": ["key", "fact_ids"],
+                        "properties": {
+                            "key": {"type": "string", "const": key},
+                            "fact_ids": {
+                                "type": "array",
+                                "items": {"type": "string", "enum": ids},
+                                "minItems": 1,
+                                "maxItems": cap,
+                                "uniqueItems": True,
+                            },
+                        },
+                    }
+                )
+                remaining -= cap
+    fields["sections"] = {
+        "type": "array",
+        "prefixItems": sections,
+        "minItems": len(sections),
+        "maxItems": len(sections),
+    }
+    if not sections:
+        fields["sections"]["const"] = []
     fields["clarification_fields"].update(
-        minItems=len(request.unknown_fields), maxItems=len(request.unknown_fields), uniqueItems=True
+        const=list(request.unknown_fields),
+        minItems=len(request.unknown_fields),
+        maxItems=len(request.unknown_fields),
+        uniqueItems=True,
     )
     return schema
 
