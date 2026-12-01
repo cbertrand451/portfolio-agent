@@ -1,0 +1,10 @@
+{
+  "generation": {
+    "provider": "ollama",
+    "model": "REPLACE_WITH_INSTALLED_MODEL",
+    "endpoint": "http://127.0.0.1:11434",
+    "timeout_seconds": 120.0,
+    "context_tokens": 16384,
+    "max_output_tokens": 2048
+  }
+}

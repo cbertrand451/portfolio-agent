@@ -23,6 +23,7 @@ from .ingress import CommentIngress, CommentRef
 from .jobs import AnalysisJobs, read_report
 from .logging import configure_logging
 from .projects import CommentContext, ProjectCommands
+from .providers import ProviderError, provider_health
 from .scheduler import Scheduler
 from .shared import GitHubSnapshotStore, SharedStateError
 from .source import GitHubAnalyzer
@@ -68,11 +69,14 @@ def parser() -> argparse.ArgumentParser:
         "analysis-report", help="read a task's validated durable analysis artifact"
     )
     report.add_argument("task_id")
-    draft = commands.add_parser("draft-preview", help="render an offline mock content preview")
+    draft = commands.add_parser(
+        "draft-preview", help="render a validated mock or local-model preview"
+    )
     draft_source = draft.add_mutually_exclusive_group(required=True)
     draft_source.add_argument("--analysis-file", type=Path)
     draft_source.add_argument("--task", dest="task_id")
     draft.add_argument("--targets", choices=["card", "case_study"], nargs="+")
+    commands.add_parser("provider-health", help="check the configured mock or local model server")
     for name in ("ready", "approve", "reject"):
         command = commands.add_parser(name)
         command.add_argument("task_id")
@@ -152,6 +156,11 @@ def main(argv: list[str] | None = None) -> int:
     configure_logging()
     try:
         config = AgentConfig.load(args.config)
+        if args.command == "provider-health":
+            if args.shared or args.state is not None:
+                raise ValueError("provider health does not use task state")
+            print(json.dumps(provider_health(config.generation), indent=2))
+            return 0
         if args.command == "draft-preview" and args.analysis_file is not None:
             if args.shared or args.state is not None:
                 raise ValueError("file previews do not use task state")
@@ -340,6 +349,7 @@ def main(argv: list[str] | None = None) -> int:
         ArtifactError,
         ExecutionError,
         GenerationError,
+        ProviderError,
     ) as error:
         root.exit(2, f"error: {error}\n")
     except GitHubError as error:

@@ -1,0 +1,10 @@
+{
+  "generation": {
+    "provider": "llama_cpp",
+    "model": "portfolio-local",
+    "endpoint": "http://127.0.0.1:8080",
+    "timeout_seconds": 120.0,
+    "context_tokens": 16384,
+    "max_output_tokens": 2048
+  }
+}

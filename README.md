@@ -201,7 +201,12 @@ with an offline mock provider, evidence-linked summaries/outlines and explicit
 clarification questions. No AI setup is needed yet. See
 [generation testing and later model setup](docs/generation.md).
 
-Planned: local LLM adapters, benchmarks and generation jobs (6b–6d);
+Phase 6b adds explicit loopback Ollama/llama.cpp adapters and `provider-health`.
+Mock remains the default. Local inference requires a manually installed runner
+and selected model; the agent performs no downloads. Follow the
+[local inference setup](docs/generation.md#local-inference-setup-6b).
+
+Planned: model benchmarks, narrative quality and generation jobs (6c–6d);
 case-study pages (7); pixel-art scenes and asset approvals (8); gallery cards (9); PR publishing
 and manual edit preservation (10); private repositories and advanced tooling (11).
 

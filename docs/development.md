@@ -112,3 +112,9 @@ unknown questions, schema/digest/ID checks, malformed provider responses,
 byte/count/deadline caps and state-free file previews. Local/shared analysis-task
 fixtures verify approval and scope gates without changing snapshots. No model or
 inference service is required; see [the generation walkthrough](generation.md).
+
+Phase 6b's `test_local_providers.py` uses fake envelopes and real loopback HTTP
+servers for both adapters. It checks constrained payloads, availability preflight,
+provider identity, end-to-end validated previews, credential/proxy isolation,
+strict envelopes/limits and deadlines against slow headers. Models are never
+downloaded or run in these tests. Real-model quality/performance remains Phase 6c.

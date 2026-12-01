@@ -250,3 +250,18 @@ source. Task previews additionally require a completed approved real analysis an
 its validated immutable artifact. Neither route writes state, creates generation
 jobs or authorizes content publication. Model transport, process isolation and
 durable draft approval remain future increments; see [generation](generation.md).
+
+## Phase 6b local transport
+
+Opt-in local providers require a model and explicit loopback HTTP endpoints.
+`localhost` is normalized to a literal address; no proxy, environment credential,
+redirect, download, tool or fallback is used. Model availability is checked before
+inference. Known remote Ollama entries and `-cloud` names are rejected; operators
+must also disable runner cloud features. A local URL cannot authenticate a server's
+execution policy. Model identifiers/aliases are configuration, not weight hashes.
+
+Socket timeouts and an absolute-deadline shutdown watchdog bound local HTTP I/O,
+including slow headers/chunks. Response envelope and content limits apply before
+the existing strict fact/schema validator. Diagnostics omit raw backend bodies.
+Disconnecting does not guarantee cancellation of backend GPU/CPU work. Generation
+remains an explicit unreviewed preview; durable worker supervision is pending.

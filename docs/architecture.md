@@ -242,3 +242,15 @@ only a completed approved real analysis and preserves its target scope. Previews
 write no task state or artifacts, introduce no snapshot/stage migration and grant
 no review/publication authority. See [generation](generation.md) for limitations
 and the remaining local-inference and durable-generation increments.
+
+## Phase 6b local inference adapters
+
+Explicit configuration selects Ollama or llama.cpp with a required model name.
+A factory preserves mock defaults. Local providers check model/server availability
+then request nonstreaming schema-constrained fact selections. Preflight and
+inference share an absolute deadline. A direct loopback HTTP transport bypasses
+proxies, caps request/envelope sizes and uses socket timeouts plus a shutdown
+watchdog. No model runner is started or downloaded. Validated output uses the
+existing parent renderer; state, checkpoints and publication semantics do not
+change. `provider-health` is an independent state-free check. Backend computation
+after client cancellation, model quality and hardware budgets need later validation.

@@ -11,7 +11,7 @@ specification; existing functionality is preserved.
 | 3 | Deterministic Issue commands, authorized users, decisions and audit | Implemented for manual operation: REST-verified intake, persistent decisions, scoped simulated queue and recoverable responses; live validation pending |
 | 4 | Shared durable queue, distributed locking, checkpoint artifacts, dispatch/reconciliation, lost-wakeup protection | 4a–4d implemented and tested offline; live activation/runner/quota drills pending |
 | 5 | Deterministic bounded repository analysis, no code execution | 5a–5d implemented: inspection, static evidence, approved jobs and durable report recovery; hosted live rollout pending |
-| 6 | Ollama/llama.cpp/mock provider contract, schemas, compact model benchmarks | 6a implemented: evidence-selected mock previews; local inference and benchmarks next |
+| 6 | Ollama/llama.cpp/mock provider contract, schemas, compact model benchmarks | 6a–6b implemented: mock/local adapters and strict previews; real-model benchmarks next |
 | 7 | Case-study pages, reusable editable components and preview builds | Planned |
 | 8 | Primary pixel-art scene architecture, art direction, assets, interactions and visual review | Planned |
 | 9 | Separate gallery card package and independent update contract | Planned |

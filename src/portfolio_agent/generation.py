@@ -31,7 +31,7 @@ from .content_models import (
 from .evidence import json_object
 from .jobs import REPORT_POINTER, AnalysisJobs, read_report, validate_report
 from .models import TaskState
-from .providers import ContentProvider, MockProvider
+from .providers import ContentProvider, ProviderError, configured_provider
 from .source import GitHubAnalysisReport
 from .structure import SAFE_NAME
 
@@ -258,7 +258,8 @@ def build_request(report, source: DraftSource, limits: GenerationConfig, provide
         or source.analysis_input_sha256 != report.input_sha256
     ):
         raise GenerationError("generation_source_mismatch")
-    if provider.identity.kind != limits.provider:
+    expected_kind = "mock" if limits.provider == "mock" else "local_model"
+    if provider.identity.kind != expected_kind:
         raise GenerationError("generation_provider_mismatch")
     candidates = _catalog(report)
     selected = candidates[: limits.max_facts]
@@ -289,7 +290,8 @@ def generate_preview(
     provider: ContentProvider | None = None,
     monotonic=time.monotonic,
 ) -> ContentDraft:
-    limits, provider = limits or GenerationConfig(), provider or MockProvider()
+    limits = limits or GenerationConfig()
+    provider = provider or configured_provider(limits)
     deadline = monotonic() + limits.timeout_seconds
 
     def check_time():
@@ -300,6 +302,8 @@ def generate_preview(
     check_time()
     try:
         raw = provider.generate_structured(request, DraftPlan.model_json_schema())
+    except ProviderError as error:
+        raise GenerationError(str(error)) from None
     except Exception:
         raise GenerationError("generation_provider_failed") from None
     check_time()
@@ -350,6 +354,14 @@ def generate_preview(
         ),
         clarification_questions=tuple(QUESTIONS[key] for key in plan.clarification_fields),
         omitted_facts=request.omitted_facts,
+        limitations=(
+            (
+                "Mock output is a deterministic scaffold, not LLM-written prose."
+                if provider.identity.kind == "mock"
+                else "A local model selected fact IDs; claim text uses fixed evidence templates."
+            ),
+            *ContentDraft.model_fields["limitations"].default[1:],
+        ),
     )
     if len(draft.model_dump_json(indent=2).encode()) > limits.max_draft_bytes:
         raise GenerationError("generation_draft_too_large")

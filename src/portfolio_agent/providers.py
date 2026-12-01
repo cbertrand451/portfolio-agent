@@ -6,6 +6,25 @@ from typing import Protocol
 from .content_models import DraftRequest, ProviderIdentity
 
 
+class ProviderError(Exception):
+    """Safe fixed transport/backend failure codes."""
+
+
+def configured_provider(config):
+    if config.provider == "mock":
+        return MockProvider()
+    from .local_providers import LocalProvider
+
+    return LocalProvider(config)
+
+
+def provider_health(config):
+    provider = configured_provider(config)
+    if isinstance(provider, MockProvider):
+        return {"status": "ready", "provider": provider.identity.model_dump()}
+    return provider.health()
+
+
 class ContentProvider(Protocol):
     identity: ProviderIdentity
 

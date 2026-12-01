@@ -2,8 +2,9 @@
 
 from pathlib import Path
 from typing import Annotated, Literal
+from urllib.parse import urlsplit
 
-from pydantic import AfterValidator, BaseModel, ConfigDict, Field
+from pydantic import AfterValidator, BaseModel, ConfigDict, Field, field_validator, model_validator
 
 
 def repository_path(value: str) -> str:
@@ -100,13 +101,50 @@ class SourceLimits(BaseModel):
 class GenerationConfig(BaseModel):
     model_config = ConfigDict(extra="forbid", frozen=True, allow_inf_nan=False)
 
-    provider: Literal["mock"] = "mock"
+    provider: Literal["mock", "ollama", "llama_cpp"] = "mock"
+    model: str | None = Field(default=None, pattern=r"^[A-Za-z0-9][A-Za-z0-9._:/-]{0,99}$")
+    endpoint: str | None = Field(default=None, max_length=100)
+    max_output_tokens: int = Field(default=2048, ge=128, le=8192)
+    context_tokens: int = Field(default=16384, ge=1024, le=131072)
     max_facts: int = Field(default=100, ge=1, le=200)
     max_claims: int = Field(default=20, ge=1, le=50)
     max_context_bytes: int = Field(default=32768, ge=1024, le=65536)
     max_response_bytes: int = Field(default=32768, ge=256, le=65536)
     max_draft_bytes: int = Field(default=131072, ge=1024, le=262144)
-    timeout_seconds: float = Field(default=5.0, ge=0.05, le=60)
+    timeout_seconds: float = Field(default=5.0, ge=0.05, le=600)
+
+    @field_validator("endpoint")
+    @classmethod
+    def local_endpoint(cls, value):
+        if value is None:
+            return value
+        parsed = urlsplit(value)
+        if (
+            parsed.scheme != "http"
+            or parsed.hostname not in {"localhost", "127.0.0.1", "::1"}
+            or parsed.username is not None
+            or parsed.password is not None
+            or parsed.path not in {"", "/"}
+            or parsed.query
+            or parsed.fragment
+            or "?" in value
+            or "#" in value
+            or parsed.port is None
+            or not 1 <= parsed.port <= 65535
+        ):
+            raise ValueError("explicit loopback HTTP endpoint required")
+        host = "[::1]" if parsed.hostname == "::1" else "127.0.0.1"
+        return f"http://{host}:{parsed.port}"
+
+    @model_validator(mode="after")
+    def provider_settings(self):
+        if self.provider == "mock" and (self.model is not None or self.endpoint is not None):
+            raise ValueError("mock has no model or endpoint")
+        if self.provider != "mock" and (not self.model or self.model.endswith("-cloud")):
+            raise ValueError("explicit local model required")
+        if self.max_output_tokens >= self.context_tokens:
+            raise ValueError("context must exceed output budget")
+        return self
 
 
 class AgentConfig(BaseModel):
