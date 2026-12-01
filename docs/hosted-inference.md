@@ -17,7 +17,8 @@ projects and has no access to application state credentials.
 - Manual `workflow_dispatch`: select `smoke` (Python CLI only) or `full` (all three
   synthetic cases), with one or two trials per case.
 - An explicit validation lane: pushing `codex/hosted-inference-check` runs one
-  smoke trial. No other branch push, PR or schedule triggers model provisioning.
+  full-suite check with two trials per case. No other branch push, PR or schedule
+  triggers model provisioning.
 
 The validation lane permits a live test before the workflow is registered on the
 repository's default branch. GitHub requires a workflow to exist on the default
@@ -33,10 +34,13 @@ the workflow's ref without persisting credentials, installs this package, then
 invokes `python -m portfolio_agent.hosted benchmark`. Inputs go through quoted
 environment variables and CLI choices, never executable shell interpolation.
 
-Download `hosted-cpu-benchmark-RUN_ID-ATTEMPT` from the completed run. Its single
+Full runs use an independent CPU runner per case, with repeats sequential on each
+runner. There is no cross-case model-state sharing or cache. Download each
+`hosted-cpu-benchmark-CASE-RUN_ID-ATTEMPT` from the completed run. Its single
 JSON report has the `portfolio-hosted-benchmark-v1` contract and contains:
 
 - The pinned Ollama release/archive checksum and model manifest checksum.
+- The code revision, workflow ref and per-trial decoding-schema fingerprint.
 - Setup time, total time, stage, status and safe setup errors.
 - The ordinary [benchmark report](generation.md#repeatable-benchmarks-and-quality-checks-6c),
   including actual runner CPU count/platform, backend version/digest, trial

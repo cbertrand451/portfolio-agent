@@ -66,6 +66,14 @@ Invalid output fails with fixed codes and no partial draft or raw diagnostics.
 The decoding schema also fixes the exact request digest and enumerates available
 fact IDs. Independent parent checks still apply when a backend ignores schema
 features. Every unknown field is required exactly once.
+Decoding fixes the inventory summary and clarification list, uses ordered
+sections with disjoint category catalogs, and caps each section so their combined
+claims fit the configured budget. The model selects evidence within those bounded
+sections. This avoids long repeated fact lists while retaining independent
+duplicate, relevance, scope and claim-count checks.
+When a section's complete catalog fits its allocated budget, decoding requires
+that full count; larger catalogs remain selective. Benchmark reports record the
+decoder contract and actual response-schema hash so decoding changes are visible.
 
 New requests use `portfolio-draft-request-v2`; new preview output uses
 `portfolio-content-draft-v2`, schema version 2, with required narrative paragraphs.

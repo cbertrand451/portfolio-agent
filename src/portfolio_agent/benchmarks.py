@@ -14,7 +14,14 @@ from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from .analysis import LocalAnalyzer
 from .content_models import DraftSource
-from .generation import QUESTIONS, GenerationError, build_request, digest, generate_preview
+from .generation import (
+    QUESTIONS,
+    GenerationError,
+    build_request,
+    digest,
+    generate_preview,
+    selection_schema,
+)
 from .providers import ProviderError, configured_provider
 
 CASES = ("python_cli", "node_service", "injection_notebook")
@@ -242,6 +249,7 @@ def benchmark(
             try:
                 request = build_request(report, source, effective, instance)
                 row["request_sha256"] = request.request_sha256
+                row["response_schema_sha256"] = digest(selection_schema(request))
                 draft = generate_preview(report, source, effective, instance, monotonic)
                 quality = evaluate(draft, request, required)
                 row.update(
@@ -276,6 +284,7 @@ def benchmark(
         "schema_version": 1,
         "contract": "portfolio-provider-benchmark-v1",
         "quality_contract": "bounded-evidence-selection-v1",
+        "decoder_contract": "bounded-category-selection-v1",
         "status": "passed" if all(r["status"] == "passed" for r in rows) else "failed",
         "provider": provider.identity.model_dump(),
         "backend": metadata,

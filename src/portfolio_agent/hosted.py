@@ -259,6 +259,8 @@ def hosted_benchmark(options, output):
         "model": MODEL,
         "model_digest": MODEL_DIGEST,
         "runner": {"os": os.environ.get("RUNNER_OS"), "arch": os.environ.get("RUNNER_ARCH")},
+        "code_revision": os.environ.get("GITHUB_SHA"),
+        "workflow_ref": os.environ.get("GITHUB_REF"),
         "benchmark": None,
     }
     try:

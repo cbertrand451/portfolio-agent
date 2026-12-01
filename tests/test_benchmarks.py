@@ -62,6 +62,10 @@ def test_decoding_schema_is_tied_to_exact_request_and_scope():
         == [f.id for f in request.facts if f.kind in {"project", "language_inventory"}][:3]
     )
     caps = [s["properties"]["fact_ids"]["maxItems"] for s in props["sections"]["prefixItems"]]
+    assert all(
+        s["properties"]["fact_ids"]["minItems"] == s["properties"]["fact_ids"]["maxItems"]
+        for s in props["sections"]["prefixItems"]
+    )
     assert sum(caps) + len(props["summary_fact_ids"]["const"]) <= request.limits.max_claims
     assert props["clarification_fields"]["const"] == list(request.unknown_fields)
     assert props["clarification_fields"]["minItems"] == 8
@@ -70,6 +74,7 @@ def test_decoding_schema_is_tied_to_exact_request_and_scope():
         update={"source": source.model_copy(update={"targets": ("card",)})}
     )
     assert selection_schema(card_request)["properties"]["sections"]["maxItems"] == 0
+    assert "prefixItems" not in selection_schema(card_request)["properties"]["sections"]
     empty = request.model_copy(update={"facts": ()})
     assert selection_schema(empty)["properties"]["summary_fact_ids"]["maxItems"] == 0
 

@@ -315,7 +315,7 @@ def selection_schema(request: DraftRequest):
                             "fact_ids": {
                                 "type": "array",
                                 "items": {"type": "string", "enum": ids},
-                                "minItems": 1,
+                                "minItems": cap if cap == len(ids) else 1,
                                 "maxItems": cap,
                                 "uniqueItems": True,
                             },
@@ -325,11 +325,12 @@ def selection_schema(request: DraftRequest):
                 remaining -= cap
     fields["sections"] = {
         "type": "array",
-        "prefixItems": sections,
         "minItems": len(sections),
         "maxItems": len(sections),
     }
-    if not sections:
+    if sections:
+        fields["sections"]["prefixItems"] = sections
+    else:
         fields["sections"]["const"] = []
     fields["clarification_fields"].update(
         const=list(request.unknown_fields),
