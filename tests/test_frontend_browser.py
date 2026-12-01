@@ -1,0 +1,55 @@
+"""Opt-in real-browser regression checks, required by the frontend CI job."""
+
+import json
+import os
+
+import pytest
+
+from portfolio_agent.frontend import validate_frontend
+from portfolio_agent.pages import PageError, build_demo, read_package
+
+pytestmark = pytest.mark.skipif(
+    os.environ.get("PORTFOLIO_BROWSER_TESTS") != "1", reason="opt-in real Chromium checks"
+)
+
+
+@pytest.mark.parametrize("example", ["python_cli", "node_service", "injection_notebook"])
+def test_real_frontend_and_saved_screenshots(tmp_path, example):
+    directory = tmp_path / "page"
+    build_demo(directory, example)
+    report = validate_frontend(directory, tmp_path / "checks")
+    assert report.status == "passed"
+    assert (tmp_path / "checks" / "validation.json").exists()
+    assert all((tmp_path / "checks" / f"{check.width}.png").exists() for check in report.viewports)
+    with pytest.raises(PageError, match="output_exists"):
+        validate_frontend(directory, tmp_path / "checks")
+    assert read_package(directory)[0].status == "unreviewed_design_preview"
+
+
+def test_real_frontend_detects_horizontal_overflow(tmp_path):
+    from test_design_reviews import rehash_file
+
+    directory = tmp_path / "page"
+    build_demo(directory)
+    css = (directory / "assets/styles.css").read_bytes() + b"\nbody { min-width: 2000px; }"
+    rehash_file(directory, "assets/styles.css", css)
+    with pytest.raises(PageError, match="layout_failure"):
+        validate_frontend(directory, tmp_path / "checks")
+    assert not (tmp_path / "checks" / "validation.json").exists()
+
+
+def test_real_frontend_with_unreviewed_author_context(tmp_path):
+    from portfolio_agent.page_context import AuthorContext
+    from portfolio_agent.pages import context_template
+
+    directory = tmp_path / "base"
+    build_demo(directory)
+    context = context_template(directory)
+    context["notes"][0]["text"] = "Illustrative purpose requiring content review."
+    context["notes"][0]["supporting_fact_ids"] = [
+        json.loads(read_package(directory)[1]["page.json"])["draft"]["summary"][0]["fact_id"]
+    ]
+    target = tmp_path / "author"
+    build_demo(target, context=AuthorContext.model_validate(context))
+    assert validate_frontend(target, tmp_path / "checks").status == "passed"
+    assert read_package(target)[0].author_context_review == "awaiting_review"

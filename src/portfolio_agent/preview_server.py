@@ -59,7 +59,9 @@ def preview_server(directory, port=8765):
         def do_HEAD(self):
             self.respond(head=True)
 
-    return ThreadingHTTPServer(("127.0.0.1", port), Handler)
+    server = ThreadingHTTPServer(("127.0.0.1", port), Handler)
+    server.payloads = payloads
+    return server
 
 
 def serve(directory, port=8765):

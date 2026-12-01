@@ -53,6 +53,9 @@ TABLES = {
         "task_id stage_index",
     ),
     "checkpoint_audit": ("sequence timestamp task_id stage_index event artifact_hash", "sequence"),
+    "design_schema": ("version", ""),
+    "design_reviews": ("package_sha256 payload", "package_sha256"),
+    "design_audit": ("sequence package_sha256 event timestamp", "sequence"),
 }
 FAMILIES = {
     "discovery_schema": {"discovery_schema", "repositories", "notifications", "discovery_audit"},
@@ -66,6 +69,7 @@ FAMILIES = {
     "comment_schema": {"comment_schema", "comment_receipts", "comment_audit"},
     "dispatch_schema": {"dispatch_schema", "dispatch_queue", "dispatch_audit"},
     "checkpoint_schema": {"checkpoint_schema", "stage_checkpoints", "checkpoint_audit"},
+    "design_schema": {"design_schema", "design_reviews", "design_audit"},
 }
 PROJECT_STATES = {"discovered", "deferred", "ready", "draft", "published", "excluded"}
 
@@ -177,6 +181,41 @@ def validate_database(db: sqlite3.Connection) -> list[str]:
                 task = snapshot.tasks.get(ref.task_id)
                 if task is None or ref.stage_index >= len(task.stages):
                     raise SharedStateError("shared_database_invalid_checkpoint")
+        if "design_schema" in names:
+            from .design_models import DesignReview
+
+            if "state" not in names:
+                raise SharedStateError("shared_database_incomplete_schema")
+            reviews = {}
+            for row in db.execute("SELECT * FROM design_reviews"):
+                review = DesignReview.model_validate_json(row["payload"])
+                task = snapshot.tasks.get(review.generation_task_id)
+                if (
+                    row["package_sha256"] != review.package_sha256
+                    or task is None
+                    or task.generation_job is None
+                    or task.state.value != "COMPLETED"
+                    or task.repository != review.repository
+                    or "case_study" not in task.generation_job.targets
+                    or task.reviewed_draft_sha256 != review.approved_draft_sha256
+                ):
+                    raise SharedStateError("shared_database_invalid_design_review")
+                reviews[review.package_sha256] = review
+            events = {digest: [] for digest in reviews}
+            for row in db.execute("SELECT * FROM design_audit ORDER BY sequence"):
+                if (
+                    row["package_sha256"] not in reviews
+                    or type(row["sequence"]) is not int
+                    or row["sequence"] <= 0
+                ):
+                    raise SharedStateError("shared_database_invalid_design_review")
+                events[row["package_sha256"]].append((row["event"], row["timestamp"]))
+            for digest, review in reviews.items():
+                expected = [("prepared", review.registered_at)]
+                if review.state != "awaiting_design_review":
+                    expected.append((review.state, review.decided_at))
+                if events[digest] != expected:
+                    raise SharedStateError("shared_database_invalid_design_review")
         repository_ids = set()
         if "repositories" in names:
             for row in db.execute("SELECT * FROM repositories"):

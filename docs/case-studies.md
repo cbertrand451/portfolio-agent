@@ -4,7 +4,8 @@ The builder turns a completed, content-approved generation task into an unpublis
 HTML/CSS case-study package. It revalidates the saved draft and its digest-bound
 approval receipt without calling a model or changing task state. The generation
 target must include `case_study`; approving a card does not approve a case study.
-Design approval and publication remain separate, unimplemented gates.
+The [Phase 7c design-review workflow](design-review.md) records a separate decision
+for the exact preview package. Publication remains an unimplemented gate.
 
 This increment supplies a neutral reader layout with reusable summary, declared
 stack, static structure, evidence, open-question and limitation components. It is
@@ -193,7 +194,6 @@ bounded inputs, escaping, unknown preservation, separate review state, local/sha
 state isolation and legacy package compatibility. Browser inspection also checked
 the richer Python blocks and author-context panel at mobile/desktop widths.
 
-Next is Phase 7c (durable design-review and frontend validation integration).
-Diagram/media approval, automated browser regression checks, design receipts,
-publication, gallery cards and manual-edit reconciliation are not implemented by
-this increment.
+Phase 7c adds [durable design review and frontend validation](design-review.md).
+Diagram/media approval, author-context content approval, publication, gallery
+cards and manual-edit reconciliation remain separate work.

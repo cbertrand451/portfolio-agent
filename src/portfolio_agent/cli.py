@@ -15,9 +15,11 @@ from .commands import CommandError
 from .config import AgentConfig
 from .database import LocalDatabase, SharedDatabase
 from .demo import initialize_demo
+from .design_reviews import DesignReviews
 from .discovery import Discovery, Registry
 from .dispatch import Dispatcher
 from .execution import BoundedRunner, ExecutionError
+from .frontend import validate_frontend
 from .generation import GenerationError, preview_file, preview_task
 from .generation_jobs import GenerationJobs
 from .github import GitHubClient, GitHubError
@@ -133,6 +135,24 @@ def parser() -> argparse.ArgumentParser:
         "case-study-context-template", help="print a draft-bound author context template to edit"
     )
     context.add_argument("directory", type=Path)
+    validation = commands.add_parser(
+        "validate-case-study", help="run real Chromium frontend checks"
+    )
+    validation.add_argument("directory", type=Path)
+    validation.add_argument("--output", type=Path, required=True)
+    prepare = commands.add_parser(
+        "prepare-design-review", help="validate and register a design preview"
+    )
+    prepare.add_argument("directory", type=Path)
+    prepare.add_argument(
+        "--output", type=Path, required=True, help="new validation/screenshot directory"
+    )
+    design = commands.add_parser("design-review", help="read the exact package's design decision")
+    design.add_argument("directory", type=Path)
+    for name in ("approve-design", "reject-design"):
+        decision = commands.add_parser(name, help="record a separate digest-bound design decision")
+        decision.add_argument("directory", type=Path)
+        decision.add_argument("--package-sha256", required=True)
     preview = commands.add_parser(
         "preview-case-study", help="serve a verified snapshot on loopback"
     )
@@ -222,6 +242,7 @@ def main(argv: list[str] | None = None) -> int:
             "verify-case-study",
             "preview-case-study",
             "case-study-context-template",
+            "validate-case-study",
         }:
             if args.shared or args.state is not None:
                 raise ValueError("standalone previews do not use task state")
@@ -232,6 +253,8 @@ def main(argv: list[str] | None = None) -> int:
                     load_layout(args.layout) if args.layout else None,
                     load_context(args.context) if args.context else None,
                 )
+            elif args.command == "validate-case-study":
+                result = validate_frontend(args.directory, args.output).model_dump(mode="json")
             elif args.command == "case-study-context-template":
                 result = context_template(args.directory)
             elif args.command == "verify-case-study":
@@ -314,6 +337,30 @@ def main(argv: list[str] | None = None) -> int:
             result = Checkpoints(
                 config, database or LocalDatabase(config.state_path), initialize=False
             ).records(audit=args.audit)
+            print(json.dumps(result, indent=2))
+            return 0
+        if args.command in {
+            "prepare-design-review",
+            "design-review",
+            "approve-design",
+            "reject-design",
+        }:
+            artifacts = (
+                GitHubArtifactStore(config.shared_state, client)
+                if args.shared
+                else LocalArtifactStore(config.state_path.parent / "artifacts")
+            )
+            service = DesignReviews(config, database or LocalDatabase(config.state_path), artifacts)
+            if args.command == "design-review":
+                result = service.status(args.directory)
+            elif args.command == "prepare-design-review":
+                result = service.prepare(args.directory, args.output).model_dump(mode="json")
+            else:
+                result = service.decide(
+                    args.directory,
+                    args.package_sha256,
+                    "approved" if args.command == "approve-design" else "rejected",
+                ).model_dump(mode="json")
             print(json.dumps(result, indent=2))
             return 0
         if args.command in {"dispatch", "reconcile", "dispatch-status"}:

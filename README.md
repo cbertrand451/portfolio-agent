@@ -41,6 +41,10 @@ Windows commands, layout editing, approval requirements and GitHub CI artifacts.
 Phase 7b adds declared-stack blocks, a source-file walkthrough and optional
 draft-bound author context, which remains explicitly unreviewed.
 
+Phase 7c adds optional real Chromium validation, desktop/mobile screenshots and
+separate package-bound design approval/rejection. See the
+[design-review guide](docs/design-review.md) for setup and GitHub test artifacts.
+
 ## Simulate a workflow
 
 Run commands from the repository root. Each invocation reopens the same database.
