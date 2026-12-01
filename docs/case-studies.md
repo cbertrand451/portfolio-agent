@@ -1,4 +1,4 @@
-# Phase 7a: case-study preview packages
+# Phase 7a–7b: case-study preview packages
 
 The builder turns a completed, content-approved generation task into an unpublished
 HTML/CSS case-study package. It revalidates the saved draft and its digest-bound
@@ -11,6 +11,16 @@ stack, static structure, evidence, open-question and limitation components. It i
 the case-study foundation; the pixel-art portfolio scene remains Phase 8. Missing
 purpose, architecture, tradeoffs, deployment and results stay visible questions.
 The renderer adds no invented project narrative, relationships or measurements.
+
+Phase 7b groups selected dependency and entry-point facts into separate blocks and
+static findings into a walkthrough by cited file. Notebook, Python and service
+projects expose only blocks supported by their selected facts. The walkthrough
+does not claim verified architecture, runtime behavior or successful tests.
+
+Optional author context adds purpose, intended users, maturity, architecture,
+decisions, deployment or results statements to the open-question area. These
+statements are always labeled **awaiting content review**, even when the underlying
+source facts were approved. They do not replace the reviewed draft or its questions.
 
 ## Try it without AI or GitHub credentials
 
@@ -59,6 +69,56 @@ Static pages can be transferred and served without the state database, Python
 runtime or model that created them. Their relative CSS link supports static
 hosting, including a future GitHub Pages deployment. No deployment runs here.
 
+## Supply author context (Phase 7b)
+
+Start with a built package so the template is bound to that exact content:
+
+```powershell
+.\.venv\Scripts\python.exe -m portfolio_agent case-study-context-template .portfolio-agent/case-study-demo-v1 | Set-Content -Encoding utf8 .portfolio-agent/author-context.json
+```
+
+Edit `author-context.json`. Keep its repository and hash fields unchanged. Fill
+the empty `text` with your answer; an empty answer deliberately fails validation.
+Add notes using these supported fields:
+
+| Field | Reader block |
+| --- | --- |
+| `purpose` | Problem and purpose |
+| `category` | Project category |
+| `intended_users` | Intended users |
+| `maturity` | Current maturity |
+| `architecture` | Architecture walkthrough |
+| `engineering_decisions` | Decisions and tradeoffs |
+| `deployment_status` | Deployment |
+| `performance_metrics` | Results and evaluation |
+
+Each note has a `field`, plain `text` (1–2,000 characters) and optional
+`supporting_fact_ids` (up to ten unique IDs selected from `page.json`'s draft).
+There can be one note per field, up to eight notes. Referencing a fact records
+supporting context; it does not verify an interpretation or approve a result.
+HTML/Markdown is displayed as escaped text; URLs in notes are not active links.
+
+For the synthetic Python example, build another preview using the edited file:
+
+```powershell
+.\.venv\Scripts\python.exe -m portfolio_agent case-study-demo --context .portfolio-agent/author-context.json --output .portfolio-agent/case-study-context-v1
+.\.venv\Scripts\python.exe -m portfolio_agent preview-case-study .portfolio-agent/case-study-context-v1
+```
+
+For real project content, create the template from that project's built package,
+then pass `--context PATH` to `build-case-study` with the same generation task.
+The repository, report, draft request and canonical draft-content hashes must
+match. A different draft or an unknown supporting fact fails before output is
+created. The input is bounded to 64 KiB and rejects duplicate JSON keys, control
+characters and unknown fields. This command does not call AI or change state.
+
+The output records a separate context digest and `author_context_review` of
+`awaiting_review`. The original approved-draft digest still refers only to the
+generation artifact. There is no author-context approval command yet; creating
+or editing this file supplies a preview, never an approval receipt. All original
+clarification questions remain visible until a future reviewed revision workflow
+can resolve them explicitly.
+
 ## Editable layout and package contract
 
 Every build writes these files, bounded to 1 MiB total:
@@ -71,6 +131,12 @@ Every build writes these files, bounded to 1 MiB total:
 | `layout.json` | Versioned component order and density settings |
 | `README.txt` | Package usage and review boundary |
 | `manifest.json` | Versioned preview status, provenance, sizes and SHA-256 hashes |
+
+New builds use `case-study-page-v2`, `case-study-preview-v2` and renderer
+`case-study-html-v2`. Existing Phase 7a version-1 packages remain readable and
+previewable. Layout contract v1, six-file packaging and task snapshot version 3
+are unchanged. Author context is embedded in `page.json`, with its review state
+and digest recorded in the version-2 manifest; it is absent by default.
 
 Copy `layout.json` outside the generated directory, change it, and pass
 `--layout PATH` to `case-study-demo` or `build-case-study` when creating a new
@@ -122,8 +188,12 @@ integrity failures, CLI isolation and the loopback server. Browser inspection
 checked the synthetic Python page at 390px and 1280px widths, native fact
 disclosure and section navigation, with no horizontal overflow at either width.
 
-Next increments are Phase 7b (richer project-specific blocks with explicit evidence
-or human context) and 7c (durable design-review and frontend validation integration).
+Phase 7b adds tests for project-specific factual blocks, author-context identity,
+bounded inputs, escaping, unknown preservation, separate review state, local/shared
+state isolation and legacy package compatibility. Browser inspection also checked
+the richer Python blocks and author-context panel at mobile/desktop widths.
+
+Next is Phase 7c (durable design-review and frontend validation integration).
 Diagram/media approval, automated browser regression checks, design receipts,
 publication, gallery cards and manual-edit reconciliation are not implemented by
 this increment.

@@ -12,7 +12,7 @@ specification; existing functionality is preserved.
 | 4 | Shared durable queue, distributed locking, checkpoint artifacts, dispatch/reconciliation, lost-wakeup protection | 4a–4d implemented and tested offline; live activation/runner/quota drills pending |
 | 5 | Deterministic bounded repository analysis, no code execution | 5a–5d implemented: inspection, static evidence, approved jobs and durable report recovery; hosted live rollout pending |
 | 6 | Ollama/llama.cpp/mock provider contract, schemas, compact model benchmarks | 6a–6d implemented for manual operation: adapters, benchmarks and durable draft/review jobs; broader model/editorial qualification pending |
-| 7 | Case-study pages, reusable editable components and preview builds | 7a implemented: approved-source static previews, editable layouts and synthetic CI artifacts; richer blocks and design-review integration pending |
+| 7 | Case-study pages, reusable editable components and preview builds | 7a–7b implemented: scoped static previews, editable layouts, synthetic CI artifacts, factual blocks and unreviewed draft-bound author context; design-review integration pending |
 | 8 | Primary pixel-art scene architecture, art direction, assets, interactions and visual review | Planned |
 | 9 | Separate gallery card package and independent update contract | Planned |
 | 10 | Review branches/PRs, output contract, update conflicts and manual edit preservation | Planned |

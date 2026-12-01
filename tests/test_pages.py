@@ -1,5 +1,7 @@
+import hashlib
 import http.client
 import json
+from html import unescape
 from html.parser import HTMLParser
 from pathlib import Path
 from threading import Thread
@@ -19,6 +21,7 @@ from portfolio_agent.execution import BoundedRunner
 from portfolio_agent.generation_jobs import GenerationJobs
 from portfolio_agent.jobs import AnalysisJobs
 from portfolio_agent.models import TaskState
+from portfolio_agent.page_context import AuthorContext, draft_content_digest
 from portfolio_agent.pages import (
     COMPONENTS,
     CaseStudyPage,
@@ -26,7 +29,9 @@ from portfolio_agent.pages import (
     PageLayout,
     build_case_study,
     build_demo,
+    context_template,
     demo_page,
+    load_context,
     load_layout,
     read_package,
     render_page,
@@ -301,3 +306,189 @@ def test_card_only_review_cannot_widen_to_case_study(reviewed_source, tmp_path):
     with pytest.raises(PageError, match="out_of_scope"):
         build_case_study(task.id, config, jobs.database, jobs.artifacts, tmp_path / "bad")
     assert not (tmp_path / "bad").exists()
+
+
+def author_context(page, **updates):
+    return AuthorContext.model_validate(
+        {
+            "repository": page.draft.source.repository,
+            "report_sha256": page.draft.source.report_sha256,
+            "draft_request_sha256": page.draft.request_sha256,
+            "draft_content_sha256": draft_content_digest(page.draft),
+            "notes": [
+                {
+                    "field": "purpose",
+                    "text": 'My author statement <img src=x onerror="alert(1)">',
+                    "supporting_fact_ids": [page.draft.summary[0].fact_id],
+                },
+                {"field": "performance_metrics", "text": "Results have not been measured."},
+            ],
+            **updates,
+        }
+    )
+
+
+def test_richer_blocks_preserve_exact_selected_facts_and_no_runtime_claims(tmp_path):
+    for example in ("python_cli", "node_service", "injection_notebook"):
+        page = demo_page(example)
+        build_demo(tmp_path / example, example)
+        _, payloads = read_package(tmp_path / example)
+        text = payloads["index.html"].decode()
+        visible = unescape(text)
+        for section in page.draft.sections:
+            for claim in section.claims:
+                assert claim.text in visible
+        assert ('class="fact-grid"' in text) == (example != "injection_notebook")
+        assert 'class="file-walkthrough"' in text
+        assert "not a verified architecture or runtime flow" in text
+    python = (tmp_path / "python_cli" / "index.html").read_text(encoding="utf-8")
+    assert "Declared dependencies" in python and "Declared entry points" in python
+
+
+def test_context_is_bound_escaped_unreviewed_and_does_not_remove_unknowns(tmp_path):
+    page = demo_page()
+    context = author_context(page)
+    output = tmp_path / "context"
+    result = build_demo(output, context=context)
+    manifest, payloads = read_package(output)
+    assert result["author_context_review"] == manifest.author_context_review == "awaiting_review"
+    assert manifest.schema_version == 2 and manifest.renderer_contract == "case-study-html-v2"
+    assert (
+        manifest.author_context_sha256
+        == hashlib.sha256(context.model_dump_json().encode()).hexdigest()
+    )
+    text = payloads["index.html"].decode()
+    assert "Author context · Awaiting content review" in text
+    assert "do not independently verify" in text
+    assert "&lt;img" in text and not Markup(text).events and "img" not in Markup(text).tags
+    assert all(question in unescape(text) for question in page.draft.clarification_questions)
+    assert b'"draft_content_sha256"' in payloads["page.json"]
+
+
+@pytest.mark.parametrize(
+    "update",
+    [
+        {"repository": "different/project"},
+        {"report_sha256": "0" * 64},
+        {"draft_request_sha256": "0" * 64},
+        {"draft_content_sha256": "0" * 64},
+        {"notes": [{"field": "purpose", "text": "Text", "supporting_fact_ids": ["0" * 64]}]},
+    ],
+)
+def test_context_rebinding_or_unknown_facts_fail_before_output(tmp_path, update):
+    context = author_context(demo_page(), **update)
+    with pytest.raises(ValidationError):
+        build_demo(tmp_path / "bad", context=context)
+    assert not (tmp_path / "bad").exists()
+
+
+@pytest.mark.parametrize(
+    "notes",
+    [
+        [],
+        [{"field": "purpose", "text": " "}],
+        [{"field": "purpose", "text": "x\x1b[31m"}],
+        [{"field": "purpose", "text": "x" * 2001}],
+        [{"field": "invented_field", "text": "x"}],
+        [{"field": "purpose", "text": "x", "review_state": "approved"}],
+        [{"field": "purpose", "text": "x"}, {"field": "purpose", "text": "y"}],
+        [{"field": "purpose", "text": "x", "supporting_fact_ids": ["a" * 64, "a" * 64]}],
+    ],
+)
+def test_author_context_requires_bounded_unique_plain_statements(notes):
+    with pytest.raises(ValidationError):
+        author_context(demo_page(), notes=notes)
+
+
+def test_context_file_cli_template_and_manifest_consistency(tmp_path, capsys):
+    build_demo(tmp_path / "original")
+    assert main(["case-study-context-template", str(tmp_path / "original")]) == 0
+    template = json.loads(capsys.readouterr().out)
+    with pytest.raises(ValidationError):
+        AuthorContext.model_validate(template)  # Empty template text requires an answer.
+    template["notes"][0]["text"] = "Author-provided purpose."
+    context_path = tmp_path / "context.json"
+    context_path.write_text(json.dumps(template), encoding="utf-8-sig")
+    assert load_context(context_path).matches(demo_page().draft)
+    output = tmp_path / "with-context"
+    assert main(["case-study-demo", "--output", str(output), "--context", str(context_path)]) == 0
+    capsys.readouterr()
+    manifest = json.loads((output / "manifest.json").read_text())
+    manifest["author_context_review"] = "absent"
+    (output / "manifest.json").write_text(json.dumps(manifest))
+    with pytest.raises(PageError, match="author_context_mismatch"):
+        read_package(output)
+    context_path.write_text('{"notes":[],"notes":[]}', encoding="utf-8")
+    with pytest.raises(PageError, match="invalid_author_context"):
+        load_context(context_path)
+    context_path.write_text("x" * 65537, encoding="utf-8")
+    with pytest.raises(PageError, match="invalid_file"):
+        load_context(context_path)
+
+
+@pytest.mark.parametrize("version", [[], {}, True, "2", 99])
+def test_invalid_package_version_has_a_safe_error(tmp_path, version):
+    build_demo(tmp_path / "package")
+    path = tmp_path / "package" / "manifest.json"
+    manifest = json.loads(path.read_text())
+    manifest["schema_version"] = version
+    path.write_text(json.dumps(manifest))
+    with pytest.raises(PageError, match="invalid_manifest"):
+        read_package(path.parent)
+
+
+def test_author_context_cannot_claim_approval():
+    with pytest.raises(ValidationError):
+        author_context(demo_page(), status="approved")
+
+
+def test_legacy_phase7a_package_remains_readable(tmp_path):
+    output = tmp_path / "legacy"
+    build_demo(output)
+    page = json.loads((output / "page.json").read_text())
+    page.update(schema_version=1, contract="case-study-page-v1")
+    del page["author_context"]
+    page_bytes = json.dumps(page).encode()
+    (output / "page.json").write_bytes(page_bytes)
+    manifest = json.loads((output / "manifest.json").read_text())
+    manifest.update(
+        schema_version=1, contract="case-study-preview-v1", renderer_contract="case-study-html-v1"
+    )
+    del manifest["author_context_sha256"], manifest["author_context_review"]
+    for item in manifest["files"]:
+        if item["path"] == "page.json":
+            item.update(size=len(page_bytes), sha256=hashlib.sha256(page_bytes).hexdigest())
+    (output / "manifest.json").write_text(json.dumps(manifest))
+    result, _ = read_package(output)
+    assert result.schema_version == 1
+    assert context_template(output)["draft_content_sha256"] == draft_content_digest(
+        demo_page().draft
+    )
+
+
+def test_reviewed_source_context_never_inherits_approval(reviewed_source, tmp_path):
+    config, scheduler, runner, jobs, parent, backend = reviewed_source
+    task = jobs.enqueue(parent.id, "author-context", targets=("case_study",))
+    scheduler.decide(task.id, "ready")
+    runner.run()
+    review = jobs.report(task.id)
+    jobs.approve(task.id, review["draft_sha256"])
+    runner.run()
+    output = tmp_path / "base"
+    build_case_study(task.id, config, jobs.database, jobs.artifacts, output)
+    template = context_template(output)
+    template["notes"][0]["text"] = "My project purpose requires editorial review."
+    context = AuthorContext.model_validate(template)
+    before = scheduler.snapshot().model_dump_json()
+    saves = backend.saves if backend else None
+    result = build_case_study(
+        task.id, config, jobs.database, jobs.artifacts, tmp_path / "context", context=context
+    )
+    assert result["approved_draft_sha256"] == review["draft_sha256"]
+    assert result["author_context_review"] == "awaiting_review"
+    assert scheduler.snapshot().model_dump_json() == before
+    if backend:
+        assert backend.saves == saves
+    text = (tmp_path / "context" / "index.html").read_text(encoding="utf-8")
+    assert "Reviewed source facts · Author context awaiting review" in text
+    assert "My project purpose requires editorial review." in text

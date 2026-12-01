@@ -25,7 +25,7 @@ python -m pip install -e '.[dev]'
 pytest
 ```
 
-## Preview a case study (Phase 7a)
+## Preview a case study (Phase 7a–7b)
 
 Try a clearly labeled synthetic example without AI or GitHub credentials:
 
@@ -38,6 +38,8 @@ Open `http://127.0.0.1:8765/`; stop with Ctrl+C. Use a new output directory for
 each build. Real project builds require a completed content-approved generation
 task with case-study scope. See the [case-study guide](docs/case-studies.md) for
 Windows commands, layout editing, approval requirements and GitHub CI artifacts.
+Phase 7b adds declared-stack blocks, a source-file walkthrough and optional
+draft-bound author context, which remains explicitly unreviewed.
 
 ## Simulate a workflow
 

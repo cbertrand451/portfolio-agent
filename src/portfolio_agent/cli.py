@@ -24,7 +24,15 @@ from .github import GitHubClient, GitHubError
 from .ingress import CommentIngress, CommentRef
 from .jobs import AnalysisJobs, read_report
 from .logging import configure_logging
-from .pages import PageError, build_case_study, build_demo, load_layout, read_package
+from .pages import (
+    PageError,
+    build_case_study,
+    build_demo,
+    context_template,
+    load_context,
+    load_layout,
+    read_package,
+)
 from .preview_server import serve
 from .projects import CommentContext, ProjectCommands
 from .providers import ProviderError, provider_health
@@ -109,16 +117,22 @@ def parser() -> argparse.ArgumentParser:
     case.add_argument("task_id")
     case.add_argument("--output", type=Path, required=True)
     case.add_argument("--layout", type=Path)
+    case.add_argument("--context", type=Path, help="draft-bound, unreviewed author context JSON")
     demo = commands.add_parser(
         "case-study-demo", help="build an offline synthetic page without approval claims"
     )
     demo.add_argument("--output", type=Path, required=True)
     demo.add_argument("--example", choices=CASES, default="python_cli")
     demo.add_argument("--layout", type=Path)
+    demo.add_argument("--context", type=Path, help="fixture-bound, unreviewed author context JSON")
     verify = commands.add_parser(
         "verify-case-study", help="check a preview package's file integrity"
     )
     verify.add_argument("directory", type=Path)
+    context = commands.add_parser(
+        "case-study-context-template", help="print a draft-bound author context template to edit"
+    )
+    context.add_argument("directory", type=Path)
     preview = commands.add_parser(
         "preview-case-study", help="serve a verified snapshot on loopback"
     )
@@ -203,18 +217,29 @@ def main(argv: list[str] | None = None) -> int:
     configure_logging()
     try:
         config = AgentConfig.load(args.config)
-        if args.command in {"case-study-demo", "verify-case-study", "preview-case-study"}:
+        if args.command in {
+            "case-study-demo",
+            "verify-case-study",
+            "preview-case-study",
+            "case-study-context-template",
+        }:
             if args.shared or args.state is not None:
                 raise ValueError("standalone previews do not use task state")
             if args.command == "case-study-demo":
                 result = build_demo(
-                    args.output, args.example, load_layout(args.layout) if args.layout else None
+                    args.output,
+                    args.example,
+                    load_layout(args.layout) if args.layout else None,
+                    load_context(args.context) if args.context else None,
                 )
+            elif args.command == "case-study-context-template":
+                result = context_template(args.directory)
             elif args.command == "verify-case-study":
                 manifest, _ = read_package(args.directory)
                 result = {
                     "integrity_valid": True,
                     "origin": manifest.origin,
+                    "author_context_review": getattr(manifest, "author_context_review", "absent"),
                     "publication_authorized": False,
                     "note": "File consistency does not independently authenticate approval.",
                 }
@@ -407,6 +432,7 @@ def main(argv: list[str] | None = None) -> int:
                 artifacts,
                 args.output,
                 load_layout(args.layout) if args.layout else None,
+                load_context(args.context) if args.context else None,
             )
             print(json.dumps(result, indent=2))
             return 0
