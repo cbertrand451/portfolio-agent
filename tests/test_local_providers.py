@@ -10,8 +10,13 @@ from pydantic import ValidationError
 from portfolio_agent.analysis import LocalAnalyzer
 from portfolio_agent.cli import main
 from portfolio_agent.config import AgentConfig, GenerationConfig
-from portfolio_agent.content_models import DraftPlan, DraftRequest, DraftSource
-from portfolio_agent.generation import GenerationError, build_request, generate_preview
+from portfolio_agent.content_models import DraftRequest, DraftSource
+from portfolio_agent.generation import (
+    GenerationError,
+    build_request,
+    generate_preview,
+    selection_schema,
+)
 from portfolio_agent.local_providers import LocalProvider, LocalTransport
 from portfolio_agent.providers import MockProvider, ProviderError, configured_provider
 
@@ -80,12 +85,12 @@ def test_local_provider_payload_and_validated_preview(sample, kind):
     payload = post[2]
     assert payload["model"] == "fixture" and payload["stream"] is False
     if kind == "ollama":
-        assert payload["format"] == DraftPlan.model_json_schema()
+        assert payload["format"] == selection_schema(request)
         assert payload["options"]["num_predict"] == 2048
         prompt = payload["prompt"]
         assert post[1] == "/api/generate"
     else:
-        assert payload["response_format"]["json_schema"]["schema"] == DraftPlan.model_json_schema()
+        assert payload["response_format"]["json_schema"]["schema"] == selection_schema(request)
         assert payload["max_tokens"] == 2048 and "tools" not in payload
         prompt = payload["messages"][1]["content"]
         assert post[1] == "/v1/chat/completions"
@@ -363,3 +368,38 @@ def test_health_rejects_remote_and_malformed_model_lists():
 
         with pytest.raises(ProviderError, match="provider_invalid_envelope"):
             LocalProvider(config, Invalid("ollama")).health()
+
+
+def test_ollama_cpu_option_metadata_and_metrics(sample):
+    class Measured(FakeTransport):
+        def request(self, *args):
+            if args[1] == "/api/version":
+                return {"version": "1.2.3"}
+            result = super().request(*args)
+            if args[1] == "/api/tags":
+                result["models"][0]["digest"] = "a" * 64
+            if args[0] == "POST":
+                result.update(
+                    eval_count=42, load_duration=1000, total_duration=-1, prompt_eval_count=True
+                )
+            return result
+
+    config = GenerationConfig(provider="ollama", model="fixture", ollama_gpu_layers=0)
+    transport = Measured("ollama")
+    provider = LocalProvider(config, transport)
+    assert provider.benchmark_metadata(time.monotonic() + 5) == {
+        "backend_version": "1.2.3",
+        "model_digest": "a" * 64,
+    }
+    request = build_request(*sample, config, provider)
+    transport.content = MockProvider().generate_structured(request, {}).decode()
+    generate_preview(*sample, config, provider)
+    payload = next(c[2] for c in transport.calls if c[0] == "POST")
+    assert payload["options"]["num_gpu"] == 0
+    assert provider.last_metrics == {"load_duration": 1000, "eval_count": 42}
+    for settings in (
+        {"provider": "mock", "ollama_gpu_layers": 0},
+        {"provider": "ollama", "model": "fixture", "ollama_gpu_layers": -1},
+    ):
+        with pytest.raises(ValidationError):
+            GenerationConfig(**settings)

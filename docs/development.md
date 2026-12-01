@@ -118,3 +118,11 @@ servers for both adapters. It checks constrained payloads, availability prefligh
 provider identity, end-to-end validated previews, credential/proxy isolation,
 strict envelopes/limits and deadlines against slow headers. Models are never
 downloaded or run in these tests. Real-model quality/performance remains Phase 6c.
+
+Phase 6c adds `test_benchmarks.py` for deterministic fixture hashes, repeated mock
+selections, narrative/evidence consistency, empty-output quality failures, safe
+diagnostics, shared-budget exhaustion and model digest changes. Local-provider
+tests additionally verify the request-specific decoding schema, CPU-only option,
+metadata and metric filtering. Benchmark reports distinguish measurements from
+unverified hardware, license and broader editorial quality. Real model results
+are observed manually; offline CI never starts or downloads a model.

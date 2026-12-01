@@ -2,6 +2,7 @@
 
 import http.client
 import json
+import re
 import socket
 import time
 from threading import Timer
@@ -123,6 +124,8 @@ class LocalProvider:
         self.endpoint = config.endpoint or f"http://127.0.0.1:{port}"
         self.transport = transport or LocalTransport(self.endpoint, monotonic)
         self.monotonic = monotonic
+        self.last_metrics = {}
+        self.model_digest = None
         self.identity = ProviderIdentity(
             name=config.provider,
             kind="local_model",
@@ -131,6 +134,7 @@ class LocalProvider:
         )
 
     def health(self, deadline=None):
+        self.model_digest = None
         deadline = (
             deadline if deadline is not None else self.monotonic() + self.config.timeout_seconds
         )
@@ -152,6 +156,18 @@ class LocalProvider:
             if item.get("remote_host") or item.get("remote_model"):
                 continue
             names.append(item[name_key])
+            matches = (
+                _ollama_name(item[name_key]) == _ollama_name(self.config.model)
+                if key == "models"
+                else item[name_key] == self.config.model
+            )
+            if matches:
+                value = item.get("digest")
+                self.model_digest = (
+                    value
+                    if isinstance(value, str) and re.fullmatch(r"[0-9a-f]{64}", value)
+                    else None
+                )
         model = self.config.model
         if key == "models":
             names, model = [_ollama_name(name) for name in names], _ollama_name(model)
@@ -159,7 +175,19 @@ class LocalProvider:
             raise ProviderError("provider_model_not_available")
         return {"status": "ready", "provider": self.identity.model_dump()}
 
+    def benchmark_metadata(self, deadline):
+        self.health(deadline)
+        version = None
+        if self.config.provider == "ollama":
+            value = self.transport.request("GET", "/api/version", None, deadline, 8192).get(
+                "version"
+            )
+            if isinstance(value, str) and re.fullmatch(r"[A-Za-z0-9.+_-]{1,100}", value):
+                version = value
+        return {"backend_version": version, "model_digest": self.model_digest}
+
     def generate_structured(self, request, schema):
+        self.last_metrics = {}
         deadline = self.monotonic() + self.config.timeout_seconds
         self.health(deadline)
         prompt = request.model_dump_json()
@@ -181,6 +209,8 @@ class LocalProvider:
                     "num_ctx": self.config.context_tokens,
                 },
             }
+            if self.config.ollama_gpu_layers is not None:
+                payload["options"]["num_gpu"] = self.config.ollama_gpu_layers
         else:
             path = "/v1/chat/completions"
             payload = {
@@ -204,6 +234,19 @@ class LocalProvider:
             }
         cap = min(MAX_HTTP_BYTES, self.config.max_response_bytes * 6 + 16384)
         result = self.transport.request("POST", path, payload, deadline, cap)
+        if self.config.provider == "ollama":
+            self.last_metrics = {
+                key: result[key]
+                for key in (
+                    "total_duration",
+                    "load_duration",
+                    "prompt_eval_count",
+                    "prompt_eval_duration",
+                    "eval_count",
+                    "eval_duration",
+                )
+                if type(result.get(key)) is int and 0 <= result[key] <= 10**15
+            }
         if self.config.provider == "ollama":
             if (
                 result.get("done") is not True

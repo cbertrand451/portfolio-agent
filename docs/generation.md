@@ -1,12 +1,17 @@
 # Phase 6: AI content generation
 
-Phases 6a–6b implement a provider interface, versioned structured schemas, an
-offline mock preview and explicit local inference adapters. The mock selects
-evidence IDs deterministically; the agent
+Phases 6a–6c implement a provider interface, versioned structured schemas,
+mock/local inference previews and repeatable evidence-selection benchmarks.
+The mock selects evidence IDs deterministically; the agent
 renders fixed technical sentences, a case-study outline and clarification
 questions. It is a scaffold, not real model-written narrative. No inference
 service, API key, model download or GitHub token is needed for mock file previews.
 Configured local providers contact only the selected loopback server.
+
+Phase 6c adds readable `narrative` paragraphs whose `fact_ids` refer back to the
+validated claims. Each paragraph joins the exact grounded claim text; it adds no
+unverified explanations of purpose, architecture, decisions or impact. Those
+subjects remain clarification questions for human review.
 
 ## Try it on Windows
 
@@ -58,6 +63,16 @@ it permits no free-form provider prose or executable tools. The parent checks
 the request digest, schema, duplicate/unknown IDs, claim count, section relevance,
 target scope and all clarification fields before rendering canonical claims.
 Invalid output fails with fixed codes and no partial draft or raw diagnostics.
+The decoding schema also fixes the exact request digest and enumerates available
+fact IDs. Independent parent checks still apply when a backend ignores schema
+features. Every unknown field is required exactly once.
+
+New requests use `portfolio-draft-request-v2`; new preview output uses
+`portfolio-content-draft-v2`, schema version 2, with required narrative paragraphs.
+The provider's selected-ID response keeps its version-1 shape. Existing standalone
+preview files are not rewritten, and task snapshots, analysis artifacts and legacy
+stage checkpoint contracts are unchanged. Update consumers of standalone JSON to
+recognize the new preview version before adopting it.
 
 The request digest includes source identity, provider identity, instructions,
 selected facts and generation policy. Every selected claim retains its analysis
@@ -190,13 +205,103 @@ Invalid output produces no partial preview. Never interpret a successful preview
 as permission to publish. Tests use simulated loopback servers rather than real
 models; hardware, model quality and hosted-runner feasibility are still unverified.
 
+## Repeatable benchmarks and quality checks (6c)
+
+Run the offline reference suite first from the inner repository folder:
+
+```powershell
+New-Item -ItemType Directory -Force .portfolio-agent | Out-Null
+.\.venv\Scripts\python.exe -m portfolio_agent benchmark-provider --repetitions 2 | Set-Content -Encoding utf8 .portfolio-agent/mock-benchmark.json
+Get-Content .portfolio-agent/mock-benchmark.json | ConvertFrom-Json | Select-Object status,summary | ConvertTo-Json -Depth 5
+```
+
+The version-1 benchmark report records fixed synthetic Python CLI, Node/Docker
+service, and injection/notebook cases. Fixture and analysis fingerprints, parser
+runtime, generation policy, backend identity and client environment are retained.
+The benchmark never reads your project sources, executes fixture code, contacts
+GitHub, creates task state, starts runners or downloads models. Explicit local
+provider configurations contact only their configured loopback server.
+
+Use your edited local provider configuration to run the same cases on a model:
+
+```powershell
+.\.venv\Scripts\python.exe -m portfolio_agent --config generation.local.json benchmark-provider --cases python_cli --budget-seconds 90 | Set-Content -Encoding utf8 .portfolio-agent/model-benchmark.json
+```
+
+`--cases` accepts one or more of `python_cli`, `node_service`, and
+`injection_notebook`. `--repetitions` is 1–3 (default 1); the suite has at most nine
+trials. `--budget-seconds` is 0.05–600 (default 60) for the whole command, including
+metadata preflight. Individual request timeouts are reduced to the remaining
+budget. Fixture/preparation work and between-trial budget checks are cooperative;
+local HTTP I/O uses the existing absolute deadline/watchdog. Exhausted or unavailable
+trials are explicitly `not_attempted`; they never count as success. There are no
+automatic retries, warmup generations or fallbacks.
+
+Exit 0 means every trial passed the bounded suite. Exit 1 means a failed,
+quality-failed or unattempted trial; the report is still printed. Invalid options
+exit 2. Keep reports in an ignored folder and inspect the JSON even after exit 1.
+
+Interpret these fields separately:
+
+| Field | Meaning |
+| --- | --- |
+| `schema_valid` | Generation passed strict IDs, source scope, request digest, evidence and unknown-field validation |
+| `quality.issues` | Useful evidence categories, supported claims, narrative consistency, unknowns and injection/output suppression checks |
+| `quality.selected_fact_coverage` | Selected unique facts divided by the retained catalog; omitted facts are reported separately |
+| `elapsed_seconds` | High-resolution client-observed latency, including preflight and validation |
+| `backend_metrics` | Allowlisted Ollama duration counters in nanoseconds and token counts; unavailable metrics remain absent |
+| `backend.model_digest` / `backend_version` | Backend-reported model digest/version; unsupported or unavailable identity remains unverified |
+| `summary.repeatability` | Whether at least two valid trials selected identical ordered facts; a single valid trial is inconclusive |
+
+Valid empty JSON selections fail the usefulness checks. Claim evidence and exact
+paragraph text are checked independently of the provider. Synthetic tests assess
+bounded evidence selection; passing them does not establish factual completeness,
+editorial quality, deployed behavior or production readiness. Unsupported story
+details remain human questions. Model weight digests are backend-reported and are
+not a local rehash of model files. A digest change during the run fails quality.
+
+For comparisons, match `suite_sha256`, cases, generation policy, runtime,
+repetitions and machine conditions. Compare successful-trial latency separately
+from timeouts; a fast failure is not a faster usable model. The summary's attempt
+latency includes failures, so use individual trial statuses when comparing.
+Reports do not measure peak RAM, actual GPU use, model license suitability or
+hosted-runner quota feasibility. Runner warm/cold state is not guaranteed; Ollama
+continues to receive `keep_alive: 0` after each request. No production model is
+automatically selected and mock remains the default.
+
+### CPU fallback diagnostics
+
+Ollama supports per-request GPU layer control through `num_gpu` in its
+[official options type](https://github.com/ollama/ollama/blob/main/api/types.go).
+Set `generation.ollama_gpu_layers` to 0 to test CPU-only inference, or leave it
+unset for the runner default. The option is accepted only for Ollama and is
+included in benchmark policy and request fingerprints. It does not change the
+runner's global configuration. llama.cpp GPU/context configuration remains a
+server startup concern.
+
+For small-case CPU diagnostics, copy `examples/generation-ollama-cpu.json` to
+`generation.local.json`, replace the model placeholder, then run the single-case
+benchmark above. The example's 4096-token context is intended for small synthetic
+cases; assess context capacity before using it on larger repository previews.
+
+Development observations on the existing `llama3.1:latest` installation: model
+availability passed, but the default offloaded structured request timed out, as
+did a one-token request without a schema. A CPU-only one-token diagnostic returned
+in approximately 10 seconds. This implicates the offloaded execution path under
+the tested conditions, but does not identify a specific driver or hardware fault.
+The complete Python CLI benchmark still exceeded a 90-second CPU-only budget;
+the model is not validated for regular portfolio generation. Local reports retain
+the exact model digest/version, policy, elapsed time and failure code. These are
+single-machine observations, not a controlled comparison or hosted-runner result.
+The committed code changes no server settings and downloads no model.
+
 ## Next increments and manual AI setup
 
 | Step | Deliverable | Status |
 | --- | --- | --- |
 | 6a | Provider protocol, schemas, evidence-selected mock previews, offline CLI tests | Implemented |
 | 6b | Local Ollama/llama.cpp adapters, explicit model configuration, bounded requests and health checks | Implemented; real-model validation pending |
-| 6c | Reproducible model benchmarks, factuality/quality checks and richer narrative content | Planned |
+| 6c | Reproducible model benchmarks, factuality/quality checks and grounded narrative paragraphs | Implemented; production model selection and editorial review remain open |
 | 6d | Durable generation jobs, draft artifacts, approval/review and recovery integration | Planned |
 
 There is nothing to install manually for 6a. For actual inference in 6b, you will
@@ -216,3 +321,6 @@ permit multiprocessing pipes for the analysis-task fixtures. Run
 `pytest tests/test_local_providers.py -v` for adapter payloads, model availability,
 real loopback HTTP previews, proxy/credential isolation, malformed envelopes,
 response limits and slow-header deadlines. No model downloads are part of tests.
+`pytest tests/test_benchmarks.py -v` checks fixed fixture identities, deterministic
+mock results, quality failures, budget exhaustion, safe partial reports, model
+digest changes, narrative grounding and offline CLI behavior.

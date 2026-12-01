@@ -106,6 +106,7 @@ class GenerationConfig(BaseModel):
     endpoint: str | None = Field(default=None, max_length=100)
     max_output_tokens: int = Field(default=2048, ge=128, le=8192)
     context_tokens: int = Field(default=16384, ge=1024, le=131072)
+    ollama_gpu_layers: int | None = Field(default=None, ge=0, le=1000, strict=True)
     max_facts: int = Field(default=100, ge=1, le=200)
     max_claims: int = Field(default=20, ge=1, le=50)
     max_context_bytes: int = Field(default=32768, ge=1024, le=65536)
@@ -138,6 +139,8 @@ class GenerationConfig(BaseModel):
 
     @model_validator(mode="after")
     def provider_settings(self):
+        if self.ollama_gpu_layers is not None and self.provider != "ollama":
+            raise ValueError("GPU layer option requires Ollama")
         if self.provider == "mock" and (self.model is not None or self.endpoint is not None):
             raise ValueError("mock has no model or endpoint")
         if self.provider != "mock" and (not self.model or self.model.endswith("-cloud")):

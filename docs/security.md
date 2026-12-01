@@ -265,3 +265,19 @@ including slow headers/chunks. Response envelope and content limits apply before
 the existing strict fact/schema validator. Diagnostics omit raw backend bodies.
 Disconnecting does not guarantee cancellation of backend GPU/CPU work. Generation
 remains an explicit unreviewed preview; durable worker supervision is pending.
+
+## Phase 6c benchmark and narrative boundaries
+
+Benchmark inputs are fixed synthetic bytes, including hostile README text and
+stored notebook output. They run through normal bounded analysis without source
+execution, task-state access or model downloads. Count/time limits bound trials;
+skipped/failed attempts remain explicit in a safe JSON report. Only allowlisted
+backend counters, model digest/version and fixed error codes are retained, never
+raw provider replies or source bodies. Benchmark success is not publication
+approval, production model selection or a complete factuality guarantee.
+
+The decoding schema narrows model output to known IDs and the exact request hash;
+independent validation handles unsupported/ignored schema features. Version-2
+narrative paragraphs use exact validated claim sentences and retain fact-ID
+references. They introduce no unauthenticated free-form model assertions. The
+optional Ollama GPU-layer setting affects only the explicit inference request.

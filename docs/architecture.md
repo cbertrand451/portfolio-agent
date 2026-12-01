@@ -254,3 +254,20 @@ watchdog. No model runner is started or downloaded. Validated output uses the
 existing parent renderer; state, checkpoints and publication semantics do not
 change. `provider-health` is an independent state-free check. Backend computation
 after client cancellation, model quality and hardware budgets need later validation.
+
+## Phase 6c benchmarks and grounded paragraphs
+
+A fixed in-memory synthetic suite runs the ordinary analysis/catalog/provider/
+validation pipeline. Case/analysis fingerprints and policy/runtime metadata make
+report inputs inspectable. Trials share a command budget, record safe partial
+failures, and separate structurally valid responses from useful evidence coverage.
+Repeated selection hashes assess exact selection repeatability without treating a
+single trial as proof. Backend model digests/versions and token/duration counters
+are recorded when available; they are self-reported, not independent telemetry.
+
+Request/preview contracts advance to version 2. Decoding fixes the request digest
+and enumerates known fact IDs. Parent validation remains authoritative. Narrative
+paragraphs join exact validated claim text with fact-ID references. This adds no
+free-form model claims or publication authority. Analysis/task/checkpoint formats
+remain unchanged. An explicit Ollama GPU-layer setting permits CPU-only diagnostics
+without changing server configuration. Durable generation/review is still 6d.

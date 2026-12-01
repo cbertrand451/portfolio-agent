@@ -58,8 +58,8 @@ class CatalogFact(Record):
 
 
 class DraftRequest(Record):
-    schema_version: Literal[1] = 1
-    contract: Literal["portfolio-draft-request-v1"] = "portfolio-draft-request-v1"
+    schema_version: Literal[2] = 2
+    contract: Literal["portfolio-draft-request-v2"] = "portfolio-draft-request-v2"
     request_sha256: Digest
     source: DraftSource
     provider: ProviderIdentity
@@ -98,15 +98,22 @@ class DraftSection(Record):
     claims: tuple[GroundedClaim, ...]
 
 
+class DraftParagraph(Record):
+    key: Literal["summary", "overview", "technical_stack", "structure"]
+    text: str = Field(min_length=1, max_length=35050)
+    fact_ids: tuple[Digest, ...] = Field(min_length=1, max_length=50)
+
+
 class ContentDraft(Record):
-    schema_version: Literal[1] = 1
-    contract: Literal["portfolio-content-draft-v1"] = "portfolio-content-draft-v1"
+    schema_version: Literal[2] = 2
+    contract: Literal["portfolio-content-draft-v2"] = "portfolio-content-draft-v2"
     status: Literal["unreviewed_preview"] = "unreviewed_preview"
     request_sha256: Digest
     source: DraftSource
     provider: ProviderIdentity
     summary: tuple[GroundedClaim, ...]
     sections: tuple[DraftSection, ...]
+    narrative: tuple[DraftParagraph, ...]
     clarification_questions: tuple[str, ...]
     omitted_facts: int
     limitations: tuple[str, ...] = (

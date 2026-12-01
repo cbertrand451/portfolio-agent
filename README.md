@@ -206,7 +206,12 @@ Mock remains the default. Local inference requires a manually installed runner
 and selected model; the agent performs no downloads. Follow the
 [local inference setup](docs/generation.md#local-inference-setup-6b).
 
-Planned: model benchmarks, narrative quality and generation jobs (6c–6d);
+Phase 6c adds `benchmark-provider` with fixed synthetic projects, bounded repeated
+trials, latency/identity records and separate schema/usefulness checks. Version-2
+previews include evidence-linked narrative paragraphs. An explicit Ollama CPU
+option supports fallback diagnostics. See [benchmarking and quality](docs/generation.md#repeatable-benchmarks-and-quality-checks-6c).
+
+Planned: durable generation/review jobs (6d), broader model/editorial validation;
 case-study pages (7); pixel-art scenes and asset approvals (8); gallery cards (9); PR publishing
 and manual edit preservation (10); private repositories and advanced tooling (11).
 

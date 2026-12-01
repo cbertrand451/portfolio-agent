@@ -1,0 +1,10 @@
+{
+  "generation": {
+    "provider": "ollama",
+    "model": "REPLACE_WITH_INSTALLED_MODEL",
+    "ollama_gpu_layers": 0,
+    "timeout_seconds": 90.0,
+    "context_tokens": 4096,
+    "max_output_tokens": 1024
+  }
+}

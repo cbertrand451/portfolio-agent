@@ -9,6 +9,7 @@ from pydantic import ValidationError
 
 from .analysis import AnalysisError, LocalAnalyzer
 from .artifacts import ArtifactError, GitHubArtifactStore, LocalArtifactStore
+from .benchmarks import CASES, BenchmarkOptions, benchmark
 from .checkpoints import Checkpoints
 from .commands import CommandError
 from .config import AgentConfig
@@ -77,6 +78,12 @@ def parser() -> argparse.ArgumentParser:
     draft_source.add_argument("--task", dest="task_id")
     draft.add_argument("--targets", choices=["card", "case_study"], nargs="+")
     commands.add_parser("provider-health", help="check the configured mock or local model server")
+    bench = commands.add_parser(
+        "benchmark-provider", help="benchmark fixed synthetic evidence cases"
+    )
+    bench.add_argument("--cases", choices=CASES, nargs="+", default=list(CASES))
+    bench.add_argument("--repetitions", type=int, default=1)
+    bench.add_argument("--budget-seconds", type=float, default=60.0)
     for name in ("ready", "approve", "reject"):
         command = commands.add_parser(name)
         command.add_argument("task_id")
@@ -156,6 +163,19 @@ def main(argv: list[str] | None = None) -> int:
     configure_logging()
     try:
         config = AgentConfig.load(args.config)
+        if args.command == "benchmark-provider":
+            if args.shared or args.state is not None:
+                raise ValueError("provider benchmarks do not use task state")
+            result = benchmark(
+                config.generation,
+                BenchmarkOptions(
+                    cases=tuple(args.cases),
+                    repetitions=args.repetitions,
+                    budget_seconds=args.budget_seconds,
+                ),
+            )
+            print(json.dumps(result, indent=2))
+            return 0 if result["status"] == "passed" else 1
         if args.command == "provider-health":
             if args.shared or args.state is not None:
                 raise ValueError("provider health does not use task state")
