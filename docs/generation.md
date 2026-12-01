@@ -330,3 +330,9 @@ tasks. See the [saved draft and content-review walkthrough](generation-jobs.md)
 for `enqueue-generation`, `generation-draft`, `approve-content`, snapshot version
 3, supervised workers and recovery. Standalone previews still grant no task or
 publication authority. Broader model qualification/editorial quality remains open.
+
+GitHub Actions is the primary runtime target. Use the
+[hosted CPU benchmark](hosted-inference.md) to measure the pinned candidate on an
+actual runner. Local performance observations do not establish hosted feasibility;
+the laptop remains optional. The existing worker template now supports explicit
+runner-local Ollama provisioning without activating shared automation.

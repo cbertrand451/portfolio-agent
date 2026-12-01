@@ -133,3 +133,8 @@ idempotency and uncertain saves. It tests independent draft revalidation,
 registered prepared recovery without inference, orphan/corrupt artifacts, failed
 or invalid children and process timeouts. The existing analysis/checkpoint suites
 guard legacy bytes and hashes. See [generation-job testing](generation-jobs.md).
+
+`test_hosted.py` validates explicit GitHub Ubuntu setup, pinned archive/model
+integrity, bounded subprocesses, credential isolation, cleanup, safe reports and
+worker preflight using fakes. The manual/named-validation-branch workflow supplies
+the separate live CPU-inference check; see [hosted inference](hosted-inference.md).

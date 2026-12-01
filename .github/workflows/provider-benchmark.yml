@@ -1,0 +1,58 @@
+name: Hosted CPU model benchmark
+on:
+  workflow_dispatch:
+    inputs:
+      suite:
+        description: Synthetic benchmark suite
+        type: choice
+        options: [smoke, full]
+        default: smoke
+      repetitions:
+        description: Trials per case
+        type: choice
+        options: ['1', '2']
+        default: '1'
+  # Explicit validation lane before this workflow is registered on the default branch.
+  push:
+    branches: [codex/hosted-inference-check]
+permissions:
+  contents: read
+concurrency:
+  group: hosted-model-benchmark
+  cancel-in-progress: false
+jobs:
+  benchmark:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install .
+      - name: Provision pinned Ollama and benchmark on CPU
+        env:
+          BENCHMARK_SUITE: ${{ inputs.suite || 'smoke' }}
+          BENCHMARK_REPETITIONS: ${{ inputs.repetitions || '1' }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          cases=(python_cli)
+          if [[ "$BENCHMARK_SUITE" == 'full' ]]; then
+            cases=(python_cli node_service injection_notebook)
+          elif [[ "$BENCHMARK_SUITE" != 'smoke' ]]; then
+            exit 2
+          fi
+          python -m portfolio_agent.hosted benchmark \
+            --cases "${cases[@]}" --repetitions "$BENCHMARK_REPETITIONS" \
+            --output "$RUNNER_TEMP/portfolio-hosted-benchmark.json"
+      - name: Save bounded report, including failure results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: hosted-cpu-benchmark-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/portfolio-hosted-benchmark.json
+          if-no-files-found: warn
+          retention-days: 1

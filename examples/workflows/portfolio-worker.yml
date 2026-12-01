@@ -36,4 +36,5 @@ jobs:
         with:
           python-version: ${{ vars.PORTFOLIO_PYTHON_VERSION || '3.11' }}
       - run: python -m pip install .
-      - run: python -m portfolio_agent.actions worker
+      # Mock skips setup; the explicit hosted Ollama profile provisions its pinned model.
+      - run: python -m portfolio_agent.hosted worker

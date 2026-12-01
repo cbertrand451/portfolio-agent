@@ -135,7 +135,7 @@ recovered by lease expiry and bounded retry, not by assuming the POST failed.
 
 Three examples live under `examples/workflows/`, outside the active workflow folder:
 
-- `portfolio-worker.yml`: a manually dispatched simulated worker, followed by a
+- `portfolio-worker.yml`: a manually dispatched worker, followed by a
   reconciliation attempt even if the worker command fails.
 - `portfolio-reconcile.yml`: manual/hourly fallback reconciliation for missed task
   wakeups, due retries and workers lost after claiming.
@@ -186,3 +186,8 @@ duplicate accepted work. No durable inbox for every GitHub event is claimed.
 Phase 4d now adds worker renewal/cancellation and immutable result artifacts; see
 [execution and checkpoint testing](execution.md). Real inference, publication,
 live workflow activation and deployment verification remain separate work.
+
+The worker template now delegates to `portfolio_agent.hosted worker`: mock skips
+provisioning, while the explicit pinned CPU profile starts runner-local Ollama
+before the existing shared drain/reconciliation. It is still inactive. Follow
+[hosted inference validation](hosted-inference.md) before enabling that profile.

@@ -217,6 +217,11 @@ Read drafts with `generation-draft`. Snapshot version 3 is explicit with local
 backups/shared history; content approval never publishes. Follow the
 [durable generation and review walkthrough](docs/generation-jobs.md).
 
+A bounded [GitHub-hosted inference benchmark](docs/hosted-inference.md) provisions
+pinned Ollama/Qwen weights on an ephemeral CPU runner, saves a small report and
+requires no laptop service. The inactive worker template supports the same opt-in
+profile. Shared workflow activation and model qualification remain separate checks.
+
 Planned: broader model/editorial validation;
 case-study pages (7); pixel-art scenes and asset approvals (8); gallery cards (9); PR publishing
 and manual edit preservation (10); private repositories and advanced tooling (11).

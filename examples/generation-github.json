@@ -1,0 +1,13 @@
+{
+  "generation": {
+    "provider": "ollama",
+    "model": "qwen2.5:1.5b",
+    "endpoint": "http://127.0.0.1:11434",
+    "ollama_gpu_layers": 0,
+    "context_tokens": 8192,
+    "max_output_tokens": 2048,
+    "max_facts": 24,
+    "max_claims": 12,
+    "timeout_seconds": 180.0
+  }
+}

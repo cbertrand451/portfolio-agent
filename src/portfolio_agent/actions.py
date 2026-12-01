@@ -10,7 +10,7 @@ from .cli import main
 from .config import AgentConfig
 
 
-def run(mode: str) -> int:
+def plan(mode: str):
     try:
         config = AgentConfig.model_validate_json(os.environ["PORTFOLIO_CONFIG_JSON"])
         branch = os.environ["PORTFOLIO_TRUSTED_BRANCH"]
@@ -75,6 +75,11 @@ def run(mode: str) -> int:
             raise ValueError("invalid mode")
     except (ValueError, KeyError, OSError, TypeError, AttributeError):
         raise SystemExit("error: invalid Actions context or configuration") from None
+    return config, command
+
+
+def run(mode: str) -> int:
+    config, command = plan(mode)
     with TemporaryDirectory(prefix="portfolio-actions-") as directory:
         path = Path(directory) / "config.json"
         path.write_text(config.model_dump_json())

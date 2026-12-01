@@ -298,3 +298,15 @@ evidence. Registered prepared receipts govern recovery; orphan blobs do not.
 Model digests are checked when observable, with existing backend trust limits.
 Shared saves remain conditional and uncertain commits require reconciliation.
 See [generation/review recovery](generation-jobs.md) for migration and limits.
+
+## Explicit hosted provisioning
+
+The hosted helper is opt-in for GitHub Ubuntu x64 manual runs or the explicit
+benchmark validation branch, not PR events or ordinary developer CLI commands.
+It provisions a fixed archive/model profile into an owned temporary folder,
+checks checksums before use, disables cloud features, strips credentials from
+setup/server subprocesses and cleans up only its own process group. It uses no
+global installation, persistent model cache or raw-log artifact upload. Benchmark
+permissions are Contents read and require no application secrets. A verified
+download and successful smoke test do not qualify model output or activate shared
+automation; see [hosted inference](hosted-inference.md).
