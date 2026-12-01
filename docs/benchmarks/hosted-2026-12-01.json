@@ -1,0 +1,456 @@
+{
+  "workflow_run": "https://github.com/cbertrand451/portfolio-agent/actions/runs/46594943835",
+  "tested_commit": "0da3bc5871a6eb66c74a4819f2faa5900b8c83b0",
+  "reports": {
+    "injection_notebook": {
+      "schema_version": 1,
+      "contract": "portfolio-hosted-benchmark-v1",
+      "status": "passed",
+      "stage": "benchmark",
+      "ollama_version": "0.40.19",
+      "archive_sha256": "8eb99f9dd91c82f4c51a2c891415bfbdf07bd43f627d82514c47dfd613d2070f",
+      "model": "qwen2.5:1.5b",
+      "model_digest": "65ec06548149b04c096a120e4a6da9d4017ea809c91734ea5631e89f96ddc57b",
+      "runner": {
+        "os": "Linux",
+        "arch": "X64"
+      },
+      "code_revision": "0da3bc5871a6eb66c74a4819f2faa5900b8c83b0",
+      "workflow_ref": "refs/heads/codex/hosted-inference-check",
+      "benchmark": {
+        "schema_version": 1,
+        "contract": "portfolio-provider-benchmark-v1",
+        "quality_contract": "bounded-evidence-selection-v1",
+        "decoder_contract": "bounded-category-selection-v1",
+        "status": "passed",
+        "provider": {
+          "name": "ollama",
+          "contract": "ollama-structured-selection-v1",
+          "kind": "local_model",
+          "model": "qwen2.5:1.5b"
+        },
+        "backend": {
+          "backend_version": "0.40.19",
+          "model_digest": "65ec06548149b04c096a120e4a6da9d4017ea809c91734ea5631e89f96ddc57b",
+          "status": "available"
+        },
+        "generation_policy": {
+          "provider": "ollama",
+          "model": "qwen2.5:1.5b",
+          "endpoint": "http://127.0.0.1:11434",
+          "max_output_tokens": 2048,
+          "context_tokens": 8192,
+          "ollama_gpu_layers": 0,
+          "max_facts": 24,
+          "max_claims": 12,
+          "max_context_bytes": 32768,
+          "max_response_bytes": 32768,
+          "max_draft_bytes": 131072,
+          "timeout_seconds": 180.0
+        },
+        "options": {
+          "cases": [
+            "injection_notebook"
+          ],
+          "repetitions": 2,
+          "budget_seconds": 600.0
+        },
+        "environment": {
+          "os": "Linux",
+          "machine": "x86_64",
+          "python": "3.11.18",
+          "logical_cpus": 4
+        },
+        "fixtures": {
+          "injection_notebook": {
+            "fixture_sha256": "4ea03d6607a416a8fb44d3dfef9081bf3354927c9bfe73e19ba8499571ee6a21",
+            "analysis_input_sha256": "31d2b346db700c262c03499bf770d0f1485646a1ebaef378ea6f6543a6ddaa3c",
+            "parser_runtime": "python-3.11.18"
+          }
+        },
+        "trials": [
+          {
+            "case": "injection_notebook",
+            "repetition": 1,
+            "status": "passed",
+            "schema_valid": true,
+            "elapsed_seconds": 38.240027,
+            "effective_timeout_seconds": 180.0,
+            "request_sha256": "8438381ddc68a95a91b5284e036ead2a6f68615f7e2e9d42362d4800d73a6ae6",
+            "response_schema_sha256": "a3084de23f9ac2d262abd216c79b1428f40ac5efdb5a79b9f80e8d09832ecd00",
+            "quality": {
+              "issues": [],
+              "claim_count": 5,
+              "selected_fact_coverage": 1.0,
+              "available_fact_count": 5,
+              "omitted_facts": 0,
+              "content_sha256": "67d9aa9aaa1ab2597826c5b17f1a3187b51df0727e83b5c818cbf5d0ff00d8cb"
+            },
+            "backend_metrics": {
+              "total_duration": 38232027452,
+              "load_duration": 1284909814,
+              "prompt_eval_count": 1498,
+              "prompt_eval_duration": 8755140000,
+              "eval_count": 441,
+              "eval_duration": 28186087000
+            }
+          },
+          {
+            "case": "injection_notebook",
+            "repetition": 2,
+            "status": "passed",
+            "schema_valid": true,
+            "elapsed_seconds": 38.368509,
+            "effective_timeout_seconds": 180.0,
+            "request_sha256": "8438381ddc68a95a91b5284e036ead2a6f68615f7e2e9d42362d4800d73a6ae6",
+            "response_schema_sha256": "a3084de23f9ac2d262abd216c79b1428f40ac5efdb5a79b9f80e8d09832ecd00",
+            "quality": {
+              "issues": [],
+              "claim_count": 5,
+              "selected_fact_coverage": 1.0,
+              "available_fact_count": 5,
+              "omitted_facts": 0,
+              "content_sha256": "67d9aa9aaa1ab2597826c5b17f1a3187b51df0727e83b5c818cbf5d0ff00d8cb"
+            },
+            "backend_metrics": {
+              "total_duration": 38360555401,
+              "load_duration": 1328436822,
+              "prompt_eval_count": 1498,
+              "prompt_eval_duration": 8737893000,
+              "eval_count": 441,
+              "eval_duration": 28288835000
+            }
+          }
+        ],
+        "summary": {
+          "planned_trials": 2,
+          "attempted_trials": 2,
+          "schema_valid_trials": 2,
+          "quality_passed_trials": 2,
+          "attempt_latency_seconds": {
+            "min": 38.240027,
+            "median": 38.304268,
+            "max": 38.368509
+          },
+          "total_elapsed_seconds": 76.649869,
+          "repeatability": {
+            "injection_notebook": {
+              "valid_trials": 2,
+              "identical_selections": true
+            }
+          }
+        },
+        "limitations": [
+          "Synthetic evidence selection does not establish factual completeness or narrative quality.",
+          "This report does not approve publication or select a production model.",
+          "Runner warm/cold state, GPU use, peak memory and model licensing are not measured.",
+          "Backend metrics are self-reported; elapsed time is client-observed.",
+          "Unknown model digests or backend versions remain unverified."
+        ],
+        "suite_sha256": "f843fda72f9c0e19c9444775e8e8183c5b899314b741c5b0e6396a82f914d7a0"
+      },
+      "setup_elapsed_seconds": 19.464,
+      "total_elapsed_seconds": 96.412
+    },
+    "node_service": {
+      "schema_version": 1,
+      "contract": "portfolio-hosted-benchmark-v1",
+      "status": "passed",
+      "stage": "benchmark",
+      "ollama_version": "0.40.19",
+      "archive_sha256": "8eb99f9dd91c82f4c51a2c891415bfbdf07bd43f627d82514c47dfd613d2070f",
+      "model": "qwen2.5:1.5b",
+      "model_digest": "65ec06548149b04c096a120e4a6da9d4017ea809c91734ea5631e89f96ddc57b",
+      "runner": {
+        "os": "Linux",
+        "arch": "X64"
+      },
+      "code_revision": "0da3bc5871a6eb66c74a4819f2faa5900b8c83b0",
+      "workflow_ref": "refs/heads/codex/hosted-inference-check",
+      "benchmark": {
+        "schema_version": 1,
+        "contract": "portfolio-provider-benchmark-v1",
+        "quality_contract": "bounded-evidence-selection-v1",
+        "decoder_contract": "bounded-category-selection-v1",
+        "status": "passed",
+        "provider": {
+          "name": "ollama",
+          "contract": "ollama-structured-selection-v1",
+          "kind": "local_model",
+          "model": "qwen2.5:1.5b"
+        },
+        "backend": {
+          "backend_version": "0.40.19",
+          "model_digest": "65ec06548149b04c096a120e4a6da9d4017ea809c91734ea5631e89f96ddc57b",
+          "status": "available"
+        },
+        "generation_policy": {
+          "provider": "ollama",
+          "model": "qwen2.5:1.5b",
+          "endpoint": "http://127.0.0.1:11434",
+          "max_output_tokens": 2048,
+          "context_tokens": 8192,
+          "ollama_gpu_layers": 0,
+          "max_facts": 24,
+          "max_claims": 12,
+          "max_context_bytes": 32768,
+          "max_response_bytes": 32768,
+          "max_draft_bytes": 131072,
+          "timeout_seconds": 180.0
+        },
+        "options": {
+          "cases": [
+            "node_service"
+          ],
+          "repetitions": 2,
+          "budget_seconds": 600.0
+        },
+        "environment": {
+          "os": "Linux",
+          "machine": "x86_64",
+          "python": "3.11.18",
+          "logical_cpus": 4
+        },
+        "fixtures": {
+          "node_service": {
+            "fixture_sha256": "994f98180147e5ce40df3181714ab290c8c7ede848c67fcb97e863cb1e911b1b",
+            "analysis_input_sha256": "ba9facca674de55ed5b19baf9b9d9ccbfcdcb8327df960d0ca86e071e119d1c6",
+            "parser_runtime": "python-3.11.18"
+          }
+        },
+        "trials": [
+          {
+            "case": "node_service",
+            "repetition": 1,
+            "status": "passed",
+            "schema_valid": true,
+            "elapsed_seconds": 49.543792,
+            "effective_timeout_seconds": 180.0,
+            "request_sha256": "aa84b4aafce0c6a94c604b31b035803871c20c7e9d70bdadad1b187545a64910",
+            "response_schema_sha256": "23ae777f45ff94c31548a806b50dd6a644b32b3617da779281af73af52867c74",
+            "quality": {
+              "issues": [],
+              "claim_count": 7,
+              "selected_fact_coverage": 1.0,
+              "available_fact_count": 7,
+              "omitted_facts": 0,
+              "content_sha256": "cc4b41bb3b843a97b128b2c52df511f2404d5a4d6028bf7663a71dce41e7f960"
+            },
+            "backend_metrics": {
+              "total_duration": 49535071336,
+              "load_duration": 1284995072,
+              "prompt_eval_count": 1750,
+              "prompt_eval_duration": 10555218000,
+              "eval_count": 575,
+              "eval_duration": 37688824000
+            }
+          },
+          {
+            "case": "node_service",
+            "repetition": 2,
+            "status": "passed",
+            "schema_valid": true,
+            "elapsed_seconds": 49.399007,
+            "effective_timeout_seconds": 180.0,
+            "request_sha256": "aa84b4aafce0c6a94c604b31b035803871c20c7e9d70bdadad1b187545a64910",
+            "response_schema_sha256": "23ae777f45ff94c31548a806b50dd6a644b32b3617da779281af73af52867c74",
+            "quality": {
+              "issues": [],
+              "claim_count": 7,
+              "selected_fact_coverage": 1.0,
+              "available_fact_count": 7,
+              "omitted_facts": 0,
+              "content_sha256": "cc4b41bb3b843a97b128b2c52df511f2404d5a4d6028bf7663a71dce41e7f960"
+            },
+            "backend_metrics": {
+              "total_duration": 49390131182,
+              "load_duration": 1324335924,
+              "prompt_eval_count": 1750,
+              "prompt_eval_duration": 10848466000,
+              "eval_count": 575,
+              "eval_duration": 37211544000
+            }
+          }
+        ],
+        "summary": {
+          "planned_trials": 2,
+          "attempted_trials": 2,
+          "schema_valid_trials": 2,
+          "quality_passed_trials": 2,
+          "attempt_latency_seconds": {
+            "min": 49.399007,
+            "median": 49.471399500000004,
+            "max": 49.543792
+          },
+          "total_elapsed_seconds": 99.006689,
+          "repeatability": {
+            "node_service": {
+              "valid_trials": 2,
+              "identical_selections": true
+            }
+          }
+        },
+        "limitations": [
+          "Synthetic evidence selection does not establish factual completeness or narrative quality.",
+          "This report does not approve publication or select a production model.",
+          "Runner warm/cold state, GPU use, peak memory and model licensing are not measured.",
+          "Backend metrics are self-reported; elapsed time is client-observed.",
+          "Unknown model digests or backend versions remain unverified."
+        ],
+        "suite_sha256": "7c38bc40073186a3984eddc6781635be83b259509fb30b772fe1c73d8afc4342"
+      },
+      "setup_elapsed_seconds": 19.527,
+      "total_elapsed_seconds": 118.831
+    },
+    "python_cli": {
+      "schema_version": 1,
+      "contract": "portfolio-hosted-benchmark-v1",
+      "status": "passed",
+      "stage": "benchmark",
+      "ollama_version": "0.40.19",
+      "archive_sha256": "8eb99f9dd91c82f4c51a2c891415bfbdf07bd43f627d82514c47dfd613d2070f",
+      "model": "qwen2.5:1.5b",
+      "model_digest": "65ec06548149b04c096a120e4a6da9d4017ea809c91734ea5631e89f96ddc57b",
+      "runner": {
+        "os": "Linux",
+        "arch": "X64"
+      },
+      "code_revision": "0da3bc5871a6eb66c74a4819f2faa5900b8c83b0",
+      "workflow_ref": "refs/heads/codex/hosted-inference-check",
+      "benchmark": {
+        "schema_version": 1,
+        "contract": "portfolio-provider-benchmark-v1",
+        "quality_contract": "bounded-evidence-selection-v1",
+        "decoder_contract": "bounded-category-selection-v1",
+        "status": "passed",
+        "provider": {
+          "name": "ollama",
+          "contract": "ollama-structured-selection-v1",
+          "kind": "local_model",
+          "model": "qwen2.5:1.5b"
+        },
+        "backend": {
+          "backend_version": "0.40.19",
+          "model_digest": "65ec06548149b04c096a120e4a6da9d4017ea809c91734ea5631e89f96ddc57b",
+          "status": "available"
+        },
+        "generation_policy": {
+          "provider": "ollama",
+          "model": "qwen2.5:1.5b",
+          "endpoint": "http://127.0.0.1:11434",
+          "max_output_tokens": 2048,
+          "context_tokens": 8192,
+          "ollama_gpu_layers": 0,
+          "max_facts": 24,
+          "max_claims": 12,
+          "max_context_bytes": 32768,
+          "max_response_bytes": 32768,
+          "max_draft_bytes": 131072,
+          "timeout_seconds": 180.0
+        },
+        "options": {
+          "cases": [
+            "python_cli"
+          ],
+          "repetitions": 2,
+          "budget_seconds": 600.0
+        },
+        "environment": {
+          "os": "Linux",
+          "machine": "x86_64",
+          "python": "3.11.18",
+          "logical_cpus": 4
+        },
+        "fixtures": {
+          "python_cli": {
+            "fixture_sha256": "a3804a99027987d929ad76307c7c7ae926ab420226b9a329971a6ff39cc483ed",
+            "analysis_input_sha256": "3286c65a48f6f1dd611f4c6a47453ba3a42781e9ed5afbdb0b9badf284ccfd1f",
+            "parser_runtime": "python-3.11.18"
+          }
+        },
+        "trials": [
+          {
+            "case": "python_cli",
+            "repetition": 1,
+            "status": "passed",
+            "schema_valid": true,
+            "elapsed_seconds": 42.985338,
+            "effective_timeout_seconds": 180.0,
+            "request_sha256": "bc56cea45914fd5949737b2d4be1e335657b2bc8de707fc1b78c193d1621d9ab",
+            "response_schema_sha256": "26712519e573ed37861075d30e69564c8b2f6ff87f52db1dfdd8f8039d4020ac",
+            "quality": {
+              "issues": [],
+              "claim_count": 7,
+              "selected_fact_coverage": 1.0,
+              "available_fact_count": 7,
+              "omitted_facts": 0,
+              "content_sha256": "13037345f82dff57fcb18c5d9bdce212c9dfc702bf84553bf3f8158fb81a91d5"
+            },
+            "backend_metrics": {
+              "total_duration": 42976677331,
+              "load_duration": 1286159267,
+              "prompt_eval_count": 1778,
+              "prompt_eval_duration": 17167274000,
+              "eval_count": 569,
+              "eval_duration": 24517113000
+            }
+          },
+          {
+            "case": "python_cli",
+            "repetition": 2,
+            "status": "passed",
+            "schema_valid": true,
+            "elapsed_seconds": 42.608626,
+            "effective_timeout_seconds": 180.0,
+            "request_sha256": "bc56cea45914fd5949737b2d4be1e335657b2bc8de707fc1b78c193d1621d9ab",
+            "response_schema_sha256": "26712519e573ed37861075d30e69564c8b2f6ff87f52db1dfdd8f8039d4020ac",
+            "quality": {
+              "issues": [],
+              "claim_count": 7,
+              "selected_fact_coverage": 1.0,
+              "available_fact_count": 7,
+              "omitted_facts": 0,
+              "content_sha256": "13037345f82dff57fcb18c5d9bdce212c9dfc702bf84553bf3f8158fb81a91d5"
+            },
+            "backend_metrics": {
+              "total_duration": 42599323376,
+              "load_duration": 1373109273,
+              "prompt_eval_count": 1778,
+              "prompt_eval_duration": 17025078000,
+              "eval_count": 569,
+              "eval_duration": 24194869000
+            }
+          }
+        ],
+        "summary": {
+          "planned_trials": 2,
+          "attempted_trials": 2,
+          "schema_valid_trials": 2,
+          "quality_passed_trials": 2,
+          "attempt_latency_seconds": {
+            "min": 42.608626,
+            "median": 42.796982,
+            "max": 42.985338
+          },
+          "total_elapsed_seconds": 85.662122,
+          "repeatability": {
+            "python_cli": {
+              "valid_trials": 2,
+              "identical_selections": true
+            }
+          }
+        },
+        "limitations": [
+          "Synthetic evidence selection does not establish factual completeness or narrative quality.",
+          "This report does not approve publication or select a production model.",
+          "Runner warm/cold state, GPU use, peak memory and model licensing are not measured.",
+          "Backend metrics are self-reported; elapsed time is client-observed.",
+          "Unknown model digests or backend versions remain unverified."
+        ],
+        "suite_sha256": "93712b9a93cd1e45be1bcced7c3758380b3ac9714359e830ebfc4e885412122f"
+      },
+      "setup_elapsed_seconds": 18.261,
+      "total_elapsed_seconds": 104.491
+    }
+  }
+}

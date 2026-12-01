@@ -98,6 +98,34 @@ and [Actions billing](https://docs.github.com/en/billing/concepts/product-billin
 No paid inference API or larger/GPU runner is required by this workflow. Hardware
 availability, inference speed and account-wide storage usage are not guaranteed.
 
+## Observed GitHub validation: December 1, 2026
+
+The [full hosted run](https://github.com/cbertrand451/portfolio-agent/actions/runs/46594943835)
+passed all six trials at code revision
+`0da3bc5871a6eb66c74a4819f2faa5900b8c83b0`. All three cases passed schema and
+evidence/usefulness checks, and each pair produced identical ordered fact
+selections. Each case used its own standard Ubuntu 24.04 x64 runner reporting
+four logical CPUs. Setup took 18.3–19.5 seconds per runner.
+
+| Case | Passing trials | Client latency per trial | Claims per draft |
+| --- | --- | --- | --- |
+| Python CLI | 2/2 | 42.6–43.0 seconds | 7 |
+| Node/Docker service | 2/2 | 49.4–49.5 seconds | 7 |
+| Injection/notebook | 2/2 | 38.2–38.4 seconds | 5 |
+
+The [preserved JSON reports](benchmarks/hosted-2026-12-01.json) retain the exact
+policies, fingerprints, backend counters and trial data beyond the temporary
+Actions artifact's retention. The [regression workflow](https://github.com/cbertrand451/portfolio-agent/actions/runs/46594943733)
+also passed on Python 3.11, 3.12 and 3.13 at that revision.
+
+Two earlier hosted probes failed as intended: one reached the output-token cap,
+and another returned valid structure but omitted a declared entry point. The
+decoder was tightened to bounded category sections and complete coverage when a
+small catalog fits. Independent parent validation and quality requirements were
+retained. These observations validate this constrained synthetic profile, not
+arbitrary repository coverage, free-form editorial quality, private-runner latency
+or end-to-end shared production deployment. Mock is still the application default.
+
 ## Opt-in worker template
 
 `examples/workflows/portfolio-worker.yml` now calls
