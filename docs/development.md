@@ -106,3 +106,9 @@ and private artifact APIs, local/shared state, approval/review, scope binding,
 snapshot backups, legacy bytes, cancellation, large report IPC and recovery across
 crash/uncertain saves. Orphan artifacts do not grant progress. Serialization tests
 check policy/hash stability across JSON round trips. See [analysis-job testing](analysis-jobs.md).
+
+Phase 6a's `test_generation.py` covers evidence-selected deterministic output,
+unknown questions, schema/digest/ID checks, malformed provider responses,
+byte/count/deadline caps and state-free file previews. Local/shared analysis-task
+fixtures verify approval and scope gates without changing snapshots. No model or
+inference service is required; see [the generation walkthrough](generation.md).

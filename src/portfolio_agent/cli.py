@@ -17,6 +17,7 @@ from .demo import initialize_demo
 from .discovery import Discovery, Registry
 from .dispatch import Dispatcher
 from .execution import BoundedRunner, ExecutionError
+from .generation import GenerationError, preview_file, preview_task
 from .github import GitHubClient, GitHubError
 from .ingress import CommentIngress, CommentRef
 from .jobs import AnalysisJobs, read_report
@@ -67,6 +68,11 @@ def parser() -> argparse.ArgumentParser:
         "analysis-report", help="read a task's validated durable analysis artifact"
     )
     report.add_argument("task_id")
+    draft = commands.add_parser("draft-preview", help="render an offline mock content preview")
+    draft_source = draft.add_mutually_exclusive_group(required=True)
+    draft_source.add_argument("--analysis-file", type=Path)
+    draft_source.add_argument("--task", dest="task_id")
+    draft.add_argument("--targets", choices=["card", "case_study"], nargs="+")
     for name in ("ready", "approve", "reject"):
         command = commands.add_parser(name)
         command.add_argument("task_id")
@@ -146,6 +152,11 @@ def main(argv: list[str] | None = None) -> int:
     configure_logging()
     try:
         config = AgentConfig.load(args.config)
+        if args.command == "draft-preview" and args.analysis_file is not None:
+            if args.shared or args.state is not None:
+                raise ValueError("file previews do not use task state")
+            print(preview_file(args.analysis_file, config, args.targets).model_dump_json(indent=2))
+            return 0
         if args.command in {"analyze", "analyze-github"}:
             if args.shared or args.state is not None:
                 raise ValueError("analysis does not use task state")
@@ -260,6 +271,21 @@ def main(argv: list[str] | None = None) -> int:
                     result = discovery.notify() if args.apply else discovery.plan()
             print(json.dumps(result, indent=2))
             return 0
+        if args.command == "draft-preview":
+            artifacts = (
+                GitHubArtifactStore(config.shared_state, client)
+                if args.shared
+                else LocalArtifactStore(config.state_path.parent / "artifacts")
+            )
+            result = preview_task(
+                args.task_id,
+                config,
+                database or LocalDatabase(config.state_path),
+                artifacts,
+                args.targets,
+            )
+            print(result.model_dump_json(indent=2))
+            return 0
         if args.command in {"enqueue-analysis", "bind-analysis", "analysis-report"}:
             selected_database = database or LocalDatabase(config.state_path)
             if args.command == "analysis-report":
@@ -307,7 +333,14 @@ def main(argv: list[str] | None = None) -> int:
         print(json.dumps(result, indent=2))
     except KeyboardInterrupt:
         return 130
-    except (AnalysisError, CommandError, SharedStateError, ArtifactError, ExecutionError) as error:
+    except (
+        AnalysisError,
+        CommandError,
+        SharedStateError,
+        ArtifactError,
+        ExecutionError,
+        GenerationError,
+    ) as error:
         root.exit(2, f"error: {error}\n")
     except GitHubError as error:
         root.exit(

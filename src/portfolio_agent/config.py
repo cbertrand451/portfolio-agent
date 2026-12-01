@@ -97,6 +97,18 @@ class SourceLimits(BaseModel):
     timeout_seconds: float = Field(default=120.0, ge=1, le=600)
 
 
+class GenerationConfig(BaseModel):
+    model_config = ConfigDict(extra="forbid", frozen=True, allow_inf_nan=False)
+
+    provider: Literal["mock"] = "mock"
+    max_facts: int = Field(default=100, ge=1, le=200)
+    max_claims: int = Field(default=20, ge=1, le=50)
+    max_context_bytes: int = Field(default=32768, ge=1024, le=65536)
+    max_response_bytes: int = Field(default=32768, ge=256, le=65536)
+    max_draft_bytes: int = Field(default=131072, ge=1024, le=262144)
+    timeout_seconds: float = Field(default=5.0, ge=0.05, le=60)
+
+
 class AgentConfig(BaseModel):
     model_config = ConfigDict(extra="forbid", frozen=True)
 
@@ -113,6 +125,7 @@ class AgentConfig(BaseModel):
     execution: ExecutionConfig = Field(default_factory=ExecutionConfig)
     analysis: AnalysisLimits = Field(default_factory=AnalysisLimits)
     source: SourceLimits = Field(default_factory=SourceLimits)
+    generation: GenerationConfig = Field(default_factory=GenerationConfig)
 
     @classmethod
     def load(cls, path: Path | None = None) -> "AgentConfig":

@@ -230,3 +230,15 @@ wrapper, followed by a small prepared stage receipt and final checkpoint. Restar
 uses only a matching registered receipt/report; orphan blobs grant no progress.
 Review approval completes analysis without rendering or publication. See
 [analysis jobs](analysis-jobs.md) for limits, compatibility and hosted runtime setup.
+
+## Phase 6a structured previews
+
+A separate content provider protocol consumes a bounded catalog projected from an
+analysis report. Its strict response selects fact IDs; parent-side validation
+renders canonical evidence-linked claims and unknown-field questions. Request
+digests bind source, policy, instructions, catalog and provider identity. The mock
+is deterministic and entirely offline. File input is unapproved; task input reads
+only a completed approved real analysis and preserves its target scope. Previews
+write no task state or artifacts, introduce no snapshot/stage migration and grant
+no review/publication authority. See [generation](generation.md) for limitations
+and the remaining local-inference and durable-generation increments.

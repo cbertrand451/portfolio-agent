@@ -234,3 +234,19 @@ fingerprints before storing a wrapper. Queue outputs contain only its immutable
 reference. Corrupt/incompatible prepared results stop instead of triggering a
 silent rerun; unregistered orphan blobs are ignored. No page, model or publication
 executes. See [analysis-job boundaries](analysis-jobs.md).
+
+## Phase 6a provider boundary
+
+Only an offline mock is configurable. Provider output is untrusted structured JSON
+selecting bounded, known evidence IDs; arbitrary prose, extra fields, duplicate
+keys, invalid identifiers and widened task targets are rejected. Rendered claims
+come from the parent catalog. Raw repository bodies and script commands do not
+enter that catalog. All unknown fields remain clarification questions. Safe error
+codes omit raw provider/input diagnostics. Byte/count caps and a cooperative
+deadline apply; synchronous calls are not forcibly interruptible in this increment.
+
+Imported reports are consistency-checked unapproved inputs, not authenticated
+source. Task previews additionally require a completed approved real analysis and
+its validated immutable artifact. Neither route writes state, creates generation
+jobs or authorizes content publication. Model transport, process isolation and
+durable draft approval remain future increments; see [generation](generation.md).

@@ -196,7 +196,12 @@ report references and pause for report review. See the
 [Windows analysis-job walkthrough](docs/analysis-jobs.md). Snapshot version 2 is
 opt-in with backups; legacy tasks and stage artifacts remain compatible.
 
-Planned: local LLM adapters and benchmarks (6);
+Phase 6a adds `draft-preview --analysis-file PATH` or `draft-preview --task TASK_ID`,
+with an offline mock provider, evidence-linked summaries/outlines and explicit
+clarification questions. No AI setup is needed yet. See
+[generation testing and later model setup](docs/generation.md).
+
+Planned: local LLM adapters, benchmarks and generation jobs (6b–6d);
 case-study pages (7); pixel-art scenes and asset approvals (8); gallery cards (9); PR publishing
 and manual edit preservation (10); private repositories and advanced tooling (11).
 
