@@ -12,7 +12,7 @@ specification; existing functionality is preserved.
 | 4 | Shared durable queue, distributed locking, checkpoint artifacts, dispatch/reconciliation, lost-wakeup protection | 4a–4d implemented and tested offline; live activation/runner/quota drills pending |
 | 5 | Deterministic bounded repository analysis, no code execution | 5a–5d implemented: inspection, static evidence, approved jobs and durable report recovery; hosted live rollout pending |
 | 6 | Ollama/llama.cpp/mock provider contract, schemas, compact model benchmarks | 6a–6d implemented for manual operation: adapters, benchmarks and durable draft/review jobs; broader model/editorial qualification pending |
-| 7 | Case-study pages, reusable editable components and preview builds | Planned |
+| 7 | Case-study pages, reusable editable components and preview builds | 7a implemented: approved-source static previews, editable layouts and synthetic CI artifacts; richer blocks and design-review integration pending |
 | 8 | Primary pixel-art scene architecture, art direction, assets, interactions and visual review | Planned |
 | 9 | Separate gallery card package and independent update contract | Planned |
 | 10 | Review branches/PRs, output contract, update conflicts and manual edit preservation | Planned |
@@ -22,7 +22,8 @@ Design 1 is the mature, cozy interactive pixel-art world. Design 2 is the preser
 pegboard backup. Both are documented separately in sections 12 and 13 of the
 master specification. Routine content updates preserve approved designs and
 user-created artwork. Cards and case studies have independent update targets.
-No portfolio frontend or redesign is part of the current increment.
+Phase 7a adds a neutral case-study reader; the portfolio scene and redesign remain
+Phase 8 work. See [case-study builds and testing](case-studies.md).
 
 Phase 4 proceeds through shared snapshot storage (4a), complete runtime integration
 and fenced claims (4b), durable dispatch/reconciliation (4c), and bounded workers/
@@ -35,9 +36,9 @@ published, excluded) is separate from the existing worker task state machine.
 Eligibility, content/design review, and publication require distinct decisions.
 `ready` never authorizes publication.
 
-Private repository access and sanitization remain future work. Playwright belongs
-with frontend validation when pages exist, rather than being deferred entirely
-to Phase 11. Model/provider and asset backends must satisfy the $0 recurring-cost
+Private repository access and sanitization remain future work. Phase 7a includes
+desktop/mobile browser inspection; automated Playwright regression checks belong
+with subsequent frontend validation, before Phase 11. Model/provider and asset backends must satisfy the $0 recurring-cost
 constraint; availability and runner performance must be measured.
 
 Phase 5 proceeds through local inspection (5a), public sources pinned to an immutable
@@ -64,3 +65,8 @@ The 6a mock requires no AI installation; it does not produce LLM-written prose.
 The [6d generation/review workflow](generation-jobs.md) requires a separate
 digest-bound content approval and introduces opt-in snapshot version 3. It does
 not publish pages or qualify a production model.
+
+Phase 7 proceeds incrementally: the versioned static reader and scoped preview
+builder (7a), richer project-specific blocks supported by evidence/human context
+(7b), and durable design-review/frontend validation integration (7c). Content
+approval permits building a preview, not approving its design or publishing it.

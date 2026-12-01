@@ -24,3 +24,20 @@ jobs:
       - run: ruff check .
       - run: ruff format --check .
       - run: pytest --cov=portfolio_agent --cov-report=term-missing
+      - name: Build and verify synthetic case-study previews
+        if: matrix.python-version == '3.11'
+        shell: bash
+        run: |
+          for example in python_cli node_service injection_notebook; do
+            python -m portfolio_agent case-study-demo --example "$example" --output ".portfolio-agent/previews/$example"
+            python -m portfolio_agent verify-case-study ".portfolio-agent/previews/$example"
+          done
+      - name: Upload unpublished synthetic previews
+        if: matrix.python-version == '3.11'
+        uses: actions/upload-artifact@v4
+        with:
+          name: case-study-previews-${{ github.run_id }}-${{ github.run_attempt }}
+          path: .portfolio-agent/previews/
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 7

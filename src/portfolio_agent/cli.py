@@ -24,6 +24,8 @@ from .github import GitHubClient, GitHubError
 from .ingress import CommentIngress, CommentRef
 from .jobs import AnalysisJobs, read_report
 from .logging import configure_logging
+from .pages import PageError, build_case_study, build_demo, load_layout, read_package
+from .preview_server import serve
 from .projects import CommentContext, ProjectCommands
 from .providers import ProviderError, provider_health
 from .scheduler import Scheduler
@@ -101,6 +103,27 @@ def parser() -> argparse.ArgumentParser:
     )
     content.add_argument("task_id")
     content.add_argument("--draft-sha256", required=True)
+    case = commands.add_parser(
+        "build-case-study", help="build an unpublished reviewed-content page"
+    )
+    case.add_argument("task_id")
+    case.add_argument("--output", type=Path, required=True)
+    case.add_argument("--layout", type=Path)
+    demo = commands.add_parser(
+        "case-study-demo", help="build an offline synthetic page without approval claims"
+    )
+    demo.add_argument("--output", type=Path, required=True)
+    demo.add_argument("--example", choices=CASES, default="python_cli")
+    demo.add_argument("--layout", type=Path)
+    verify = commands.add_parser(
+        "verify-case-study", help="check a preview package's file integrity"
+    )
+    verify.add_argument("directory", type=Path)
+    preview = commands.add_parser(
+        "preview-case-study", help="serve a verified snapshot on loopback"
+    )
+    preview.add_argument("directory", type=Path)
+    preview.add_argument("--port", type=int, default=8765)
     for name in ("ready", "approve", "reject"):
         command = commands.add_parser(name)
         command.add_argument("task_id")
@@ -180,6 +203,26 @@ def main(argv: list[str] | None = None) -> int:
     configure_logging()
     try:
         config = AgentConfig.load(args.config)
+        if args.command in {"case-study-demo", "verify-case-study", "preview-case-study"}:
+            if args.shared or args.state is not None:
+                raise ValueError("standalone previews do not use task state")
+            if args.command == "case-study-demo":
+                result = build_demo(
+                    args.output, args.example, load_layout(args.layout) if args.layout else None
+                )
+            elif args.command == "verify-case-study":
+                manifest, _ = read_package(args.directory)
+                result = {
+                    "integrity_valid": True,
+                    "origin": manifest.origin,
+                    "publication_authorized": False,
+                    "note": "File consistency does not independently authenticate approval.",
+                }
+            else:
+                serve(args.directory, args.port)
+                return 0
+            print(json.dumps(result, indent=2))
+            return 0
         if args.command == "benchmark-provider":
             if args.shared or args.state is not None:
                 raise ValueError("provider benchmarks do not use task state")
@@ -351,6 +394,22 @@ def main(argv: list[str] | None = None) -> int:
                 result = service.report(args.task_id)
             print(json.dumps(result, indent=2))
             return 0
+        if args.command == "build-case-study":
+            artifacts = (
+                GitHubArtifactStore(config.shared_state, client)
+                if args.shared
+                else LocalArtifactStore(config.state_path.parent / "artifacts")
+            )
+            result = build_case_study(
+                args.task_id,
+                config,
+                database or LocalDatabase(config.state_path),
+                artifacts,
+                args.output,
+                load_layout(args.layout) if args.layout else None,
+            )
+            print(json.dumps(result, indent=2))
+            return 0
         if args.command in {"enqueue-analysis", "bind-analysis", "analysis-report"}:
             selected_database = database or LocalDatabase(config.state_path)
             if args.command == "analysis-report":
@@ -406,6 +465,7 @@ def main(argv: list[str] | None = None) -> int:
         ExecutionError,
         GenerationError,
         ProviderError,
+        PageError,
     ) as error:
         root.exit(2, f"error: {error}\n")
     except GitHubError as error:

@@ -7,7 +7,8 @@ registry, and explicit approval Issue delivery. No paid APIs, model downloads, o
 inference hardware are required. Issue creation requires a GitHub token.
 
 The main portfolio website (`cbertrand451.github.io`) is outside this project's
-scope. The agent does not generate pages or publish content yet. Local `analyze`
+scope. The agent builds unpublished case-study previews from reviewed generation
+tasks; it does not publish content yet. Local `analyze`
 produces a bounded technical inventory without executing source. Only explicit
 discovery, public source inspection, analysis-job, notification, comment intake, response-delivery and dispatch commands contact
 GitHub in local mode; explicit `--shared` simulation also persists state and stage
@@ -23,6 +24,20 @@ source .venv/bin/activate  # Windows: .venv\Scripts\activate
 python -m pip install -e '.[dev]'
 pytest
 ```
+
+## Preview a case study (Phase 7a)
+
+Try a clearly labeled synthetic example without AI or GitHub credentials:
+
+```bash
+python -m portfolio_agent case-study-demo --output .portfolio-agent/case-study-demo-v1
+python -m portfolio_agent preview-case-study .portfolio-agent/case-study-demo-v1
+```
+
+Open `http://127.0.0.1:8765/`; stop with Ctrl+C. Use a new output directory for
+each build. Real project builds require a completed content-approved generation
+task with case-study scope. See the [case-study guide](docs/case-studies.md) for
+Windows commands, layout editing, approval requirements and GitHub CI artifacts.
 
 ## Simulate a workflow
 

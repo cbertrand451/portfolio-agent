@@ -20,6 +20,9 @@ portfolio-agent = "portfolio_agent.cli:main"
 [tool.setuptools.packages.find]
 where = ["src"]
 
+[tool.setuptools.package-data]
+portfolio_agent = ["page_assets/*.css"]
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 addopts = "-ra"
