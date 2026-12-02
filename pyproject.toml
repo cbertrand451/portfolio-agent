@@ -22,7 +22,7 @@ portfolio-agent = "portfolio_agent.cli:main"
 where = ["src"]
 
 [tool.setuptools.package-data]
-portfolio_agent = ["page_assets/*.css"]
+portfolio_agent = ["page_assets/*.css", "page_assets/*.html"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

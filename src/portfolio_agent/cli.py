@@ -38,6 +38,8 @@ from .pages import (
 from .preview_server import serve
 from .projects import CommentContext, ProjectCommands
 from .providers import ProviderError, provider_health
+from .scene_frontend import validate_scene
+from .scenes import build_scene_demo, read_scene, serve_scene
 from .scheduler import Scheduler
 from .shared import GitHubSnapshotStore, SharedStateError
 from .source import GitHubAnalyzer
@@ -140,6 +142,18 @@ def parser() -> argparse.ArgumentParser:
     )
     validation.add_argument("directory", type=Path)
     validation.add_argument("--output", type=Path, required=True)
+    scene = commands.add_parser(
+        "scene-demo", help="build an original unpublished pixel-world study"
+    )
+    scene.add_argument("--output", type=Path, required=True)
+    scene_check = commands.add_parser("validate-scene", help="check scene interactions in Chromium")
+    scene_check.add_argument("directory", type=Path)
+    scene_check.add_argument("--output", type=Path, required=True)
+    for name in ("verify-scene", "preview-scene"):
+        command = commands.add_parser(name)
+        command.add_argument("directory", type=Path)
+        if name == "preview-scene":
+            command.add_argument("--port", type=int, default=8768)
     prepare = commands.add_parser(
         "prepare-design-review", help="validate and register a design preview"
     )
@@ -237,6 +251,25 @@ def main(argv: list[str] | None = None) -> int:
     configure_logging()
     try:
         config = AgentConfig.load(args.config)
+        if args.command in {"scene-demo", "verify-scene", "preview-scene", "validate-scene"}:
+            if args.shared or args.state is not None:
+                raise ValueError("scene demos do not use task state")
+            if args.command == "scene-demo":
+                result = build_scene_demo(args.output)
+            elif args.command == "validate-scene":
+                result = validate_scene(args.directory, args.output).model_dump(mode="json")
+            elif args.command == "verify-scene":
+                manifest, _ = read_scene(args.directory)
+                result = {
+                    "integrity_valid": True,
+                    "status": manifest.status,
+                    "publication_authorized": False,
+                }
+            else:
+                serve_scene(args.directory, args.port)
+                return 0
+            print(json.dumps(result, indent=2))
+            return 0
         if args.command in {
             "case-study-demo",
             "verify-case-study",

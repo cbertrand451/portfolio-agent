@@ -65,6 +65,8 @@ jobs:
             python -m portfolio_agent case-study-demo --example "$example" --output ".portfolio-agent/browser-previews/$example"
             python -m portfolio_agent validate-case-study ".portfolio-agent/browser-previews/$example" --output ".portfolio-agent/browser-checks/$example"
           done
+          python -m portfolio_agent scene-demo --output .portfolio-agent/browser-previews/workshop
+          python -m portfolio_agent validate-scene .portfolio-agent/browser-previews/workshop --output .portfolio-agent/browser-checks/workshop
       - uses: actions/upload-artifact@v4
         if: always()
         with:

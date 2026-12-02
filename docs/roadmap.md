@@ -13,7 +13,7 @@ specification; existing functionality is preserved.
 | 5 | Deterministic bounded repository analysis, no code execution | 5a–5d implemented: inspection, static evidence, approved jobs and durable report recovery; hosted live rollout pending |
 | 6 | Ollama/llama.cpp/mock provider contract, schemas, compact model benchmarks | 6a–6d implemented for manual operation: adapters, benchmarks and durable draft/review jobs; broader model/editorial qualification pending |
 | 7 | Case-study pages, reusable editable components and preview builds | 7a–7c implemented for manual operation: scoped previews, factual blocks, author-context previews, Chromium validation and durable design decisions; publication and author-context approval remain separate work |
-| 8 | Primary pixel-art scene architecture, art direction, assets, interactions and visual review | Planned |
+| 8 | Primary pixel-art scene architecture, art direction, assets, interactions and visual review | 8a implemented: proposed shared tokens, original workshop scene, accessible interactions and Chromium checks; custom assets, project-specific art direction and scene review pending |
 | 9 | Separate gallery card package and independent update contract | Planned |
 | 10 | Review branches/PRs, output contract, update conflicts and manual edit preservation | Planned |
 | 11 | Feedback/style memory, change-impact analysis, targeted regeneration and advanced refinement | Planned |
@@ -73,3 +73,8 @@ approval permits building a preview, not approving its design or publishing it.
 
 The [Phase 7c design-review guide](design-review.md) covers opt-in browser setup,
 exact-package approval/rejection, local/shared receipts and CI screenshots.
+
+Phase 8 begins with [the pixel-world foundation](pixel-world.md): shared style
+contracts, original layered geometry and a standalone synthetic workshop (8a).
+Custom assets/reference management and generation interfaces follow in 8b,
+project-specific art direction/interactions in 8c, and scene visual review in 8d.

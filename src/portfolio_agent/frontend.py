@@ -48,6 +48,14 @@ class Structure(HTMLParser):
                 self.unsafe = True
 
 
+def browser_environment():
+    return {
+        key: value
+        for key, value in os.environ.items()
+        if not any(part in key.upper() for part in ("TOKEN", "SECRET", "PASSWORD", "API_KEY"))
+    }
+
+
 def validate_structure(payloads):
     document = Structure()
     document.feed(payloads["index.html"].decode("utf-8"))
@@ -95,13 +103,7 @@ def validate_frontend(directory, output):
         thread.start()
         try:
             with sync_playwright() as playwright:
-                environment = {
-                    key: value
-                    for key, value in os.environ.items()
-                    if not any(
-                        part in key.upper() for part in ("TOKEN", "SECRET", "PASSWORD", "API_KEY")
-                    )
-                }
+                environment = browser_environment()
                 with playwright.chromium.launch(headless=True, env=environment) as browser:
                     version = browser.version
                     for width, height in ((390, 844), (1280, 900)):

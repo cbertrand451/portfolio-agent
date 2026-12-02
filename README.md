@@ -45,6 +45,18 @@ Phase 7c adds optional real Chromium validation, desktop/mobile screenshots and
 separate package-bound design approval/rejection. See the
 [design-review guide](docs/design-review.md) for setup and GitHub test artifacts.
 
+## Explore the pixel-art workshop (Phase 8a)
+
+```bash
+python -m portfolio_agent scene-demo --output .portfolio-agent/workshop-v1
+python -m portfolio_agent preview-scene .portfolio-agent/workshop-v1
+```
+
+Open `http://127.0.0.1:8768/`. This original scene study has shared design tokens,
+a desk-lamp toggle, keyboard-accessible scene links and three bundled synthetic
+case studies. It requires no AI and creates no approvals. See the
+[pixel-world guide](docs/pixel-world.md) for contracts, testing and remaining work.
+
 ## Simulate a workflow
 
 Run commands from the repository root. Each invocation reopens the same database.

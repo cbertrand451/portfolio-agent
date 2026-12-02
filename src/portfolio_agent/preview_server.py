@@ -11,13 +11,18 @@ TYPES = {
     ".css": "text/css",
     ".json": "application/json",
     ".txt": "text/plain",
+    ".svg": "image/svg+xml",
 }
 
 
 def preview_server(directory, port=8765):
+    _, payloads = read_package(directory)
+    return snapshot_server(payloads, port)
+
+
+def snapshot_server(payloads, port=8765, *, csp=CSP):
     if type(port) is not int or not 0 <= port <= 65535:
         raise PageError("preview_invalid_port")
-    _, payloads = read_package(directory)
 
     class Handler(BaseHTTPRequestHandler):
         def log_message(self, *args):
@@ -44,7 +49,7 @@ def preview_server(directory, port=8765):
                 + "; charset=utf-8",
             )
             self.send_header("Content-Length", str(len(body)))
-            self.send_header("Content-Security-Policy", CSP)
+            self.send_header("Content-Security-Policy", csp)
             self.send_header("X-Content-Type-Options", "nosniff")
             self.send_header("X-Frame-Options", "DENY")
             self.send_header("Referrer-Policy", "no-referrer")

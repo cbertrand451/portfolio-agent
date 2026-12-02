@@ -53,3 +53,31 @@ def test_real_frontend_with_unreviewed_author_context(tmp_path):
     build_demo(target, context=AuthorContext.model_validate(context))
     assert validate_frontend(target, tmp_path / "checks").status == "passed"
     assert read_package(target)[0].author_context_review == "awaiting_review"
+
+
+def test_pixel_scene_keyboard_lamp_links_and_scaling(tmp_path):
+    from portfolio_agent.scene_frontend import validate_scene
+    from portfolio_agent.scenes import build_scene_demo
+
+    target = tmp_path / "scene"
+    build_scene_demo(target)
+    report = validate_scene(target, tmp_path / "checks")
+    assert report.contract == "pixel-scene-frontend-validation-v1"
+    assert report.status == "passed"
+    assert (tmp_path / "checks/390.png").exists()
+    assert (tmp_path / "checks/1280.png").exists()
+
+
+def test_pixel_scene_broken_interaction_fails_validation(tmp_path):
+    from test_design_reviews import rehash_file
+
+    from portfolio_agent.scene_frontend import validate_scene
+    from portfolio_agent.scenes import build_scene_demo
+
+    target = tmp_path / "scene"
+    build_scene_demo(target)
+    css = (target / "assets/styles.css").read_bytes() + b"\n.lamp-light { opacity: 0 !important; }"
+    rehash_file(target, "assets/styles.css", css)
+    with pytest.raises(PageError, match="lamp_check_failed"):
+        validate_scene(target, tmp_path / "checks")
+    assert not (tmp_path / "checks/validation.json").exists()
