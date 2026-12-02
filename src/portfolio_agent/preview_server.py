@@ -12,6 +12,8 @@ TYPES = {
     ".json": "application/json",
     ".txt": "text/plain",
     ".svg": "image/svg+xml",
+    ".png": "image/png",
+    ".jpg": "image/jpeg",
 }
 
 

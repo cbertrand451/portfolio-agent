@@ -62,7 +62,7 @@ def test_pixel_scene_keyboard_lamp_links_and_scaling(tmp_path):
     target = tmp_path / "scene"
     build_scene_demo(target)
     report = validate_scene(target, tmp_path / "checks")
-    assert report.contract == "pixel-scene-frontend-validation-v1"
+    assert report.contract == "pixel-scene-frontend-validation-v2"
     assert report.status == "passed"
     assert (tmp_path / "checks/390.png").exists()
     assert (tmp_path / "checks/1280.png").exists()
@@ -81,3 +81,30 @@ def test_pixel_scene_broken_interaction_fails_validation(tmp_path):
     with pytest.raises(PageError, match="lamp_check_failed"):
         validate_scene(target, tmp_path / "checks")
     assert not (tmp_path / "checks/validation.json").exists()
+
+
+def test_pixel_scene_custom_assets_keep_keyboard_navigation_and_titles(tmp_path):
+    from PIL import Image
+
+    from portfolio_agent.artwork import ArtworkLibrary
+    from portfolio_agent.scene_frontend import validate_scene
+    from portfolio_agent.scenes import build_scene_demo, read_scene
+
+    library = ArtworkLibrary(tmp_path / "library")
+    for key, role, size in (("title", "hero_title", (320, 64)), ("room", "hero_scene", (320, 200))):
+        path = tmp_path / (key + ".png")
+        Image.new("RGB", size, "#79b5ac").save(path)
+        library.import_file(
+            path,
+            key=key,
+            project="demo/workshop",
+            role=role,
+            creator="Synthetic browser fixture",
+            alt_text="Example pixel title" if key == "title" else "Example scene fixture",
+            license="MIT",
+        )
+    target = tmp_path / "custom"
+    build_scene_demo(target, library.root)
+    report = validate_scene(target, tmp_path / "checks")
+    assert report.status == "passed"
+    assert b'id="desk-lamp"' not in read_scene(target)[1]["index.html"]

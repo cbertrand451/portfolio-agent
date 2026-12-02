@@ -67,6 +67,10 @@ jobs:
           done
           python -m portfolio_agent scene-demo --output .portfolio-agent/browser-previews/workshop
           python -m portfolio_agent validate-scene .portfolio-agent/browser-previews/workshop --output .portfolio-agent/browser-checks/workshop
+          python -m portfolio_agent artwork-generate --library .portfolio-agent/artwork-fixtures --project demo/workshop --key reference --role reference --prompt "Synthetic pixel palette reference"
+          python -m portfolio_agent artwork-generate --library .portfolio-agent/artwork-fixtures --project demo/workshop --key title --role hero_title --prompt "Synthetic pixel title placeholder" --references reference
+          python -m portfolio_agent scene-demo --asset-library .portfolio-agent/artwork-fixtures --output .portfolio-agent/browser-previews/custom-title
+          python -m portfolio_agent validate-scene .portfolio-agent/browser-previews/custom-title --output .portfolio-agent/browser-checks/custom-title
       - uses: actions/upload-artifact@v4
         if: always()
         with:

@@ -57,6 +57,11 @@ a desk-lamp toggle, keyboard-accessible scene links and three bundled synthetic
 case studies. It requires no AI and creates no approvals. See the
 [pixel-world guide](docs/pixel-world.md) for contracts, testing and remaining work.
 
+Phase 8b adds pixel-art hero lettering, PNG/JPEG title/scene imports, a versionable
+reference library and exact-revision replacement while preserving originals.
+The [artwork guide](docs/artwork.md) includes commands and the local mock-generation
+boundary. Descriptions and subheaders retain normal readable fonts.
+
 ## Simulate a workflow
 
 Run commands from the repository root. Each invocation reopens the same database.

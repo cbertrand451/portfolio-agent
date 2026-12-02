@@ -8,7 +8,9 @@ from pathlib import Path
 from pydantic import ValidationError
 
 from .analysis import AnalysisError, LocalAnalyzer
+from .art_generation import generate_artwork
 from .artifacts import ArtifactError, GitHubArtifactStore, LocalArtifactStore
+from .artwork import ArtworkLibrary
 from .benchmarks import CASES, BenchmarkOptions, benchmark
 from .checkpoints import Checkpoints
 from .commands import CommandError
@@ -146,6 +148,32 @@ def parser() -> argparse.ArgumentParser:
         "scene-demo", help="build an original unpublished pixel-world study"
     )
     scene.add_argument("--output", type=Path, required=True)
+    scene.add_argument("--asset-library", type=Path)
+    scene.add_argument("--project", default="demo/workshop")
+    scene.add_argument("--title-asset")
+    scene.add_argument("--scene-asset")
+    scene.add_argument("--reference-assets", nargs="*", default=[])
+    for name in ("artwork-import", "artwork-generate", "artwork-list"):
+        art = commands.add_parser(
+            name, help="manage local unreviewed artwork; generation uses mock only"
+        )
+        art.add_argument("--library", type=Path, required=True)
+        if name == "artwork-list":
+            continue
+        art.add_argument("--key", required=True)
+        art.add_argument("--project", required=True)
+        art.add_argument("--role", choices=["hero_title", "hero_scene", "reference"], required=True)
+        art.add_argument("--replace-id")
+        if name == "artwork-import":
+            art.add_argument("--file", type=Path, required=True)
+            art.add_argument("--creator", required=True)
+            art.add_argument("--alt", required=True)
+            art.add_argument("--license", required=True)
+            art.add_argument("--license-note", default="")
+            art.add_argument("--source-url")
+        else:
+            art.add_argument("--prompt", required=True)
+            art.add_argument("--references", nargs="*", default=[])
     scene_check = commands.add_parser("validate-scene", help="check scene interactions in Chromium")
     scene_check.add_argument("directory", type=Path)
     scene_check.add_argument("--output", type=Path, required=True)
@@ -251,11 +279,49 @@ def main(argv: list[str] | None = None) -> int:
     configure_logging()
     try:
         config = AgentConfig.load(args.config)
+        if args.command in {"artwork-import", "artwork-generate", "artwork-list"}:
+            if args.shared or args.state is not None:
+                raise ValueError("artwork libraries do not use task state")
+            library = ArtworkLibrary(args.library)
+            if args.command == "artwork-list":
+                result = library.index().model_dump(mode="json")
+            elif args.command == "artwork-import":
+                result = library.import_file(
+                    args.file,
+                    key=args.key,
+                    project=args.project,
+                    role=args.role,
+                    creator=args.creator,
+                    alt_text=args.alt,
+                    license=args.license,
+                    license_note=args.license_note,
+                    source_url=args.source_url,
+                    replace_id=args.replace_id,
+                ).model_dump(mode="json")
+            else:
+                result = generate_artwork(
+                    library,
+                    key=args.key,
+                    project=args.project,
+                    role=args.role,
+                    prompt=args.prompt,
+                    references=args.references,
+                    replace_id=args.replace_id,
+                ).model_dump(mode="json")
+            print(json.dumps(result, indent=2))
+            return 0
         if args.command in {"scene-demo", "verify-scene", "preview-scene", "validate-scene"}:
             if args.shared or args.state is not None:
                 raise ValueError("scene demos do not use task state")
             if args.command == "scene-demo":
-                result = build_scene_demo(args.output)
+                result = build_scene_demo(
+                    args.output,
+                    args.asset_library,
+                    project=args.project,
+                    title_asset=args.title_asset,
+                    scene_asset=args.scene_asset,
+                    references=args.reference_assets,
+                )
             elif args.command == "validate-scene":
                 result = validate_scene(args.directory, args.output).model_dump(mode="json")
             elif args.command == "verify-scene":

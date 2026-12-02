@@ -16,6 +16,8 @@ nav a:hover, .text-link:hover { color: var(--amber); }
 .introduction { display: grid; grid-template-columns: 1.3fr 1fr; gap: 80px; align-items: end; padding: 74px 0 54px; }
 .eyebrow { color: var(--amber); text-transform: uppercase; font-size: .875rem; letter-spacing: .16em; font-weight: 600; }
 h1 { margin: 22px 0 0; font: 500 clamp(2.7rem, 5vw, 4.8rem)/1.08 Georgia, serif; letter-spacing: -.04em; white-space: pre-line; }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.hero-lettering { display: block; width: min(100%, 490px); height: auto; max-height: 220px; object-fit: contain; object-position: left; image-rendering: pixelated; }
 .intro-copy { max-width: 370px; color: #c0c8bf; padding-bottom: 7px; }
 .intro-copy p { margin: 0 0 24px; }
 .text-link { color: var(--paper); font-size: .95rem; }

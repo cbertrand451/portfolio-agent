@@ -1,10 +1,14 @@
-# Phase 8a: the pixel-world foundation
+# Phase 8a–8b: the pixel-world foundation
 
 Design 1 starts with an original, quiet workshop: a night window, a warm desk,
 books, a plant and a computer. This is an unpublished scene study using synthetic
 case studies. It establishes the shared visual and interaction foundation; it is
 not an approved personal homepage, gallery-card package or deployed portfolio.
 The pegboard backup remains separate and unchanged.
+
+Major titles and hero lettering are pixel art; smaller descriptions and subheaders
+use normal readable fonts. The workshop's main heading now uses original pixel
+lettering. See [custom artwork and preservation](artwork.md) for the Phase 8b workflow.
 
 ## Try the workshop
 
@@ -36,17 +40,17 @@ The reusable source models live in `scenes.py`, with original geometry in
 
 | File | Contract and role |
 | --- | --- |
-| `tokens.json` | `pixel-world-tokens-v1`: palette, canvas, display scales, outlines, light/shadow, type and motion rules |
+| `tokens.json` | `pixel-world-tokens-v2`: palette, canvas, display scales, pixel hero lettering, readable supporting type and motion |
 | `scene.json` | `pixel-scene-v1`: composition, ordered layers and bounded navigation hotspots |
-| `art-direction.json` | `pixel-art-direction-v1`: proposed art direction, original geometry source, empty reference list and manual-art preservation policy |
-| `manifest.json` | `pixel-scene-preview-v1`: exact allowlisted files, sizes, hashes and unreviewed scene status |
+| `art-direction.json` | `pixel-art-direction-v2`: proposed art direction, reference identities and manual-art preservation policy |
+| `manifest.json` | `pixel-scene-preview-v2`: exact allowlisted files, sizes, hashes and unreviewed scene status |
 
 The initial palette uses deep blue/charcoal, warm wood and amber, paper, muted sage
 and teal. All palette inputs are validated six-digit hex colors. The art uses a
 320 × 200 coordinate grid, integer geometry, sparse texture and crisp edges.
 Native, 2× and 3× presentation sizes keep the scene at 320, 640 or 960 pixels wide
-at supported breakpoints. Typography remains normal readable web text, with a
-16px body minimum and selective serif headings. The two-pixel outline baseline
+at supported breakpoints. Major title lettering is pixel art; supporting text uses
+normal fonts with a 16px body minimum. The two-pixel outline baseline
 allows thicker structural frames. Warm upper-left light and hard lower-right
 shadows give future scenes a consistent direction.
 
@@ -57,18 +61,19 @@ Links stay semantic HTML above the illustration, so the art is not the only rout
 through the page. There is no idle animation; reduced-motion preferences also
 disable smooth scrolling. The lighting toggle is a native checkbox and CSS state.
 
-The art is original code-native geometry, not copied game art or a generated raster
-asset. No image-generation provider has been selected or called. Art direction is
+The default art is original code-native geometry, not copied game art or a generated raster
+asset. The default needs no image-generation provider. Art direction is
 explicitly `proposed`, not approved style memory. The preservation policy gives
-user art priority and requires explicit authorization for replacement. Actual
-custom-asset ingestion and reference management arrive in Phase 8b; this increment
-does not accept or replace user artwork.
+user art priority and requires explicit authorization for replacement. Custom
+imports, references and retained revisions are implemented in [Phase 8b](artwork.md).
 
 ## Package and verification boundary
 
 The package contains HTML, CSS, the studio SVG, three metadata files, a README,
-a root manifest and three complete synthetic case-study packages: 26 files total,
-bounded to 2 MiB. Every root manifest path must match the fixed allowlist. Nested
+a root manifest and three complete synthetic case-study packages. New default
+packages have 28 files, including title artwork and `artwork.json`; selected images
+extend the allowlist, bounded to 8 MiB. Every root manifest path must match the
+derived allowlist. Nested
 case-study manifests are independently verified as well. Relative asset and page
 links make the output portable to static hosting, including future GitHub Pages
 publication, without a build runtime or service.
@@ -100,7 +105,7 @@ mobile/desktop integer scaling, loaded artwork, horizontal overflow, keyboard la
 control, hotspot destinations, field-note disclosures, all three nested example
 links and the keyboard skip link. Requests outside the verified package are blocked.
 Successful validation writes `validation.json`, `390.png` and `1280.png`; the report
-uses `pixel-scene-frontend-validation-v1` and includes the exact package hash and
+uses `pixel-scene-frontend-validation-v2` and includes the exact package hash and
 screenshot hashes. Failure leaves no successful final report.
 
 The existing dedicated frontend CI job runs the scene browser tests and saves a
@@ -114,10 +119,10 @@ Passing QA is not design approval. Scene packages cannot enter the case-study
 design approval path, and no scene approval or publication receipt is created.
 The current content/design approvals remain intact and separate from this study.
 
-## Remaining Phase 8 increments
+## Phase 8 increments
 
-- **8b:** reference registry, custom raster-asset import, provenance/licensing,
-  manual-asset preservation and the replaceable image-generation interface.
+- **8b implemented:** reference registry, PNG/JPEG imports, provenance/licensing,
+  immutable originals, explicit replacement and a mock generation interface.
 - **8c:** project-specific art-direction specifications and reusable interactions,
   grounded in approved project content and reviewed visual metaphors.
 - **8d:** scene visual-review integration, responsive/performance checks and explicit

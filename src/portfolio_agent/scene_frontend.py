@@ -1,6 +1,7 @@
 """Real-browser QA for synthetic scene packages, without granting design approval."""
 
 import hashlib
+import json
 from threading import Thread
 from typing import Literal
 
@@ -11,11 +12,11 @@ from .scenes import read_scene, scene_server
 
 
 class SceneFrontendReport(FrontendReport):
-    contract: Literal["pixel-scene-frontend-validation-v1"] = "pixel-scene-frontend-validation-v1"
+    contract: Literal["pixel-scene-frontend-validation-v2"] = "pixel-scene-frontend-validation-v2"
     checks: tuple[str, ...] = (
         "pixel_scales",
-        "lamp_toggle",
-        "hotspot_navigation",
+        "scene_controls_or_plain_art_navigation",
+        "hero_title_asset",
         "example_links",
         "keyboard_access",
         "no_horizontal_overflow",
@@ -28,7 +29,11 @@ def validate_scene(directory, output):
         from playwright.sync_api import Error, sync_playwright
     except ImportError:
         raise PageError("preview_browser_setup_required") from None
-    _, payloads = read_scene(directory)
+    manifest, payloads = read_scene(directory)
+    if manifest.contract != "pixel-scene-preview-v2":
+        raise PageError("scene_rebuild_required_for_current_visual_policy")
+    artwork = json.loads(payloads.get("artwork.json", b"{}"))
+    custom_scene = artwork.get("hero_scene") is not None
     digest = package_digest(payloads)
     output = output.absolute()
     if any(
@@ -81,8 +86,8 @@ def validate_scene(directory, output):
                               width: document.querySelector('.scene-frame')
                                 .getBoundingClientRect().width,
                               overflow: document.documentElement.scrollWidth > innerWidth,
-                              loaded: document.querySelector('img').complete &&
-                                document.querySelector('img').naturalWidth > 0
+                              loaded: [...document.querySelectorAll('img')].every(
+                                image => image.complete && image.naturalWidth > 0)
                             })""")
                             if (
                                 metrics["width"] != art_width
@@ -90,29 +95,52 @@ def validate_scene(directory, output):
                                 or not metrics["loaded"]
                             ):
                                 raise PageError("scene_layout_check_failed")
-                            lamp = page.get_by_role("checkbox", name="Desk lamp")
-                            lamp.focus()
-                            page.keyboard.press("Space")
                             if (
-                                page.locator(".lamp-light").evaluate(
-                                    "element => getComputedStyle(element).opacity"
+                                "artwork.json" in payloads
+                                and page.locator("h1 .hero-lettering").count() != 1
+                            ):
+                                raise PageError("scene_pixel_title_missing")
+                            if not custom_scene:
+                                lamp = page.get_by_role("checkbox", name="Desk lamp")
+                                lamp.focus()
+                                page.keyboard.press("Space")
+                                if (
+                                    page.locator(".lamp-light").evaluate(
+                                        "element => getComputedStyle(element).opacity"
+                                    )
+                                    != "0"
+                                ):
+                                    raise PageError("scene_lamp_check_failed")
+                                page.keyboard.press("Space")
+                                if (
+                                    page.locator(".lamp-light").evaluate(
+                                        "element => getComputedStyle(element).opacity"
+                                    )
+                                    != "1"
+                                ):
+                                    raise PageError("scene_lamp_check_failed")
+                                navigation = (
+                                    (
+                                        page.get_by_role(
+                                            "link", name="Computer: explore case studies"
+                                        ),
+                                        "#projects",
+                                    ),
+                                    (
+                                        page.get_by_role(
+                                            "link", name="Bookshelf: read field notes"
+                                        ),
+                                        "#notes",
+                                    ),
                                 )
-                                != "0"
-                            ):
-                                raise PageError("scene_lamp_check_failed")
-                            page.keyboard.press("Space")
-                            if (
-                                page.locator(".lamp-light").evaluate(
-                                    "element => getComputedStyle(element).opacity"
+                            else:
+                                if page.locator(".scene-hotspot, #desk-lamp").count():
+                                    raise PageError("scene_custom_art_has_unverified_controls")
+                                navigation = tuple(
+                                    (link, link.get_attribute("href"))
+                                    for link in page.locator(".room-alternatives a").all()
                                 )
-                                != "1"
-                            ):
-                                raise PageError("scene_lamp_check_failed")
-                            for label, target in (
-                                ("Computer: explore case studies", "#projects"),
-                                ("Bookshelf: read field notes", "#notes"),
-                            ):
-                                link = page.get_by_role("link", name=label)
+                            for link, target in navigation:
                                 link.focus()
                                 page.keyboard.press("Enter")
                                 if page.evaluate("location.hash") != target:

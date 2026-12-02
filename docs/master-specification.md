@@ -1015,6 +1015,11 @@ Responsive layouts, clear navigation, readable text, accessible controls, and fa
 
 The ideal result is a modern professional website whose visual world is expressed through custom pixel art.
 
+**Typography direction confirmed during development:** major titles and title/hero
+cards must use pixel-art lettering or custom pixel-art title assets. Smaller
+descriptions, subheaders and supporting copy use normal readable fonts. Preserve
+semantic text alternatives for artwork-based titles.
+
 ## 12.4 Cohesive world-building
 
 All pages should feel as though they belong to the same universe.
