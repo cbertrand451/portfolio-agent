@@ -134,8 +134,8 @@ restrictive CSP, Host-header and content-type protections.
 `verify-project-scene` checks file consistency and cross-record identity, not
 independent approval authenticity. As with earlier previews, self-edited hashes
 cannot supply authoritative content, artwork, design or publication decisions.
-Scene visual-review integration remains Phase 8d. The Phase 7c case-study design
-commands do not approve these new scene packages.
+[Phase 8d scene visual review](scene-review.md) supplies separate authoritative
+decisions. The Phase 7c case-study design commands do not approve scene packages.
 
 With the optional Playwright setup:
 
@@ -152,5 +152,5 @@ and screenshot hashes under `pixel-project-frontend-validation-v1`.
 CI runs scope/source/preservation tests on Python 3.11/3.12/3.13. Its Chromium job
 validates the three compositions and a custom-art reader hotspot, then includes
 project previews and screenshot evidence in the existing frontend artifact.
-Durable scene visual review is the next increment, Phase 8d; publication and
-independent gallery cards retain their later phases.
+Durable scene visual review is implemented in Phase 8d; publication and independent
+gallery cards retain their later phases.

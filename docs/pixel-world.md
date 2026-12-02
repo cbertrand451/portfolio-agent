@@ -126,7 +126,8 @@ The current content/design approvals remain intact and separate from this study.
 - **8c:** project-specific art-direction specifications and reusable interactions,
   implemented as [project scenes](project-scenes.md), grounded in selected approved
   content with proposed metaphors and exact-asset/draft hotspot bindings.
-- **8d:** scene visual-review integration, responsive/performance checks and explicit
+- **8d implemented:** [scene visual review](scene-review.md), responsive browser
+  checks within the bounded preview package, and exact-package local/shared
   design decisions before any publication workflow.
 
 Gallery cards and their independent lifecycle remain Phase 9; review branches,

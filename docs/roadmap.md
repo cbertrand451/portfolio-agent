@@ -13,7 +13,7 @@ specification; existing functionality is preserved.
 | 5 | Deterministic bounded repository analysis, no code execution | 5a–5d implemented: inspection, static evidence, approved jobs and durable report recovery; hosted live rollout pending |
 | 6 | Ollama/llama.cpp/mock provider contract, schemas, compact model benchmarks | 6a–6d implemented for manual operation: adapters, benchmarks and durable draft/review jobs; broader model/editorial qualification pending |
 | 7 | Case-study pages, reusable editable components and preview builds | 7a–7c implemented for manual operation: scoped previews, factual blocks, author-context previews, Chromium validation and durable design decisions; publication and author-context approval remain separate work |
-| 8 | Primary pixel-art scene architecture, art direction, assets, interactions and visual review | 8a–8c implemented for manual operation: shared style, artwork/reference preservation, approved-content project scenes and exact-draft interactions; scene visual review pending |
+| 8 | Primary pixel-art scene architecture, art direction, assets, interactions and visual review | 8a–8d implemented for manual operation: shared style, artwork/reference preservation, approved-content project scenes, exact-draft interactions and durable scene visual review; publication remains separate |
 | 9 | Separate gallery card package and independent update contract | Planned |
 | 10 | Review branches/PRs, output contract, update conflicts and manual edit preservation | Planned |
 | 11 | Feedback/style memory, change-impact analysis, targeted regeneration and advanced refinement | Planned |
@@ -78,4 +78,5 @@ Phase 8 begins with [the pixel-world foundation](pixel-world.md): shared style
 contracts, original layered geometry and a standalone synthetic workshop (8a).
 Custom assets/reference management and a mock generation interface are implemented
 in [8b](artwork.md). [8c project scenes](project-scenes.md) bind visual proposals
-and interactions to reviewed source content. Scene visual review follows in 8d.
+and interactions to reviewed source content. [8d scene visual review](scene-review.md)
+adds independent exact-package decisions with browser evidence in local/shared storage.

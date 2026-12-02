@@ -124,7 +124,7 @@ days. It is evidence for testing, not a design approval or live deployment. The
 normal Python 3.11/3.12/3.13 jobs keep browser tests opt-in; the dedicated job
 requires them using `PORTFOLIO_BROWSER_TESTS=1`.
 
-Phase 8 is the next implementation phase: the primary pixel-art scene architecture,
-design tokens, art direction and interactions. The reader remains the technical
-case-study foundation. Pixel-art assets, card generation, publication, PR-based
-updates and manual-edit reconciliation retain their separate later phases.
+Phase 8 adds the pixel-art scene architecture, tokens, assets and interactions.
+[Scene visual review](scene-review.md) uses its own commands and receipt family;
+reader approval does not transfer to a scene. Card generation, publication,
+PR-based updates and manual-edit reconciliation retain their later phases.

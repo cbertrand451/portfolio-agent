@@ -14,6 +14,12 @@ from .pages import CaseStudyPage, PageError, PageLayout, read_package, render_pa
 
 
 class DesignReviews:
+    schema = "design_schema"
+    table = "design_reviews"
+    audit = "design_audit"
+    backup_label = "design-reviews"
+    review_model = DesignReview
+
     def __init__(self, config, database, artifacts):
         self.config, self.database, self.artifacts = config, database, artifacts
 
@@ -48,17 +54,17 @@ class DesignReviews:
             raise PageError("design_review_renderer_mismatch_rebuild_required")
         return manifest, page, package_digest(payloads), task
 
-    @staticmethod
-    def _get(db, digest):
-        if not db.execute("SELECT 1 FROM sqlite_master WHERE name='design_schema'").fetchone():
+    @classmethod
+    def _get(cls, db, digest):
+        if not db.execute("SELECT 1 FROM sqlite_master WHERE name=?", (cls.schema,)).fetchone():
             return None
         row = db.execute(
-            "SELECT payload FROM design_reviews WHERE package_sha256=?", (digest,)
+            f"SELECT payload FROM {cls.table} WHERE package_sha256=?", (digest,)
         ).fetchone()
-        return DesignReview.model_validate_json(row[0]) if row else None
+        return cls.review_model.model_validate_json(row[0]) if row else None
 
     def status(self, directory):
-        digest = package_digest(read_package(directory)[1])
+        digest = self._status_digest(directory)
         with self.database.transaction(readonly=True) as db:
             review = self._get(db, digest)
         return (
@@ -77,26 +83,28 @@ class DesignReviews:
             return
         with closing(sqlite3.connect(path, timeout=30)) as source:
             if not source.execute(
-                "SELECT 1 FROM sqlite_master WHERE name='design_schema'"
+                "SELECT 1 FROM sqlite_master WHERE name=?", (self.schema,)
             ).fetchone():
-                target = path.with_name(f"{path.name}.before-design-reviews-{uuid4().hex}.sqlite3")
+                target = path.with_name(
+                    f"{path.name}.before-{self.backup_label}-{uuid4().hex}.sqlite3"
+                )
                 with closing(sqlite3.connect(target)) as backup:
                     source.backup(backup)
 
-    @staticmethod
-    def _initialize(db):
-        db.execute("CREATE TABLE IF NOT EXISTS design_schema (version INTEGER NOT NULL)")
-        versions = db.execute("SELECT version FROM design_schema").fetchall()
+    @classmethod
+    def _initialize(cls, db):
+        db.execute(f"CREATE TABLE IF NOT EXISTS {cls.schema} (version INTEGER NOT NULL)")
+        versions = db.execute(f"SELECT version FROM {cls.schema}").fetchall()
         if not versions:
-            db.execute("INSERT INTO design_schema VALUES (1)")
+            db.execute(f"INSERT INTO {cls.schema} VALUES (1)")
         elif len(versions) != 1 or versions[0][0] != 1:
             raise PageError("design_review_unsupported_schema")
         db.execute(
-            "CREATE TABLE IF NOT EXISTS design_reviews "
+            f"CREATE TABLE IF NOT EXISTS {cls.table} "
             "(package_sha256 TEXT PRIMARY KEY, payload TEXT NOT NULL)"
         )
         db.execute(
-            "CREATE TABLE IF NOT EXISTS design_audit "
+            f"CREATE TABLE IF NOT EXISTS {cls.audit} "
             "(sequence INTEGER PRIMARY KEY, package_sha256 TEXT NOT NULL, "
             "event TEXT NOT NULL, timestamp REAL NOT NULL)"
         )
@@ -107,22 +115,33 @@ class DesignReviews:
         if row is None or Snapshot.model_validate_json(row[0]).tasks.get(task.id) != task:
             raise PageError("design_review_source_changed")
 
+    def _status_digest(self, directory):
+        return package_digest(read_package(directory)[1])
+
+    def _validate(self, directory, output):
+        return validate_frontend(directory, output)
+
+    def _review_details(self, directory, manifest, digest):
+        return {
+            "author_context_sha256": manifest.author_context_sha256,
+            "author_context_review": manifest.author_context_review,
+        }
+
     def prepare(self, directory, output):
         manifest, page, digest, task = self._package(directory)
         with self.database.transaction(readonly=True) as db:
             existing = self._get(db, digest)
         if existing:
             return existing
-        validation = validate_frontend(directory, output)
+        validation = self._validate(directory, output)
         if validation.package_sha256 != digest or self._package(directory)[2] != digest:
             raise PageError("design_review_package_changed")
-        review = DesignReview(
+        review = self.review_model(
             package_sha256=digest,
             repository=page.draft.source.repository,
             generation_task_id=task.id,
             approved_draft_sha256=page.approved_draft_sha256,
-            author_context_sha256=manifest.author_context_sha256,
-            author_context_review=manifest.author_context_review,
+            **self._review_details(directory, manifest, digest),
             validation=validation,
             registered_at=time.time(),
         )
@@ -133,11 +152,9 @@ class DesignReviews:
             existing = self._get(db, digest)
             if existing:
                 return existing
+            db.execute(f"INSERT INTO {self.table} VALUES (?,?)", (digest, review.model_dump_json()))
             db.execute(
-                "INSERT INTO design_reviews VALUES (?,?)", (digest, review.model_dump_json())
-            )
-            db.execute(
-                "INSERT INTO design_audit(package_sha256,event,timestamp) VALUES (?,?,?)",
+                f"INSERT INTO {self.audit}(package_sha256,event,timestamp) VALUES (?,?,?)",
                 (digest, "prepared", review.registered_at),
             )
         return review
@@ -153,7 +170,7 @@ class DesignReviews:
             prior = self._get(db, digest)
             if prior is None or prior.state != "awaiting_design_review":
                 raise PageError("design_review_not_pending")
-            review = DesignReview.model_validate(
+            review = self.review_model.model_validate(
                 {
                     **prior.model_dump(),
                     "state": decision,
@@ -162,11 +179,11 @@ class DesignReviews:
                 }
             )
             db.execute(
-                "UPDATE design_reviews SET payload=? WHERE package_sha256=?",
+                f"UPDATE {self.table} SET payload=? WHERE package_sha256=?",
                 (review.model_dump_json(), digest),
             )
             db.execute(
-                "INSERT INTO design_audit(package_sha256,event,timestamp) VALUES (?,?,?)",
+                f"INSERT INTO {self.audit}(package_sha256,event,timestamp) VALUES (?,?,?)",
                 (digest, decision, review.decided_at),
             )
         return review

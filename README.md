@@ -69,6 +69,12 @@ then `python -m portfolio_agent preview-project-scene .portfolio-agent/project-v
 See the [project-scene guide](docs/project-scenes.md) for real approved-source builds
 and custom-art bindings. Designs remain proposed and unpublished.
 
+Phase 8d adds independent scene visual review with real browser evidence and
+durable local/shared decisions. Use `prepare-scene-review`, `scene-review`,
+`approve-scene-design` or `reject-scene-design` with an approved-content scene.
+See the [scene-review guide](docs/scene-review.md) for inspection and exact-package
+approval. Design approval does not publish anything.
+
 ## Simulate a workflow
 
 Run commands from the repository root. Each invocation reopens the same database.

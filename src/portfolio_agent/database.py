@@ -56,6 +56,9 @@ TABLES = {
     "design_schema": ("version", ""),
     "design_reviews": ("package_sha256 payload", "package_sha256"),
     "design_audit": ("sequence package_sha256 event timestamp", "sequence"),
+    "scene_design_schema": ("version", ""),
+    "scene_design_reviews": ("package_sha256 payload", "package_sha256"),
+    "scene_design_audit": ("sequence package_sha256 event timestamp", "sequence"),
 }
 FAMILIES = {
     "discovery_schema": {"discovery_schema", "repositories", "notifications", "discovery_audit"},
@@ -70,6 +73,7 @@ FAMILIES = {
     "dispatch_schema": {"dispatch_schema", "dispatch_queue", "dispatch_audit"},
     "checkpoint_schema": {"checkpoint_schema", "stage_checkpoints", "checkpoint_audit"},
     "design_schema": {"design_schema", "design_reviews", "design_audit"},
+    "scene_design_schema": {"scene_design_schema", "scene_design_reviews", "scene_design_audit"},
 }
 PROJECT_STATES = {"discovered", "deferred", "ready", "draft", "published", "excluded"}
 
@@ -181,14 +185,21 @@ def validate_database(db: sqlite3.Connection) -> list[str]:
                 task = snapshot.tasks.get(ref.task_id)
                 if task is None or ref.stage_index >= len(task.stages):
                     raise SharedStateError("shared_database_invalid_checkpoint")
-        if "design_schema" in names:
+        for prefix in ("design", "scene_design"):
+            if prefix + "_schema" not in names:
+                continue
             from .design_models import DesignReview
 
+            review_model = DesignReview
+            if prefix == "scene_design":
+                from .scene_reviews import SceneDesignReview
+
+                review_model = SceneDesignReview
             if "state" not in names:
                 raise SharedStateError("shared_database_incomplete_schema")
             reviews = {}
-            for row in db.execute("SELECT * FROM design_reviews"):
-                review = DesignReview.model_validate_json(row["payload"])
+            for row in db.execute(f"SELECT * FROM {prefix}_reviews"):
+                review = review_model.model_validate_json(row["payload"])
                 task = snapshot.tasks.get(review.generation_task_id)
                 if (
                     row["package_sha256"] != review.package_sha256
@@ -202,7 +213,7 @@ def validate_database(db: sqlite3.Connection) -> list[str]:
                     raise SharedStateError("shared_database_invalid_design_review")
                 reviews[review.package_sha256] = review
             events = {digest: [] for digest in reviews}
-            for row in db.execute("SELECT * FROM design_audit ORDER BY sequence"):
+            for row in db.execute(f"SELECT * FROM {prefix}_audit ORDER BY sequence"):
                 if (
                     row["package_sha256"] not in reviews
                     or type(row["sequence"]) is not int

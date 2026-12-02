@@ -4,6 +4,8 @@ import json
 import os
 
 import pytest
+from test_design_reviews import design_runtime as design_runtime
+from test_pages import reviewed_source as reviewed_source
 
 from portfolio_agent.frontend import validate_frontend
 from portfolio_agent.pages import PageError, build_demo, read_package
@@ -142,3 +144,26 @@ def test_project_scene_custom_bound_reader_hotspot(tmp_path):
         bound, library=library.root, bindings=ProjectBindings.model_validate(template)
     )
     assert validate_project_scene(bound, tmp_path / "checks").status == "passed"
+
+
+def test_scene_review_preparation_runs_real_browser_and_keeps_human_decision_pending(
+    design_runtime, tmp_path
+):
+    from portfolio_agent.project_scenes import build_project_scene
+    from portfolio_agent.scene_reviews import SceneReviews
+
+    config, scheduler, reader_service, reader, _ = design_runtime
+    task_id = json.loads((reader / "page.json").read_bytes())["generation_task_id"]
+    directory = tmp_path / "real-reviewed-scene"
+    build_project_scene(
+        task_id, config, reader_service.database, reader_service.artifacts, directory
+    )
+    before = scheduler.snapshot().model_dump_json()
+    service = SceneReviews(config, reader_service.database, reader_service.artifacts)
+    review = service.prepare(directory, tmp_path / "real-scene-checks")
+    assert review.state == "awaiting_design_review"
+    assert review.validation.contract == "pixel-project-frontend-validation-v1"
+    assert (tmp_path / "real-scene-checks/validation.json").exists()
+    assert (tmp_path / "real-scene-checks/390.png").exists()
+    assert review.publication_authorized is False
+    assert scheduler.snapshot().model_dump_json() == before

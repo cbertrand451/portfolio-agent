@@ -50,6 +50,7 @@ from .project_scenes import (
 from .projects import CommentContext, ProjectCommands
 from .providers import ProviderError, provider_health
 from .scene_frontend import validate_scene
+from .scene_reviews import SceneReviews
 from .scenes import build_scene_demo, read_scene, serve_scene
 from .scheduler import Scheduler
 from .shared import GitHubSnapshotStore, SharedStateError
@@ -226,6 +227,18 @@ def parser() -> argparse.ArgumentParser:
         decision = commands.add_parser(name, help="record a separate digest-bound design decision")
         decision.add_argument("directory", type=Path)
         decision.add_argument("--package-sha256", required=True)
+    for name in (
+        "prepare-scene-review",
+        "scene-review",
+        "approve-scene-design",
+        "reject-scene-design",
+    ):
+        scene_review = commands.add_parser(name, help="review the exact approved-content scene")
+        scene_review.add_argument("directory", type=Path)
+        if name == "prepare-scene-review":
+            scene_review.add_argument("--output", type=Path, required=True)
+        elif name != "scene-review":
+            scene_review.add_argument("--package-sha256", required=True)
     preview = commands.add_parser(
         "preview-case-study", help="serve a verified snapshot on loopback"
     )
@@ -511,22 +524,29 @@ def main(argv: list[str] | None = None) -> int:
             "design-review",
             "approve-design",
             "reject-design",
+            "prepare-scene-review",
+            "scene-review",
+            "approve-scene-design",
+            "reject-scene-design",
         }:
             artifacts = (
                 GitHubArtifactStore(config.shared_state, client)
                 if args.shared
                 else LocalArtifactStore(config.state_path.parent / "artifacts")
             )
-            service = DesignReviews(config, database or LocalDatabase(config.state_path), artifacts)
-            if args.command == "design-review":
+            review_type = SceneReviews if "scene" in args.command else DesignReviews
+            service = review_type(config, database or LocalDatabase(config.state_path), artifacts)
+            if args.command in {"design-review", "scene-review"}:
                 result = service.status(args.directory)
-            elif args.command == "prepare-design-review":
+            elif args.command in {"prepare-design-review", "prepare-scene-review"}:
                 result = service.prepare(args.directory, args.output).model_dump(mode="json")
             else:
                 result = service.decide(
                     args.directory,
                     args.package_sha256,
-                    "approved" if args.command == "approve-design" else "rejected",
+                    "approved"
+                    if args.command in {"approve-design", "approve-scene-design"}
+                    else "rejected",
                 ).model_dump(mode="json")
             print(json.dumps(result, indent=2))
             return 0
