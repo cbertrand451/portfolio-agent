@@ -10,6 +10,10 @@ will establish the shared design language for project pages. Preserve the pixel-
 feedback and references below while keeping current layouts/styles provisional
 and replaceable; defer final visual polish until the main-site reference exists.
 
+The finished project pages are subpages of `cbertrand451.github.io`, linked from
+its gallery cards and sharing its deployment. The separate homepage coding project
+establishes their visual reference; it is not a separate production hosting plan.
+
 ## Visual target
 
 - Use finer, smaller visible pixels with deliberate crisp edges and pixel clusters.

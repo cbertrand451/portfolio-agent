@@ -6,6 +6,10 @@ visual design is deferred until the user's separate `cbertrand451.github.io`
 project establishes a reference. The [pixel-art direction](pixel-art-direction.md)
 and the supplied references remain the quality target.
 
+The production gallery belongs to `cbertrand451.github.io`. Its cards will link to
+project subpages on that same website. Separate card/case-study packages describe
+independent update scopes within the main site, not separate production hosts.
+
 The subsequent [collectible-card reference](design-references/05-collectible-cards.png)
 clarifies the intended gallery format: upright pixel-art frames, large project
 titles centered where the example's characters stand, and smaller descriptions

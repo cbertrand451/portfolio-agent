@@ -104,6 +104,12 @@ Use a disposable website destination for rollout drills; building/redesigning th
 user's main website remains a separate project. Record actual outcomes rather
 than checking off a row because its offline analogue passed.
 
+Production uses one website: `https://cbertrand451.github.io/`, from the
+`cbertrand451/cbertrand451.github.io` repository. Individual project pages are
+subpages there, reached from the main gallery cards. Any disposable Pages test
+destination in this checklist is a sandbox; it does not imply separate production
+websites for each project.
+
 ## Refinement limits
 
 The image backend is a deterministic placeholder. Structured preference memory

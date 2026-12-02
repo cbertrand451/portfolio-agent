@@ -14,6 +14,11 @@ Explicit source, discovery, orchestration and publication commands contact GitHu
 deployment verification also reads the authorized Pages URL. Explicit `--shared`
 operation persists state and stage artifacts to the configured private repository.
 
+Production project pages are subpages of `https://cbertrand451.github.io/`, hosted
+in `cbertrand451/cbertrand451.github.io` with the main portfolio. Gallery cards
+will link to those subpages. Building the homepage in a separate coding project
+does not require separate production websites for individual projects.
+
 ## Setup
 
 Python 3.11+ on Linux, macOS, or Windows:

@@ -4,7 +4,7 @@
 
 **Project:** GitHub Portfolio Agent  
 **Agent repository:** `cbertrand451/portfolio-agent`  
-**Portfolio destination:** GitHub Pages, hosted through the user's GitHub account  
+**Portfolio destination:** `https://cbertrand451.github.io/`, published from `cbertrand451/cbertrand451.github.io`<br>
 **Primary implementation language:** Python  
 **Automation infrastructure:** GitHub Actions  
 **Human approval interface:** GitHub Issues  
@@ -12,6 +12,21 @@
 **Backup portfolio design:** Design 2 — Pegboard Gallery  
 **Infrastructure budget:** $0 in recurring costs  
 **Execution model:** Asynchronous, checkpointed, resumable, approval-driven
+
+### Website hierarchy
+
+The production portfolio is one website at `cbertrand451.github.io`. Individual
+project case studies and interactive covers are subpages of that website, and
+the main gallery cards link to those subpages. Project source repositories remain
+separate source inputs; they do not need their own production Pages deployments.
+
+The homepage will be built/refined in a separate coding project, then establish
+the shared visual reference for these subpages. That development separation does
+not introduce another production hostname or website. Friendly routes such as
+`/projects/example/` belong to the main site's later integration. The agent's
+current `portfolio-generated/` ownership namespace also lives within the same
+website repository and deployment. A disposable test site is only a qualification
+sandbox, not the production hosting architecture.
 
 ### Your role
 

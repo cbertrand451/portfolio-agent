@@ -47,6 +47,12 @@ artifacts; edit the actual inputs and prepare a new plan instead of editing one.
 
 ## Output and ownership contract
 
+The production destination is the existing `cbertrand451/cbertrand451.github.io`
+website repository, served at `https://cbertrand451.github.io/`. Each project is a
+subpage of that website, with its gallery card linking to its case study. Project
+source repositories do not require separate production Pages deployments. A
+disposable site used during qualification is only a test destination.
+
 The dedicated site namespace is deliberately separate from the manually built
 homepage, routing, components and styles:
 
@@ -57,6 +63,14 @@ portfolio-generated/
     card/              # independent card package
     case-study/        # reader OR project scene with nested reader
 ```
+
+These paths are below the main website root. For example, the current generated
+case-study package for `cbertrand451/example` would be served beneath
+`https://cbertrand451.github.io/portfolio-generated/cbertrand451/example/case-study/`.
+The future homepage integration can expose a friendlier `/projects/example/`
+route while preserving the scoped ownership contract; that route mapping is not
+implemented or asserted by publication planning today. Production finalization
+uses the main site's root URL (`https://cbertrand451.github.io/`).
 
 `index.json` uses `portfolio-managed-output-v1`. It records separate per-project,
 per-target ownership with file paths, sizes, hashes and package/review identities.
