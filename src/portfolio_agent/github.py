@@ -299,6 +299,25 @@ class GitHubClient:
     def publication_create_pull(self, repository, body):
         return self._publication_write(f"/repos/{repository}/pulls", body)
 
+    def publication_checks(self, repository, sha):
+        return self._request(
+            "GET", f"/repos/{repository}/commits/{sha}/check-runs?filter=latest&per_page=100"
+        )
+
+    def publication_pages(self, repository):
+        return self._request("GET", f"/repos/{repository}/pages")
+
+    def publication_deployment(self, repository, deployment_id):
+        return self._request("GET", f"/repos/{repository}/deployments/{deployment_id}")
+
+    def publication_deployment_statuses(self, repository, deployment_id):
+        rows = self._request(
+            "GET", f"/repos/{repository}/deployments/{deployment_id}/statuses?per_page=100"
+        )
+        if not isinstance(rows, list) or len(rows) >= 100:
+            raise GitHubError("github_deployment_status_limit")
+        return rows
+
     def create_artifact_file(
         self, repository: RepositoryName, branch: str, digest: str, content: str
     ) -> dict:

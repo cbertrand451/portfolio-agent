@@ -36,7 +36,12 @@ PROJECT_TRANSITIONS = {
     ProjectState.DEFERRED: {ProjectState.READY, ProjectState.DRAFT, ProjectState.EXCLUDED},
     ProjectState.EXCLUDED: {ProjectState.READY, ProjectState.DRAFT, ProjectState.DEFERRED},
     ProjectState.READY: {ProjectState.DRAFT, ProjectState.DEFERRED, ProjectState.EXCLUDED},
-    ProjectState.DRAFT: {ProjectState.READY, ProjectState.DEFERRED, ProjectState.EXCLUDED},
+    ProjectState.DRAFT: {
+        ProjectState.READY,
+        ProjectState.DEFERRED,
+        ProjectState.EXCLUDED,
+        ProjectState.PUBLISHED,
+    },
     ProjectState.PUBLISHED: {ProjectState.DEFERRED, ProjectState.EXCLUDED},
 }
 

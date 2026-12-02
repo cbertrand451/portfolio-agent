@@ -54,6 +54,7 @@ from .projects import CommentContext, ProjectCommands
 from .providers import ProviderError, provider_health
 from .publication_prs import PublicationPRs
 from .publishing import Publishing
+from .releases import Releases
 from .scene_frontend import validate_scene
 from .scene_reviews import SceneReviews
 from .scenes import build_scene_demo, read_scene, serve_scene
@@ -187,6 +188,27 @@ def parser() -> argparse.ArgumentParser:
             request.add_argument(
                 "--apply", action="store_true", help="create the review branch and draft PR"
             )
+    release = commands.add_parser(
+        "authorize-publication", help="preview or record exact publication authorization"
+    )
+    release.add_argument("request_sha256")
+    release.add_argument("--commit-sha", required=True)
+    release.add_argument("--site-url", required=True)
+    release.add_argument("--require-check", action="append", required=True)
+    release.add_argument("--authorization-sha256")
+    release.add_argument("--apply", action="store_true")
+    for name in (
+        "publication-release-status",
+        "revoke-publication",
+        "verify-publication-merge",
+        "verify-publication",
+    ):
+        release = commands.add_parser(name)
+        release.add_argument("authorization_sha256")
+        if name == "revoke-publication":
+            release.add_argument("--apply", action="store_true")
+        if name == "verify-publication":
+            release.add_argument("--deployment-id", type=int, required=True)
     case = commands.add_parser(
         "build-case-study", help="build an unpublished reviewed-content page"
     )
@@ -600,6 +622,45 @@ def main(argv: list[str] | None = None) -> int:
                 require_token=True, token_variable="PORTFOLIO_STATE_TOKEN"
             )
             database = SharedDatabase(GitHubSnapshotStore(config.shared_state, client))
+        if args.command in {
+            "authorize-publication",
+            "publication-release-status",
+            "revoke-publication",
+            "verify-publication-merge",
+            "verify-publication",
+        }:
+            artifacts = (
+                GitHubArtifactStore(config.shared_state, client)
+                if args.shared
+                else LocalArtifactStore(config.state_path.parent / "artifacts")
+            )
+            api = (
+                None
+                if args.command == "publication-release-status"
+                else GitHubClient.from_environment(
+                    require_token=True, token_variable="PORTFOLIO_PUBLISH_TOKEN"
+                )
+            )
+            service = Releases(config, database or LocalDatabase(config.state_path), artifacts, api)
+            if args.command == "authorize-publication":
+                result = service.authorize(
+                    args.request_sha256,
+                    args.commit_sha,
+                    args.site_url,
+                    args.require_check,
+                    apply=args.apply,
+                    authorization_sha256=args.authorization_sha256,
+                )
+            elif args.command == "publication-release-status":
+                result = service.status(args.authorization_sha256)
+            elif args.command == "revoke-publication":
+                result = service.revoke(args.authorization_sha256, apply=args.apply)
+            elif args.command == "verify-publication-merge":
+                result = service.observe_merge(args.authorization_sha256)
+            else:
+                result = service.verify(args.authorization_sha256, args.deployment_id)
+            print(json.dumps(result, indent=2))
+            return 0
         if args.command in {
             "prepare-publication-pr",
             "open-publication-pr",

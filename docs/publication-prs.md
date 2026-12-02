@@ -120,6 +120,6 @@ revisions. Schema validation checks source approvals and exact audit/state histo
 
 Status reads the durable local/shared receipt and needs no publishing token. It
 records creation history, not live merge/deployment status. `publication_authorized`
-always stays false. No Issue command or scheduled workflow can invoke this path
-automatically. Final publication authorization and merge/deployment verification
-remain Phase 10c work.
+always stays false for this staging receipt. No Issue command or scheduled workflow
+can invoke this path automatically. [Phase 10c](publication-releases.md) adds a
+separate final authorization and manual-merge/static-deployment verification ledger.

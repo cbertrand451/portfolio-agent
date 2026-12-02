@@ -15,7 +15,7 @@ specification; existing functionality is preserved.
 | 7 | Case-study pages, reusable editable components and preview builds | 7a–7c implemented for manual operation: scoped previews, factual blocks, author-context previews, Chromium validation and durable design decisions; publication and author-context approval remain separate work |
 | 8 | Primary pixel-art scene architecture, art direction, assets, interactions and visual review | 8a–8d implemented for manual operation: shared style, artwork/reference preservation, approved-content project scenes, exact-draft interactions and durable scene visual review; publication remains separate |
 | 9 | Separate gallery card package and independent update contract | 9a–9c implemented for manual operation: independent packages, collectible composition, reviewed source indicators, preserved artwork and durable exact-package card design review; final visual polish follows the main-site reference |
-| 10 | Review branches/PRs, output contract, update conflicts and manual edit preservation | 10a–10b implemented for manual operation: publication bundles, ownership/conflict checks, revision-bound review branches and conservatively recoverable draft PRs; live PR qualification, final publication authorization and deployment remain |
+| 10 | Review branches/PRs, output contract, update conflicts and manual edit preservation | 10a–10c implemented for manual operation: scoped bundles, revision-bound draft PRs, explicit authorization/revocation, human-merge observation and static Pages verification with registry evidence; live qualification remains pending and merges stay in GitHub's protected human flow |
 | 11 | Feedback/style memory, change-impact analysis, targeted regeneration and advanced refinement | Planned |
 
 Design 1 is a detailed interactive pixel-art world with project-specific moods.
@@ -98,3 +98,7 @@ independently rechecked before future remote publishing steps.
 Phase 10b adds [revision-bound draft PR delivery](publication-prs.md), with separate
 publishing credentials, create-only review branches and durable reservation before
 PR creation. Automated tests use fake repositories; live qualification is pending.
+Phase 10c adds [final authorization and publication evidence](publication-releases.md).
+It pins CI producers and the exact commit/tree, observes the manual protected merge,
+verifies a Pages deployment and served static output, and records per-target metadata.
+Live browser/full-homepage checks and unattended rollout remain separate qualification.

@@ -11,6 +11,15 @@ It provides no ref-update, force-push, auto-merge or deployment operation. PR PO
 have durable reservations and conservative identity-bound reconciliation. Tests
 mock all remote publishing writes; no live publisher workflow is activated.
 
+## Phase 10c finalization boundary
+
+Phase 10c's [final authorization](publication-releases.md) is a separate exact-commit
+decision with named CI/App identities. Merge remains human-controlled; the agent
+observes it and records only matching results. Public Pages verification sends no
+API token or cookies, follows no redirects and accepts only the authorized
+`OWNER.github.io` host/path. It records exact static-output evidence, not continuous
+availability or full-site browser approval. No finalization command writes to GitHub.
+
 ## Local foundation
 
 Phase 1 requires no GitHub tokens, secrets, API calls, repository clones, or

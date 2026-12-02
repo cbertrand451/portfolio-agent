@@ -98,6 +98,20 @@ def test_publication_writes_require_an_explicit_token(method, args):
     assert not api._opener.requests
 
 
+def test_release_verification_endpoints_are_read_only():
+    api = client({}, {}, {}, [])
+    api.publication_checks("owner/site", "a" * 40)
+    api.publication_pages("owner/site")
+    api.publication_deployment("owner/site", 55)
+    api.publication_deployment_statuses("owner/site", 55)
+    requests = [r for r, _ in api._opener.requests]
+    assert all(r.method == "GET" for r in requests)
+    assert requests[0].full_url.endswith(
+        f"/commits/{'a' * 40}/check-runs?filter=latest&per_page=100"
+    )
+    assert requests[-1].full_url.endswith("/deployments/55/statuses?per_page=100")
+
+
 def test_issue_pagination_uses_all_states_and_post_has_fixed_destination():
     rows = [{"number": i, "body": "example"} for i in range(1, 101)]
     api = client(rows, [], {"number": 101, "body": "body"})

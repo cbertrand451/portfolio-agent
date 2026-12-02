@@ -110,8 +110,8 @@ and belongs to the review bundle, not the website payload tree.
 [Phase 10b](publication-prs.md) binds plans to a verified destination Git revision,
 creates review branches/draft PRs on explicit `--apply`, and reconciles interrupted
 remote writes without blindly repeating a PR POST.
-Final publication authorization, merge/deployment checks and recorded publication
-metadata remain later steps. No live publishing workflow is enabled here.
+[Phase 10c](publication-releases.md) adds final authorization, manual-merge checks
+and recorded static-deployment evidence. No live publishing workflow is enabled here.
 
 Tests in `tests/test_publishing.py` use disposable destination folders and fake
 approved local/shared runtimes. They simulate a prior accepted change only inside

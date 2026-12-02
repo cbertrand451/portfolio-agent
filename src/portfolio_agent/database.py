@@ -65,6 +65,9 @@ TABLES = {
     "publication_schema": ("version", ""),
     "publication_requests": ("request_sha256 payload", "request_sha256"),
     "publication_audit": ("sequence request_sha256 event timestamp", "sequence"),
+    "release_schema": ("version", ""),
+    "publication_releases": ("authorization_sha256 payload", "authorization_sha256"),
+    "release_audit": ("sequence authorization_sha256 event timestamp", "sequence"),
 }
 FAMILIES = {
     "discovery_schema": {"discovery_schema", "repositories", "notifications", "discovery_audit"},
@@ -82,6 +85,7 @@ FAMILIES = {
     "scene_design_schema": {"scene_design_schema", "scene_design_reviews", "scene_design_audit"},
     "card_design_schema": {"card_design_schema", "card_design_reviews", "card_design_audit"},
     "publication_schema": {"publication_schema", "publication_requests", "publication_audit"},
+    "release_schema": {"release_schema", "publication_releases", "release_audit"},
 }
 PROJECT_STATES = {"discovered", "deferred", "ready", "draft", "published", "excluded"}
 
@@ -250,6 +254,16 @@ def validate_database(db: sqlite3.Connection) -> list[str]:
                 validate_publication_rows(db)
             except PageError:
                 raise SharedStateError("shared_database_invalid_publication") from None
+        if "release_schema" in names:
+            from .pages import PageError
+            from .releases import validate_release_rows
+
+            if "publication_schema" not in names:
+                raise SharedStateError("shared_database_incomplete_schema")
+            try:
+                validate_release_rows(db)
+            except PageError:
+                raise SharedStateError("shared_database_invalid_release") from None
         repository_ids = set()
         if "repositories" in names:
             for row in db.execute("SELECT * FROM repositories"):
