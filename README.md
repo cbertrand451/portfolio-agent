@@ -62,6 +62,13 @@ reference library and exact-revision replacement while preserving originals.
 The [artwork guide](docs/artwork.md) includes commands and the local mock-generation
 boundary. Descriptions and subheaders retain normal readable fonts.
 
+Phase 8c adds project scenes with original terminal, notebook and configuration
+compositions, source-bound hotspots and a bundled case-study reader. Try
+`python -m portfolio_agent project-scene-demo --output .portfolio-agent/project-v1`,
+then `python -m portfolio_agent preview-project-scene .portfolio-agent/project-v1`.
+See the [project-scene guide](docs/project-scenes.md) for real approved-source builds
+and custom-art bindings. Designs remain proposed and unpublished.
+
 ## Simulate a workflow
 
 Run commands from the repository root. Each invocation reopens the same database.

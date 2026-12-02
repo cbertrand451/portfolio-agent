@@ -38,6 +38,15 @@ from .pages import (
     read_package,
 )
 from .preview_server import serve
+from .project_frontend import validate_project_scene
+from .project_scenes import (
+    build_project_demo,
+    build_project_scene,
+    load_project_bindings,
+    project_bindings_template,
+    read_project_scene,
+    serve_project_scene,
+)
 from .projects import CommentContext, ProjectCommands
 from .providers import ProviderError, provider_health
 from .scene_frontend import validate_scene
@@ -153,6 +162,28 @@ def parser() -> argparse.ArgumentParser:
     scene.add_argument("--title-asset")
     scene.add_argument("--scene-asset")
     scene.add_argument("--reference-assets", nargs="*", default=[])
+    for name in ("project-scene-demo", "build-project-scene"):
+        project_scene = commands.add_parser(
+            name, help="build a proposed scene bound to project content"
+        )
+        if name == "project-scene-demo":
+            project_scene.add_argument("--example", choices=CASES, default="python_cli")
+        else:
+            project_scene.add_argument("task_id")
+        project_scene.add_argument("--output", type=Path, required=True)
+        project_scene.add_argument("--asset-library", type=Path)
+        project_scene.add_argument("--title-asset")
+        project_scene.add_argument("--scene-asset")
+        project_scene.add_argument("--reference-assets", nargs="*", default=[])
+        project_scene.add_argument("--binding-file", type=Path)
+    for name in ("verify-project-scene", "preview-project-scene", "project-bindings-template"):
+        project = commands.add_parser(name)
+        project.add_argument("directory", type=Path)
+        if name == "preview-project-scene":
+            project.add_argument("--port", type=int, default=8769)
+    project_check = commands.add_parser("validate-project-scene")
+    project_check.add_argument("directory", type=Path)
+    project_check.add_argument("--output", type=Path, required=True)
     for name in ("artwork-import", "artwork-generate", "artwork-list"):
         art = commands.add_parser(
             name, help="manage local unreviewed artwork; generation uses mock only"
@@ -279,6 +310,43 @@ def main(argv: list[str] | None = None) -> int:
     configure_logging()
     try:
         config = AgentConfig.load(args.config)
+        if args.command in {
+            "project-scene-demo",
+            "verify-project-scene",
+            "preview-project-scene",
+            "project-bindings-template",
+            "validate-project-scene",
+        }:
+            if args.shared or args.state is not None:
+                raise ValueError("standalone project previews do not use task state")
+            if args.command == "project-scene-demo":
+                result = build_project_demo(
+                    args.output,
+                    args.example,
+                    library=args.asset_library,
+                    title_asset=args.title_asset,
+                    scene_asset=args.scene_asset,
+                    references=args.reference_assets,
+                    bindings=load_project_bindings(args.binding_file)
+                    if args.binding_file
+                    else None,
+                )
+            elif args.command == "validate-project-scene":
+                result = validate_project_scene(args.directory, args.output).model_dump(mode="json")
+            elif args.command == "verify-project-scene":
+                manifest, _ = read_project_scene(args.directory)
+                result = {
+                    "integrity_valid": True,
+                    "origin": manifest.origin,
+                    "publication_authorized": False,
+                }
+            elif args.command == "project-bindings-template":
+                result = project_bindings_template(args.directory)
+            else:
+                serve_project_scene(args.directory, args.port)
+                return 0
+            print(json.dumps(result, indent=2))
+            return 0
         if args.command in {"artwork-import", "artwork-generate", "artwork-list"}:
             if args.shared or args.state is not None:
                 raise ValueError("artwork libraries do not use task state")
@@ -579,6 +647,26 @@ def main(argv: list[str] | None = None) -> int:
                 args.output,
                 load_layout(args.layout) if args.layout else None,
                 load_context(args.context) if args.context else None,
+            )
+            print(json.dumps(result, indent=2))
+            return 0
+        if args.command == "build-project-scene":
+            artifacts = (
+                GitHubArtifactStore(config.shared_state, client)
+                if args.shared
+                else LocalArtifactStore(config.state_path.parent / "artifacts")
+            )
+            result = build_project_scene(
+                args.task_id,
+                config,
+                database or LocalDatabase(config.state_path),
+                artifacts,
+                args.output,
+                library=args.asset_library,
+                title_asset=args.title_asset,
+                scene_asset=args.scene_asset,
+                references=args.reference_assets,
+                bindings=load_project_bindings(args.binding_file) if args.binding_file else None,
             )
             print(json.dumps(result, indent=2))
             return 0

@@ -108,3 +108,37 @@ def test_pixel_scene_custom_assets_keep_keyboard_navigation_and_titles(tmp_path)
     report = validate_scene(target, tmp_path / "checks")
     assert report.status == "passed"
     assert b'id="desk-lamp"' not in read_scene(target)[1]["index.html"]
+
+
+@pytest.mark.parametrize("example", ["python_cli", "node_service", "injection_notebook"])
+def test_project_scene_compositions_and_source_interactions(tmp_path, example):
+    from portfolio_agent.project_frontend import validate_project_scene
+    from portfolio_agent.project_scenes import build_project_demo
+
+    target = tmp_path / "project"
+    build_project_demo(target, example)
+    report = validate_project_scene(target, tmp_path / "checks")
+    assert report.contract == "pixel-project-frontend-validation-v1"
+    assert report.status == "passed"
+    assert (tmp_path / "checks/390.png").exists()
+
+
+def test_project_scene_custom_bound_reader_hotspot(tmp_path):
+    from test_project_scenes import custom_art
+
+    from portfolio_agent.project_direction import ProjectBindings
+    from portfolio_agent.project_frontend import validate_project_scene
+    from portfolio_agent.project_scenes import build_project_demo, project_bindings_template
+
+    library, _ = custom_art(tmp_path / "library", tmp_path / "room.png", "benchmark/python_cli")
+    target = tmp_path / "plain"
+    build_project_demo(target, library=library.root)
+    template = project_bindings_template(target)
+    template["hotspots"] = [
+        {"key": "primary", "target": "reader", "x": 40, "y": 40, "width": 60, "height": 40}
+    ]
+    bound = tmp_path / "bound"
+    build_project_demo(
+        bound, library=library.root, bindings=ProjectBindings.model_validate(template)
+    )
+    assert validate_project_scene(bound, tmp_path / "checks").status == "passed"

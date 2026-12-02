@@ -64,6 +64,8 @@ jobs:
           for example in python_cli node_service injection_notebook; do
             python -m portfolio_agent case-study-demo --example "$example" --output ".portfolio-agent/browser-previews/$example"
             python -m portfolio_agent validate-case-study ".portfolio-agent/browser-previews/$example" --output ".portfolio-agent/browser-checks/$example"
+            python -m portfolio_agent project-scene-demo --example "$example" --output ".portfolio-agent/browser-previews/project-$example"
+            python -m portfolio_agent validate-project-scene ".portfolio-agent/browser-previews/project-$example" --output ".portfolio-agent/browser-checks/project-$example"
           done
           python -m portfolio_agent scene-demo --output .portfolio-agent/browser-previews/workshop
           python -m portfolio_agent validate-scene .portfolio-agent/browser-previews/workshop --output .portfolio-agent/browser-checks/workshop

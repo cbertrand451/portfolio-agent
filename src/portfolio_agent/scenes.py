@@ -300,8 +300,7 @@ def scene_styles(tokens, scene=None):
     )
 
 
-def build_scene_demo(
-    output,
+def resolve_artwork(
     library=None,
     *,
     project="demo/workshop",
@@ -309,7 +308,6 @@ def build_scene_demo(
     scene_asset=None,
     references=(),
 ):
-    scene, tokens, direction = SceneSpec(), WorldTokens(), ArtDirection()
     selected = {}
     if library is not None:
         library = ArtworkLibrary(library)
@@ -340,6 +338,31 @@ def build_scene_demo(
         hero_scene=selected.get("hero_scene", (None,))[0] if selected.get("hero_scene") else None,
         references=tuple(record for record, _ in refs),
     )
+    payloads = {}
+    for item in (*selected.values(), *refs):
+        if item is not None:
+            record, data = item
+            payloads["assets/" + record.filename] = data
+    return artwork, payloads
+
+
+def build_scene_demo(
+    output,
+    library=None,
+    *,
+    project="demo/workshop",
+    title_asset=None,
+    scene_asset=None,
+    references=(),
+):
+    scene, tokens, direction = SceneSpec(), WorldTokens(), ArtDirection()
+    artwork, asset_payloads = resolve_artwork(
+        library,
+        project=project,
+        title_asset=title_asset,
+        scene_asset=scene_asset,
+        references=references,
+    )
     if artwork.hero_title:
         scene = SceneSpec(**{**scene.model_dump(), "title": artwork.hero_title.alt_text})
     if artwork.records():
@@ -361,10 +384,7 @@ def build_scene_demo(
             b"Use preview-scene DIRECTORY for a loopback preview. Never replace manual art.\n"
         ),
     }
-    for item in (*selected.values(), *refs):
-        if item is not None:
-            record, data = item
-            payloads["assets/" + record.filename] = data
+    payloads.update(asset_payloads)
     with TemporaryDirectory(prefix="portfolio-scene-examples-") as temporary:
         for example in CASES:
             directory = Path(temporary) / example

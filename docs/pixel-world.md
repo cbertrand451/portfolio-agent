@@ -124,7 +124,8 @@ The current content/design approvals remain intact and separate from this study.
 - **8b implemented:** reference registry, PNG/JPEG imports, provenance/licensing,
   immutable originals, explicit replacement and a mock generation interface.
 - **8c:** project-specific art-direction specifications and reusable interactions,
-  grounded in approved project content and reviewed visual metaphors.
+  implemented as [project scenes](project-scenes.md), grounded in selected approved
+  content with proposed metaphors and exact-asset/draft hotspot bindings.
 - **8d:** scene visual-review integration, responsive/performance checks and explicit
   design decisions before any publication workflow.
 
