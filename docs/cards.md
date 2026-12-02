@@ -1,4 +1,4 @@
-# Phase 9a: independent gallery-card packages
+# Phase 9a–9c: independent gallery-card packages
 
 Cards now have a separate versioned package and builder. A card build never builds
 or modifies a case-study reader, project scene or existing card directory. Final
@@ -9,9 +9,9 @@ and the supplied references remain the quality target.
 The subsequent [collectible-card reference](design-references/05-collectible-cards.png)
 clarifies the intended gallery format: upright pixel-art frames, large project
 titles centered where the example's characters stand, and smaller descriptions
-either in a bottom panel or directly below each card. Both placements should be
-supported in the eventual design. The Phase 9a layouts below are functional
-placeholders, not the final visual treatment; game stats/characters are not required.
+either in a bottom panel or directly below each card. Phase 9b implements both
+placements, centered title artwork and a replaceable frame. The final illustration
+detail remains deferred; game stats/characters are not required.
 
 ## Offline preview
 
@@ -49,32 +49,60 @@ Copy the generated `layout.json` outside the package, then edit it:
 
 ```json
 {
-  "contract": "gallery-card-layout-v1",
-  "composition": "horizontal",
+  "contract": "gallery-card-layout-v2",
+  "composition": "collectible",
+  "description_placement": "below",
+  "technology_limit": 4,
   "case_study_path": "/projects/example/"
 }
 ```
 
-Choose `poster` or `horizontal`. Pass `--layout PATH` to `build-card` or
+Choose `bottom` or `below` for the description. Pass `--layout PATH` to `build-card` or
 `card-demo`, always with a new output directory. The destination is optional,
 validated site-root-relative metadata for future website integration. Previews
 display it as a proposed route rather than creating a broken link to an unbundled
-reader. No existing website route or deployment is asserted.
+reader. No existing website route or deployment is asserted. Older v1 layouts
+(`poster`/`horizontal`) and packages remain readable/buildable for compatibility;
+new builds default to the collectible layout.
+
+## Preserved artwork and source indicators
+
+Use existing `artwork-import` commands to add original PNG/JPEG artwork to a
+versioned library, with the same project identity as the draft. Select assets
+explicitly with `--asset-library PATH --title-asset KEY --scene-asset KEY` on
+`build-card` or `card-demo`; `--reference-assets KEY ...` preserves additional
+references. Both title and background are optional. Backgrounds support portrait
+images within the library's existing limits and are fitted without cropping.
+Card selections do not implicitly adopt scene-library defaults.
+
+Selected bytes, attribution, record identities and transitive references are
+bundled and verified. Originals and earlier revisions remain intact. A new
+library revision affects only explicitly rebuilt packages; it does not alter
+an approved card. Selecting artwork does not approve it globally.
+
+Technology indicators project only facts already selected in the reviewed draft:
+language file hints and declared dependencies. They are labeled accordingly and
+retain evidence in the disclosure. They do not infer runtime use or silently add
+unapproved analysis facts. `technology_limit` ranges from 0 to 6. Category remains
+unknown until suitable reviewed evidence/context exists.
 
 ## Contract and review boundary
 
 The package contains `index.html`, `assets/styles.css`, `assets/title.svg`,
-`card.json`, `layout.json`, `README.txt` and a manifest written last. Contracts are
-`gallery-card-v1`, `gallery-card-layout-v1`, `gallery-card-preview-v1` and
-`gallery-card-html-v1`. The card retains exact draft provenance. Its visible
+`card.json`, `layout.json`, `artwork.json`, `README.txt`, optional selected images
+and a manifest written last. Current contracts are `gallery-card-v1`,
+`gallery-card-layout-v2`, `gallery-card-preview-v2`, `gallery-card-html-v2` and
+`gallery-card-artwork-v1`. The card retains exact draft provenance. Its visible
 summary uses only the draft's reviewed summary claims; source references,
 unresolved questions and limitations remain available in an expandable disclosure.
-Category remains unknown rather than inferred. Separate curated technology badges,
-custom artwork binding and durable card design decisions are subsequent work.
+The initial v1 rendering source remains preserved for older packages.
 
 All packages remain `unreviewed_design_preview`; content approval does not approve
 card design or publication. Synthetic examples cannot claim content approval.
-The existing case-study/scene design decisions grant no card approval.
+The existing case-study/scene design decisions grant no card approval. Phase 9c
+adds [independent card review](card-review.md), using real Chromium evidence and
+durable local/shared decisions. Package files remain immutable previews; the
+separate database receipt records approval or rejection.
 
 Verification checks bounded allowlisted files, hashes, provenance consistency and
 canonical rendering. It does not authenticate a standalone package against the
@@ -86,9 +114,9 @@ Publishing, in-place updates and conflict reconciliation remain Phase 10 work.
 ## Validation
 
 ```powershell
-.\.venv\Scripts\python.exe -m pytest tests/test_cards.py -q
+.\.venv\Scripts\python.exe -m pytest tests/test_card_reviews.py tests/test_cards.py -q
 $env:PORTFOLIO_BROWSER_TESTS = '1'
-.\.venv\Scripts\python.exe -m pytest tests/test_frontend_browser.py -k gallery_card -q
+.\.venv\Scripts\python.exe -m pytest tests/test_frontend_browser.py -k 'collectible or gallery_card' -q
 ```
 
 The browser checks require the existing optional Playwright/Chromium setup. They

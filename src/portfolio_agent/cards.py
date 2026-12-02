@@ -87,11 +87,14 @@ class CardManifest(Record):
 def load_card_layout(path):
     try:
         _safe_directory(path.absolute().parent)
-        return CardLayout.model_validate(
-            json.loads(
-                _bounded_file(path, 16384).decode("utf-8-sig"), object_pairs_hook=json_object
-            )
+        value = json.loads(
+            _bounded_file(path, 16384).decode("utf-8-sig"), object_pairs_hook=json_object
         )
+        if isinstance(value, dict) and value.get("contract") == "gallery-card-layout-v2":
+            from .card_packages import CollectibleLayout
+
+            return CollectibleLayout.model_validate(value)
+        return CardLayout.model_validate(value)
     except (OSError, ValueError, RecursionError):
         raise PageError("card_invalid_layout") from None
 
@@ -168,7 +171,13 @@ def _payloads(card, layout):
     }
 
 
-def _write_card(card, layout, output):
+def _write_card(card, layout, output, **art_options):
+    from .card_packages import CollectibleLayout, write_collectible
+
+    if layout is None or isinstance(layout, CollectibleLayout):
+        return write_collectible(card, layout or CollectibleLayout(), output, **art_options)
+    if any(art_options.values()):
+        raise PageError("card_artwork_requires_current_layout")
     payloads = _payloads(card, layout)
     manifest = CardManifest(
         origin=card.origin,
@@ -210,7 +219,7 @@ def _write_card(card, layout, output):
     }
 
 
-def build_card(task_id, config, database, artifacts, output, layout=None):
+def build_card(task_id, config, database, artifacts, output, layout=None, **art_options):
     task = GenerationJobs(config, database, artifacts).task(task_id)
     if (
         task.generation_job is None
@@ -228,12 +237,13 @@ def build_card(task_id, config, database, artifacts, output, layout=None):
         GalleryCard(
             generation_task_id=task.id, approved_draft_sha256=match[1], draft=wrapper.draft
         ),
-        layout or CardLayout(),
+        layout,
         output,
+        **art_options,
     )
 
 
-def build_card_demo(output, example="python_cli", layout=None):
+def build_card_demo(output, example="python_cli", layout=None, **art_options):
     from .benchmarks import fixture
     from .config import GenerationConfig
     from .generation import generate_preview
@@ -242,7 +252,7 @@ def build_card_demo(output, example="python_cli", layout=None):
     source = source.model_copy(update={"targets": ("card",)})
     draft = generate_preview(report, source, GenerationConfig())
     return _write_card(
-        GalleryCard(origin="synthetic_demo", draft=draft), layout or CardLayout(), output
+        GalleryCard(origin="synthetic_demo", draft=draft), layout, output, **art_options
     )
 
 
@@ -250,8 +260,12 @@ def read_card(directory):
     directory = directory.absolute()
     _safe_directory(directory)
     try:
-        raw = _bounded_file(directory / "manifest.json", 16384)
+        raw = _bounded_file(directory / "manifest.json", 65536)
         value = json.loads(raw, object_pairs_hook=json_object)
+        if isinstance(value, dict) and value.get("contract") == "gallery-card-preview-v2":
+            from .card_packages import read_collectible
+
+            return read_collectible(directory)
         if not isinstance(value, dict) or type(value.get("schema_version")) is not int:
             raise PageError("card_invalid_manifest")
         manifest = CardManifest.model_validate(value)

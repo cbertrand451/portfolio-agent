@@ -81,6 +81,77 @@ def test_gallery_card_mobile_desktop_assets_and_keyboard(tmp_path, composition):
             thread.join(timeout=2)
 
 
+@pytest.mark.parametrize("placement", ["bottom", "below"])
+def test_collectible_card_validation_and_saved_browser_evidence(tmp_path, placement):
+    from PIL import Image
+
+    from portfolio_agent.artwork import ArtworkLibrary
+    from portfolio_agent.card_frontend import validate_card
+    from portfolio_agent.card_packages import CollectibleLayout
+    from portfolio_agent.cards import build_card_demo, read_card
+    from portfolio_agent.frontend import package_digest
+
+    directory = tmp_path / "collectible"
+    library_path = tmp_path / "library"
+    image = tmp_path / "background.png"
+    Image.new("RGB", (240, 320), "#394963").save(image)
+    library = ArtworkLibrary(library_path)
+    library.import_file(
+        image,
+        key="cover",
+        project="benchmark/python_cli",
+        role="hero_scene",
+        creator="Test fixture",
+        alt_text="Portrait card backdrop",
+        license="MIT",
+    )
+    title = tmp_path / "tall-title.png"
+    Image.new("RGB", (40, 400), "#edbb6e").save(title)
+    library.import_file(
+        title,
+        key="title",
+        project="benchmark/python_cli",
+        role="hero_title",
+        creator="Test fixture",
+        alt_text="python_cli",
+        license="MIT",
+    )
+    build_card_demo(
+        directory,
+        layout=CollectibleLayout(description_placement=placement),
+        library=library_path,
+        scene_asset="cover",
+        title_asset="title",
+    )
+    report = validate_card(directory, tmp_path / "checks")
+    assert report.package_sha256 == package_digest(read_card(directory)[1])
+    assert report.contract == "gallery-card-frontend-validation-v1"
+    assert (tmp_path / "checks/390.png").exists()
+    assert (tmp_path / "checks/1280.png").exists()
+    assert (tmp_path / "checks/validation.json").exists()
+
+
+def test_real_collectible_review_preparation_keeps_human_decision_pending(
+    reviewed_source, tmp_path
+):
+    from portfolio_agent.card_reviews import CardReviews
+    from portfolio_agent.cards import build_card
+
+    config, scheduler, runner, jobs, parent, _ = reviewed_source
+    task = jobs.enqueue(parent.id, "browser-card", targets=("card",))
+    scheduler.decide(task.id, "ready")
+    runner.run()
+    jobs.approve(task.id, jobs.report(task.id)["draft_sha256"])
+    runner.run()
+    directory = tmp_path / "card"
+    build_card(task.id, config, jobs.database, jobs.artifacts, directory)
+    service = CardReviews(config, jobs.database, jobs.artifacts)
+    review = service.prepare(directory, tmp_path / "checks")
+    assert review.state == "awaiting_design_review"
+    assert not review.publication_authorized
+    assert service.status(directory)["state"] == "awaiting_design_review"
+
+
 def test_real_frontend_with_unreviewed_author_context(tmp_path):
     from portfolio_agent.page_context import AuthorContext
     from portfolio_agent.pages import context_template

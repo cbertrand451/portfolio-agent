@@ -14,7 +14,7 @@ specification; existing functionality is preserved.
 | 6 | Ollama/llama.cpp/mock provider contract, schemas, compact model benchmarks | 6a–6d implemented for manual operation: adapters, benchmarks and durable draft/review jobs; broader model/editorial qualification pending |
 | 7 | Case-study pages, reusable editable components and preview builds | 7a–7c implemented for manual operation: scoped previews, factual blocks, author-context previews, Chromium validation and durable design decisions; publication and author-context approval remain separate work |
 | 8 | Primary pixel-art scene architecture, art direction, assets, interactions and visual review | 8a–8d implemented for manual operation: shared style, artwork/reference preservation, approved-content project scenes, exact-draft interactions and durable scene visual review; publication remains separate |
-| 9 | Separate gallery card package and independent update contract | 9a implemented for manual operation: scoped reviewed-content cards, independent immutable packages, editable compositions and loopback previews; richer card content/artwork and independent design review remain |
+| 9 | Separate gallery card package and independent update contract | 9a–9c implemented for manual operation: independent packages, collectible composition, reviewed source indicators, preserved artwork and durable exact-package card design review; final visual polish follows the main-site reference |
 | 10 | Review branches/PRs, output contract, update conflicts and manual edit preservation | Planned |
 | 11 | Feedback/style memory, change-impact analysis, targeted regeneration and advanced refinement | Planned |
 
@@ -87,3 +87,6 @@ adds independent exact-package decisions with browser evidence in local/shared s
 Phase 9a adds [independent gallery-card packages](cards.md). Card and case-study
 builders consume only their approved target scopes and never rebuild each other's
 outputs. Final styles remain provisional pending the user's main-site reference.
+Phase 9b adds centered collectible titles, bottom/below descriptions and preserved
+artwork selections. [Phase 9c](card-review.md) adds real browser evidence and
+independent durable card approval/rejection. Publishing remains Phase 10.

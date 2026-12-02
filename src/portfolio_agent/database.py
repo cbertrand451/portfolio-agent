@@ -59,6 +59,9 @@ TABLES = {
     "scene_design_schema": ("version", ""),
     "scene_design_reviews": ("package_sha256 payload", "package_sha256"),
     "scene_design_audit": ("sequence package_sha256 event timestamp", "sequence"),
+    "card_design_schema": ("version", ""),
+    "card_design_reviews": ("package_sha256 payload", "package_sha256"),
+    "card_design_audit": ("sequence package_sha256 event timestamp", "sequence"),
 }
 FAMILIES = {
     "discovery_schema": {"discovery_schema", "repositories", "notifications", "discovery_audit"},
@@ -74,6 +77,7 @@ FAMILIES = {
     "checkpoint_schema": {"checkpoint_schema", "stage_checkpoints", "checkpoint_audit"},
     "design_schema": {"design_schema", "design_reviews", "design_audit"},
     "scene_design_schema": {"scene_design_schema", "scene_design_reviews", "scene_design_audit"},
+    "card_design_schema": {"card_design_schema", "card_design_reviews", "card_design_audit"},
 }
 PROJECT_STATES = {"discovered", "deferred", "ready", "draft", "published", "excluded"}
 
@@ -185,7 +189,7 @@ def validate_database(db: sqlite3.Connection) -> list[str]:
                 task = snapshot.tasks.get(ref.task_id)
                 if task is None or ref.stage_index >= len(task.stages):
                     raise SharedStateError("shared_database_invalid_checkpoint")
-        for prefix in ("design", "scene_design"):
+        for prefix in ("design", "scene_design", "card_design"):
             if prefix + "_schema" not in names:
                 continue
             from .design_models import DesignReview
@@ -195,6 +199,10 @@ def validate_database(db: sqlite3.Connection) -> list[str]:
                 from .scene_reviews import SceneDesignReview
 
                 review_model = SceneDesignReview
+            elif prefix == "card_design":
+                from .card_reviews import CardDesignReview
+
+                review_model = CardDesignReview
             if "state" not in names:
                 raise SharedStateError("shared_database_incomplete_schema")
             reviews = {}
@@ -207,7 +215,8 @@ def validate_database(db: sqlite3.Connection) -> list[str]:
                     or task.generation_job is None
                     or task.state.value != "COMPLETED"
                     or task.repository != review.repository
-                    or "case_study" not in task.generation_job.targets
+                    or ("card" if prefix == "card_design" else "case_study")
+                    not in task.generation_job.targets
                     or task.reviewed_draft_sha256 != review.approved_draft_sha256
                 ):
                     raise SharedStateError("shared_database_invalid_design_review")

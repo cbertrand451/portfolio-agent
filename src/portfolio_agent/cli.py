@@ -12,6 +12,8 @@ from .art_generation import generate_artwork
 from .artifacts import ArtifactError, GitHubArtifactStore, LocalArtifactStore
 from .artwork import ArtworkLibrary
 from .benchmarks import CASES, BenchmarkOptions, benchmark
+from .card_frontend import validate_card
+from .card_reviews import CardReviews
 from .cards import build_card, build_card_demo, load_card_layout, read_card, serve_card
 from .checkpoints import Checkpoints
 from .commands import CommandError
@@ -136,11 +138,27 @@ def parser() -> argparse.ArgumentParser:
             card.add_argument("--example", choices=CASES, default="python_cli")
         card.add_argument("--output", type=Path, required=True)
         card.add_argument("--layout", type=Path)
+        card.add_argument("--asset-library", type=Path)
+        card.add_argument("--title-asset")
+        card.add_argument("--scene-asset")
+        card.add_argument("--reference-assets", nargs="*", default=[])
     for name in ("verify-card", "preview-card"):
         card = commands.add_parser(name)
         card.add_argument("directory", type=Path)
         if name == "preview-card":
             card.add_argument("--port", type=int, default=8770)
+    card_check = commands.add_parser(
+        "validate-card", help="validate a collectible card in Chromium"
+    )
+    card_check.add_argument("directory", type=Path)
+    card_check.add_argument("--output", type=Path, required=True)
+    for name in ("prepare-card-review", "card-review", "approve-card-design", "reject-card-design"):
+        review = commands.add_parser(name, help="review an exact card package independently")
+        review.add_argument("directory", type=Path)
+        if name == "prepare-card-review":
+            review.add_argument("--output", type=Path, required=True)
+        elif name != "card-review":
+            review.add_argument("--package-sha256", required=True)
     case = commands.add_parser(
         "build-case-study", help="build an unpublished reviewed-content page"
     )
@@ -337,7 +355,7 @@ def main(argv: list[str] | None = None) -> int:
     configure_logging()
     try:
         config = AgentConfig.load(args.config)
-        if args.command in {"card-demo", "verify-card", "preview-card"}:
+        if args.command in {"card-demo", "verify-card", "preview-card", "validate-card"}:
             if args.shared or args.state is not None:
                 raise ValueError("standalone card previews do not use task state")
             if args.command == "card-demo":
@@ -345,7 +363,13 @@ def main(argv: list[str] | None = None) -> int:
                     args.output,
                     args.example,
                     load_card_layout(args.layout) if args.layout else None,
+                    library=args.asset_library,
+                    title_asset=args.title_asset,
+                    scene_asset=args.scene_asset,
+                    references=args.reference_assets,
                 )
+            elif args.command == "validate-card":
+                result = validate_card(args.directory, args.output).model_dump(mode="json")
             elif args.command == "verify-card":
                 manifest, _ = read_card(args.directory)
                 result = {
@@ -563,24 +587,37 @@ def main(argv: list[str] | None = None) -> int:
             "scene-review",
             "approve-scene-design",
             "reject-scene-design",
+            "prepare-card-review",
+            "card-review",
+            "approve-card-design",
+            "reject-card-design",
         }:
             artifacts = (
                 GitHubArtifactStore(config.shared_state, client)
                 if args.shared
                 else LocalArtifactStore(config.state_path.parent / "artifacts")
             )
-            review_type = SceneReviews if "scene" in args.command else DesignReviews
+            review_type = (
+                CardReviews
+                if "card" in args.command
+                else (SceneReviews if "scene" in args.command else DesignReviews)
+            )
             service = review_type(config, database or LocalDatabase(config.state_path), artifacts)
-            if args.command in {"design-review", "scene-review"}:
+            if args.command in {"design-review", "scene-review", "card-review"}:
                 result = service.status(args.directory)
-            elif args.command in {"prepare-design-review", "prepare-scene-review"}:
+            elif args.command in {
+                "prepare-design-review",
+                "prepare-scene-review",
+                "prepare-card-review",
+            }:
                 result = service.prepare(args.directory, args.output).model_dump(mode="json")
             else:
                 result = service.decide(
                     args.directory,
                     args.package_sha256,
                     "approved"
-                    if args.command in {"approve-design", "approve-scene-design"}
+                    if args.command
+                    in {"approve-design", "approve-scene-design", "approve-card-design"}
                     else "rejected",
                 ).model_dump(mode="json")
             print(json.dumps(result, indent=2))
@@ -701,6 +738,10 @@ def main(argv: list[str] | None = None) -> int:
                 artifacts,
                 args.output,
                 load_card_layout(args.layout) if args.layout else None,
+                library=args.asset_library,
+                title_asset=args.title_asset,
+                scene_asset=args.scene_asset,
+                references=args.reference_assets,
             )
             print(json.dumps(result, indent=2))
             return 0
