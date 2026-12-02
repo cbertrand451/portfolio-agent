@@ -14,11 +14,14 @@ specification; existing functionality is preserved.
 | 6 | Ollama/llama.cpp/mock provider contract, schemas, compact model benchmarks | 6a–6d implemented for manual operation: adapters, benchmarks and durable draft/review jobs; broader model/editorial qualification pending |
 | 7 | Case-study pages, reusable editable components and preview builds | 7a–7c implemented for manual operation: scoped previews, factual blocks, author-context previews, Chromium validation and durable design decisions; publication and author-context approval remain separate work |
 | 8 | Primary pixel-art scene architecture, art direction, assets, interactions and visual review | 8a–8d implemented for manual operation: shared style, artwork/reference preservation, approved-content project scenes, exact-draft interactions and durable scene visual review; publication remains separate |
-| 9 | Separate gallery card package and independent update contract | Planned |
+| 9 | Separate gallery card package and independent update contract | 9a implemented for manual operation: scoped reviewed-content cards, independent immutable packages, editable compositions and loopback previews; richer card content/artwork and independent design review remain |
 | 10 | Review branches/PRs, output contract, update conflicts and manual edit preservation | Planned |
 | 11 | Feedback/style memory, change-impact analysis, targeted regeneration and advanced refinement | Planned |
 
-Design 1 is the mature, cozy interactive pixel-art world. Design 2 is the preserved
+Design 1 is a detailed interactive pixel-art world with project-specific moods.
+The user's [pixel-art feedback](pixel-art-direction.md) remains authoritative;
+final visual polish will follow the separately built main portfolio website.
+Design 2 is the preserved
 pegboard backup. Both are documented separately in sections 12 and 13 of the
 master specification. Routine content updates preserve approved designs and
 user-created artwork. Cards and case studies have independent update targets.
@@ -80,3 +83,7 @@ Custom assets/reference management and a mock generation interface are implement
 in [8b](artwork.md). [8c project scenes](project-scenes.md) bind visual proposals
 and interactions to reviewed source content. [8d scene visual review](scene-review.md)
 adds independent exact-package decisions with browser evidence in local/shared storage.
+
+Phase 9a adds [independent gallery-card packages](cards.md). Card and case-study
+builders consume only their approved target scopes and never rebuild each other's
+outputs. Final styles remain provisional pending the user's main-site reference.

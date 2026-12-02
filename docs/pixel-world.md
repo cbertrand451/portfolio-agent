@@ -6,6 +6,12 @@ case studies. It establishes the shared visual and interaction foundation; it is
 not an approved personal homepage, gallery-card package or deployed portfolio.
 The pegboard backup remains separate and unchanged.
 
+The user's [December 1 visual direction](pixel-art-direction.md) sets a richer
+target than this initial study: finer visible pixels, more detailed shading and
+texture, distinct project covers and dimensional hero lettering. The workshop's
+cozy mood, sparse geometry and 320 × 200 grid describe the current prototype;
+they are not a required mood, detail ceiling or fixed resolution for future art.
+
 Major titles and hero lettering are pixel art; smaller descriptions and subheaders
 use normal readable fonts. The workshop's main heading now uses original pixel
 lettering. See [custom artwork and preservation](artwork.md) for the Phase 8b workflow.

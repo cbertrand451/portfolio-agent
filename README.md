@@ -75,6 +75,19 @@ durable local/shared decisions. Use `prepare-scene-review`, `scene-review`,
 See the [scene-review guide](docs/scene-review.md) for inspection and exact-package
 approval. Design approval does not publish anything.
 
+## Preview an independent gallery card (Phase 9a)
+
+```bash
+python -m portfolio_agent card-demo --output .portfolio-agent/card-v1
+python -m portfolio_agent preview-card .portfolio-agent/card-v1
+```
+
+Open `http://127.0.0.1:8770/`. Real `build-card TASK_ID --output PATH` builds require
+a completed, content-approved generation task with card scope. Card packages have
+their own manifest, editable layout and verification; they do not rebuild case
+studies. Styles remain provisional pending the separate main-website design.
+See [gallery-card packages](docs/cards.md) for scope, previews and remaining work.
+
 ## Simulate a workflow
 
 Run commands from the repository root. Each invocation reopens the same database.
@@ -274,7 +287,7 @@ requires no laptop service. The inactive worker template supports the same opt-i
 profile. Shared workflow activation and model qualification remain separate checks.
 
 Planned: broader model/editorial validation;
-case-study pages (7); pixel-art scenes and asset approvals (8); gallery cards (9); PR publishing
+broader card content/artwork and design review (9); PR publishing
 and manual edit preservation (10); private repositories and advanced tooling (11).
 
 Read [architecture](docs/architecture.md), [scheduler and state machine](docs/scheduler.md),

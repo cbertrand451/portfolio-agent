@@ -12,6 +12,7 @@ from .art_generation import generate_artwork
 from .artifacts import ArtifactError, GitHubArtifactStore, LocalArtifactStore
 from .artwork import ArtworkLibrary
 from .benchmarks import CASES, BenchmarkOptions, benchmark
+from .cards import build_card, build_card_demo, load_card_layout, read_card, serve_card
 from .checkpoints import Checkpoints
 from .commands import CommandError
 from .config import AgentConfig
@@ -127,6 +128,19 @@ def parser() -> argparse.ArgumentParser:
     )
     content.add_argument("task_id")
     content.add_argument("--draft-sha256", required=True)
+    for name in ("build-card", "card-demo"):
+        card = commands.add_parser(name, help="build an independent unpublished gallery card")
+        if name == "build-card":
+            card.add_argument("task_id")
+        else:
+            card.add_argument("--example", choices=CASES, default="python_cli")
+        card.add_argument("--output", type=Path, required=True)
+        card.add_argument("--layout", type=Path)
+    for name in ("verify-card", "preview-card"):
+        card = commands.add_parser(name)
+        card.add_argument("directory", type=Path)
+        if name == "preview-card":
+            card.add_argument("--port", type=int, default=8770)
     case = commands.add_parser(
         "build-case-study", help="build an unpublished reviewed-content page"
     )
@@ -323,6 +337,27 @@ def main(argv: list[str] | None = None) -> int:
     configure_logging()
     try:
         config = AgentConfig.load(args.config)
+        if args.command in {"card-demo", "verify-card", "preview-card"}:
+            if args.shared or args.state is not None:
+                raise ValueError("standalone card previews do not use task state")
+            if args.command == "card-demo":
+                result = build_card_demo(
+                    args.output,
+                    args.example,
+                    load_card_layout(args.layout) if args.layout else None,
+                )
+            elif args.command == "verify-card":
+                manifest, _ = read_card(args.directory)
+                result = {
+                    "integrity_valid": True,
+                    "origin": manifest.origin,
+                    "publication_authorized": False,
+                }
+            else:
+                serve_card(args.directory, args.port)
+                return 0
+            print(json.dumps(result, indent=2))
+            return 0
         if args.command in {
             "project-scene-demo",
             "verify-project-scene",
@@ -651,6 +686,22 @@ def main(argv: list[str] | None = None) -> int:
                 result = service.approve(args.task_id, args.draft_sha256).model_dump(mode="json")
             else:
                 result = service.report(args.task_id)
+            print(json.dumps(result, indent=2))
+            return 0
+        if args.command == "build-card":
+            artifacts = (
+                GitHubArtifactStore(config.shared_state, client)
+                if args.shared
+                else LocalArtifactStore(config.state_path.parent / "artifacts")
+            )
+            result = build_card(
+                args.task_id,
+                config,
+                database or LocalDatabase(config.state_path),
+                artifacts,
+                args.output,
+                load_card_layout(args.layout) if args.layout else None,
+            )
             print(json.dumps(result, indent=2))
             return 0
         if args.command == "build-case-study":

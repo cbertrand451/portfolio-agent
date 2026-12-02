@@ -965,12 +965,23 @@ Regardless of which design is selected:
 
 ## 12.1 Design philosophy
 
-Create a sophisticated, cohesive pixel-art portfolio inspired by mature, cozy video-game environments.
+Create a sophisticated, cohesive pixel-art portfolio with fine visible pixels,
+detailed compositions, rich shading, texture and depth. Cozy environments are one
+possible mood; projects may also be bold, energetic, technical or dramatic.
+
+**User direction confirmed December 1, 2026:** the four supplied website references
+establish the desired detail and finish. Each project needs a distinct cover or
+landing composition. The fourth reference, with large "LAUNCH WEEK" lettering,
+is the primary reference for possible dimensional pixel-art hero/card titles.
+Maintain consistent detail, shading quality and design craft across different
+layouts and moods. The initial simple workshop is an implementation foundation,
+not the final visual quality target. See [pixel-art direction](pixel-art-direction.md)
+for preserved references and review criteria.
 
 The desired aesthetic is:
 
 - Creative.
-- Warm.
+- Expressive, with warmth where appropriate to the project.
 - Atmospheric.
 - Handmade.
 - Professional.
@@ -989,7 +1000,7 @@ Navigation and reading must remain straightforward.
 
 Use the general visual language of:
 
-- Cozy pixel-art games.
+- Detailed pixel-art environments, including cozy games where appropriate.
 - Detailed retro environments.
 - Handcrafted pixel illustrations.
 - Modern retro-web interfaces.
@@ -1082,6 +1093,10 @@ Cards may resemble objects, displays, posters, game-world panels, or miniature s
 ## 12.7 Project-specific artwork
 
 Each project should receive a distinctive pixel-art identity.
+
+Each project must also have a cover or landing composition that introduces its
+identity before the detailed case study. Layout, setting and palette may vary;
+the fine pixel treatment, shading quality and level of finish must remain coherent.
 
 Examples:
 
@@ -1407,6 +1422,14 @@ The current implementation priority remains Design 1.
 Portfolio cards serve as the gallery entry point for each project.
 
 They must communicate the project's identity quickly.
+
+**User gallery-card clarification:** use upright collectible-style pixel-art
+frames. A large project title occupies the central focal area, with a smaller
+description either in a bottom panel within the card or underneath the entire
+card. Preserve both placement options. Use project-specific backgrounds with
+consistent frame craft, detail and shading. See the fifth reference in
+[pixel-art direction](pixel-art-direction.md); its characters and game statistics
+are not required content. Current Phase 9a layouts remain provisional.
 
 ## 14.2 Card contents
 

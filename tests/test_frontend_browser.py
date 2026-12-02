@@ -40,6 +40,47 @@ def test_real_frontend_detects_horizontal_overflow(tmp_path):
     assert not (tmp_path / "checks" / "validation.json").exists()
 
 
+@pytest.mark.parametrize("composition", ["poster", "horizontal"])
+def test_gallery_card_mobile_desktop_assets_and_keyboard(tmp_path, composition):
+    from threading import Thread
+
+    from playwright.sync_api import sync_playwright
+
+    from portfolio_agent.cards import CardLayout, build_card_demo, card_server
+    from portfolio_agent.frontend import browser_environment
+
+    directory = tmp_path / "card"
+    build_card_demo(directory, layout=CardLayout(composition=composition))
+    with card_server(directory, 0) as server:
+        thread = Thread(target=server.serve_forever, daemon=True)
+        thread.start()
+        try:
+            with sync_playwright() as playwright:
+                browser = playwright.chromium.launch(env=browser_environment())
+                for width in (390, 1280):
+                    page = browser.new_page(viewport={"width": width, "height": 900})
+                    response = page.goto(f"http://127.0.0.1:{server.server_port}/")
+                    assert response.status == 200
+                    assert page.locator("img").evaluate(
+                        "img => img.complete && img.naturalWidth > 0"
+                    )
+                    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+                    page.keyboard.press("Tab")
+                    assert page.locator(".skip").evaluate("a => a === document.activeElement")
+                    page.keyboard.press("Enter")
+                    page.locator("summary").focus()
+                    page.keyboard.press("Enter")
+                    assert page.locator("details").get_attribute("open") is not None
+                    page.screenshot(
+                        path=str(tmp_path / f"{composition}-{width}.png"), full_page=True
+                    )
+                    page.close()
+                browser.close()
+        finally:
+            server.shutdown()
+            thread.join(timeout=2)
+
+
 def test_real_frontend_with_unreviewed_author_context(tmp_path):
     from portfolio_agent.page_context import AuthorContext
     from portfolio_agent.pages import context_template
