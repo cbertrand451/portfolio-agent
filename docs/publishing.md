@@ -107,8 +107,9 @@ and belongs to the review bundle, not the website payload tree.
 
 ## Remaining publishing work
 
-Phase 10b will bind plans to a verified destination Git revision, create review
-branches/PRs with recoverable remote writes, and recheck concurrent changes.
+[Phase 10b](publication-prs.md) binds plans to a verified destination Git revision,
+creates review branches/draft PRs on explicit `--apply`, and reconciles interrupted
+remote writes without blindly repeating a PR POST.
 Final publication authorization, merge/deployment checks and recorded publication
 metadata remain later steps. No live publishing workflow is enabled here.
 

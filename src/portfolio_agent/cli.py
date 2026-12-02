@@ -52,6 +52,7 @@ from .project_scenes import (
 )
 from .projects import CommentContext, ProjectCommands
 from .providers import ProviderError, provider_health
+from .publication_prs import PublicationPRs
 from .publishing import Publishing
 from .scene_frontend import validate_scene
 from .scene_reviews import SceneReviews
@@ -173,6 +174,19 @@ def parser() -> argparse.ArgumentParser:
         help="recheck exact approvals, payloads and destination conditions",
     )
     check_plan.add_argument("directory", type=Path)
+    bind_pr = commands.add_parser(
+        "prepare-publication-pr", help="bind a plan to a public GitHub base revision"
+    )
+    bind_pr.add_argument("directory", type=Path)
+    bind_pr.add_argument("--repository", required=True)
+    bind_pr.add_argument("--base", required=True)
+    for name in ("open-publication-pr", "publication-pr-status"):
+        request = commands.add_parser(name)
+        request.add_argument("request_sha256")
+        if name == "open-publication-pr":
+            request.add_argument(
+                "--apply", action="store_true", help="create the review branch and draft PR"
+            )
     case = commands.add_parser(
         "build-case-study", help="build an unpublished reviewed-content page"
     )
@@ -586,6 +600,35 @@ def main(argv: list[str] | None = None) -> int:
                 require_token=True, token_variable="PORTFOLIO_STATE_TOKEN"
             )
             database = SharedDatabase(GitHubSnapshotStore(config.shared_state, client))
+        if args.command in {
+            "prepare-publication-pr",
+            "open-publication-pr",
+            "publication-pr-status",
+        }:
+            artifacts = (
+                GitHubArtifactStore(config.shared_state, client)
+                if args.shared
+                else LocalArtifactStore(config.state_path.parent / "artifacts")
+            )
+            api = (
+                None
+                if args.command == "publication-pr-status"
+                else GitHubClient.from_environment(
+                    require_token=True, token_variable="PORTFOLIO_PUBLISH_TOKEN"
+                )
+            )
+            service = PublicationPRs(
+                config, database or LocalDatabase(config.state_path), artifacts, api
+            )
+            if args.command == "prepare-publication-pr":
+                request = service.bind(args.directory, args.repository, args.base)
+                result = service.status(request.request_sha256)
+            elif args.command == "open-publication-pr":
+                result = service.open(args.request_sha256, apply=args.apply)
+            else:
+                result = service.status(args.request_sha256)
+            print(json.dumps(result, indent=2))
+            return 0
         if args.command in {"prepare-publication", "check-publication-plan"}:
             artifacts = (
                 GitHubArtifactStore(config.shared_state, client)

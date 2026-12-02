@@ -58,6 +58,46 @@ def test_repository_pagination_and_empty_metadata(account_type, prefix):
     assert all(timeout == 30 for _, timeout in api._opener.requests)
 
 
+def test_publication_endpoints_escape_refs_and_create_only_draft_review_objects():
+    api = client({"object": {"sha": "a" * 40}}, {"sha": "b" * 40}, {"sha": "c" * 40}, [])
+    api.publication_ref("owner/site", "release/one")
+    api.publication_create_ref("owner/site", "codex/portfolio-one", "a" * 40)
+    api.publication_create_pull(
+        "owner/site", {"head": "codex/portfolio-one", "base": "main", "draft": True}
+    )
+    api.publication_pulls("owner/site", "codex/portfolio-one")
+    requests = [request for request, _ in api._opener.requests]
+    assert requests[0].full_url.endswith("/git/ref/heads/release/one")
+    assert requests[1].method == "POST" and requests[1].full_url.endswith("/git/refs")
+    assert json.loads(requests[1].data) == {
+        "ref": "refs/heads/codex/portfolio-one",
+        "sha": "a" * 40,
+    }
+    assert json.loads(requests[2].data)["draft"] is True
+    assert requests[3].full_url.endswith(
+        "/pulls?state=all&head=owner%3Acodex%2Fportfolio-one&per_page=100"
+    )
+    assert all(request.method != "PATCH" for request in requests)
+
+
+@pytest.mark.parametrize(
+    "method,args",
+    [
+        ("publication_blob", ("owner/site", "YQ==")),
+        ("publication_tree", ("owner/site", [])),
+        ("publication_create_commit", ("owner/site", {})),
+        ("publication_create_ref", ("owner/site", "codex/one", "a" * 40)),
+        ("publication_create_pull", ("owner/site", {"draft": True})),
+    ],
+)
+def test_publication_writes_require_an_explicit_token(method, args):
+    api = client()
+    api._token = None
+    with pytest.raises(GitHubError, match="github_token_required"):
+        getattr(api, method)(*args)
+    assert not api._opener.requests
+
+
 def test_issue_pagination_uses_all_states_and_post_has_fixed_destination():
     rows = [{"number": i, "body": "example"} for i in range(1, 101)]
     api = client(rows, [], {"number": 101, "body": "body"})

@@ -62,6 +62,9 @@ TABLES = {
     "card_design_schema": ("version", ""),
     "card_design_reviews": ("package_sha256 payload", "package_sha256"),
     "card_design_audit": ("sequence package_sha256 event timestamp", "sequence"),
+    "publication_schema": ("version", ""),
+    "publication_requests": ("request_sha256 payload", "request_sha256"),
+    "publication_audit": ("sequence request_sha256 event timestamp", "sequence"),
 }
 FAMILIES = {
     "discovery_schema": {"discovery_schema", "repositories", "notifications", "discovery_audit"},
@@ -78,6 +81,7 @@ FAMILIES = {
     "design_schema": {"design_schema", "design_reviews", "design_audit"},
     "scene_design_schema": {"scene_design_schema", "scene_design_reviews", "scene_design_audit"},
     "card_design_schema": {"card_design_schema", "card_design_reviews", "card_design_audit"},
+    "publication_schema": {"publication_schema", "publication_requests", "publication_audit"},
 }
 PROJECT_STATES = {"discovered", "deferred", "ready", "draft", "published", "excluded"}
 
@@ -236,6 +240,16 @@ def validate_database(db: sqlite3.Connection) -> list[str]:
                     expected.append((review.state, review.decided_at))
                 if events[digest] != expected:
                     raise SharedStateError("shared_database_invalid_design_review")
+        if "publication_schema" in names:
+            from .pages import PageError
+            from .publication_prs import validate_publication_rows
+
+            if "state" not in names:
+                raise SharedStateError("shared_database_incomplete_schema")
+            try:
+                validate_publication_rows(db)
+            except PageError:
+                raise SharedStateError("shared_database_invalid_publication") from None
         repository_ids = set()
         if "repositories" in names:
             for row in db.execute("SELECT * FROM repositories"):

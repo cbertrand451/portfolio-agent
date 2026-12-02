@@ -257,6 +257,48 @@ class GitHubClient:
             "GET", f"/repos/{repository}/contents/artifacts/{digest}.json?ref={branch}"
         )
 
+    def publication_ref(self, repository, branch):
+        return self._request("GET", f"/repos/{repository}/git/ref/heads/{quote(branch, safe='/')}")
+
+    def publication_commit(self, repository, sha):
+        return self._request("GET", f"/repos/{repository}/git/commits/{sha}")
+
+    def _publication_write(self, path, body):
+        if not self._token:
+            raise GitHubError("github_token_required")
+        if len(json.dumps(body).encode()) > 2 * 1024 * 1024:
+            raise GitHubError("github_request_too_large")
+        return self._request("POST", path, body)
+
+    def publication_blob(self, repository, content):
+        return self._publication_write(
+            f"/repos/{repository}/git/blobs", {"content": content, "encoding": "base64"}
+        )
+
+    def publication_tree(self, repository, entries):
+        return self._publication_write(f"/repos/{repository}/git/trees", {"tree": entries})
+
+    def publication_create_commit(self, repository, body):
+        return self._publication_write(f"/repos/{repository}/git/commits", body)
+
+    def publication_create_ref(self, repository, branch, sha):
+        return self._publication_write(
+            f"/repos/{repository}/git/refs", {"ref": "refs/heads/" + branch, "sha": sha}
+        )
+
+    def publication_pulls(self, repository, branch):
+        head = quote(repository.split("/", 1)[0] + ":" + branch, safe="")
+        rows = self._request("GET", f"/repos/{repository}/pulls?state=all&head={head}&per_page=100")
+        if not isinstance(rows, list) or len(rows) >= 100:
+            raise GitHubError("github_publication_pr_scan_limit")
+        return rows
+
+    def publication_pull(self, repository, number):
+        return self._request("GET", f"/repos/{repository}/pulls/{number}")
+
+    def publication_create_pull(self, repository, body):
+        return self._publication_write(f"/repos/{repository}/pulls", body)
+
     def create_artifact_file(
         self, repository: RepositoryName, branch: str, digest: str, content: str
     ) -> dict:

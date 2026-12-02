@@ -1,5 +1,18 @@
 # Security and permissions
 
+## Phase 10b publishing boundary
+
+The [draft-PR publisher](publication-prs.md) requires a separate environment-only
+`PORTFOLIO_PUBLISH_TOKEN`. Remote writes require explicit `--apply`; preparation
+and previews perform remote reads only. Destination numeric ID, authenticated user
+ID, approved packages and base revision are rechecked. The writer uploads only the
+verified plan payloads, creates a dedicated review branch and opens a draft PR.
+It provides no ref-update, force-push, auto-merge or deployment operation. PR POSTs
+have durable reservations and conservative identity-bound reconciliation. Tests
+mock all remote publishing writes; no live publisher workflow is activated.
+
+## Local foundation
+
 Phase 1 requires no GitHub tokens, secrets, API calls, repository clones, or
 LLM inference. Simulated jobs never execute repository code, subprocesses,
 HTML, or JavaScript. Repository identifiers are validated as `owner/name`.

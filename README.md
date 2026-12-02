@@ -100,7 +100,11 @@ prepares a local change bundle without modifying the website. Add `--reader` or
 collisions and missing managed files produce conflicts. `check-publication-plan`
 revalidates the exact source approvals, payloads and destination preconditions.
 See [publication planning](docs/publishing.md) for the output contract and commands.
-PR creation, final publication authorization and deployment are not enabled yet.
+Phase 10b adds `prepare-publication-pr`, read-only `open-publication-pr` previews
+and explicit `open-publication-pr --apply` for a create-only review branch and
+draft PR. It rechecks the base revision and uses a durable PR reservation for
+recovery. See [draft PR preparation](docs/publication-prs.md). Live qualification,
+final publication authorization and deployment remain separate work.
 
 ## Simulate a workflow
 
@@ -300,9 +304,8 @@ pinned Ollama/Qwen weights on an ephemeral CPU runner, saves a small report and
 requires no laptop service. The inactive worker template supports the same opt-in
 profile. Shared workflow activation and model qualification remain separate checks.
 
-Planned: broader model/editorial validation;
-PR publishing
-and manual edit preservation (10); private repositories and advanced tooling (11).
+Planned: broader model/editorial validation; final publication authorization and
+deployment (10); private repositories and advanced tooling (11).
 
 Read [architecture](docs/architecture.md), [scheduler and state machine](docs/scheduler.md),
 [development and testing](docs/development.md), [security](docs/security.md), and
