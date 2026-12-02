@@ -15,15 +15,18 @@ from .benchmarks import CASES, BenchmarkOptions, benchmark
 from .card_frontend import validate_card
 from .card_reviews import CardReviews
 from .cards import build_card, build_card_demo, load_card_layout, read_card, serve_card
+from .change_impact import ChangeImpact
 from .checkpoints import Checkpoints
 from .commands import CommandError
 from .config import AgentConfig
+from .content_quality import content_quality
 from .database import LocalDatabase, SharedDatabase
 from .demo import initialize_demo
 from .design_reviews import DesignReviews
 from .discovery import Discovery, Registry
 from .dispatch import Dispatcher
 from .execution import BoundedRunner, ExecutionError
+from .feedback import FeedbackError, FeedbackMemory, Preference, StyleBrief
 from .frontend import validate_frontend
 from .generation import GenerationError, preview_file, preview_task
 from .generation_jobs import GenerationJobs
@@ -72,6 +75,31 @@ def parser() -> argparse.ArgumentParser:
         "--shared", action="store_true", help="explicitly use shared state; no local fallback"
     )
     commands = root.add_subparsers(dest="command", required=True)
+    quality = commands.add_parser(
+        "content-quality", help="inspect bounded evidence selection metrics"
+    )
+    quality.add_argument("task_id")
+    commands.add_parser("feedback-history", help="read explicit preferences and their revision")
+    feedback = commands.add_parser("record-feedback", help="preview or append a scoped preference")
+    feedback.add_argument("--file", type=Path, required=True)
+    feedback.add_argument("--revision", required=True)
+    feedback.add_argument("--apply", action="store_true")
+    brief = commands.add_parser("style-brief", help="resolve preferences for future artwork")
+    brief.add_argument("repository")
+    brief.add_argument("--target", choices=["card", "case_study"], required=True)
+    for name in ("plan-update", "enqueue-update"):
+        impact = commands.add_parser(
+            name, help="compare approved analyses without redesigning outputs"
+        )
+        impact.add_argument("before_task_id")
+        impact.add_argument("after_task_id")
+        impact.add_argument("--targets", choices=["card", "case_study"], nargs="+", required=True)
+        impact.add_argument("--redesign", action="store_true")
+        impact.add_argument(
+            "--baseline-task", help="approved content whose untouched sections survive"
+        )
+        if name == "enqueue-update":
+            impact.add_argument("--plan-sha256", required=True)
     analyze = commands.add_parser("analyze", help="inspect a local source folder without execution")
     analyze.add_argument("repository", help="owner/name label; not verified against GitHub")
     analyze.add_argument("--source", type=Path, default=Path("."), help="local folder (default: .)")
@@ -288,6 +316,7 @@ def parser() -> argparse.ArgumentParser:
         else:
             art.add_argument("--prompt", required=True)
             art.add_argument("--references", nargs="*", default=[])
+            art.add_argument("--style-brief", type=Path)
     scene_check = commands.add_parser("validate-scene", help="check scene interactions in Chromium")
     scene_check.add_argument("directory", type=Path)
     scene_check.add_argument("--output", type=Path, required=True)
@@ -497,6 +526,11 @@ def main(argv: list[str] | None = None) -> int:
                     prompt=args.prompt,
                     references=args.references,
                     replace_id=args.replace_id,
+                    style_brief=(
+                        StyleBrief.model_validate_json(_bounded_feedback_file(args.style_brief))
+                        if args.style_brief
+                        else None
+                    ),
                 ).model_dump(mode="json")
             print(json.dumps(result, indent=2))
             return 0
@@ -622,6 +656,44 @@ def main(argv: list[str] | None = None) -> int:
                 require_token=True, token_variable="PORTFOLIO_STATE_TOKEN"
             )
             database = SharedDatabase(GitHubSnapshotStore(config.shared_state, client))
+        if args.command in {"feedback-history", "record-feedback", "style-brief"}:
+            memory = FeedbackMemory(config, database or LocalDatabase(config.state_path))
+            if args.command == "feedback-history":
+                result = memory.history()
+            elif args.command == "style-brief":
+                result = memory.brief(args.repository, args.target).model_dump(mode="json")
+            else:
+                preference = Preference.model_validate_json(_bounded_feedback_file(args.file))
+                result = memory.record(preference, args.revision, apply=args.apply)
+            print(json.dumps(result, indent=2))
+            return 0
+        if args.command in {"plan-update", "enqueue-update"}:
+            artifacts = (
+                GitHubArtifactStore(config.shared_state, client)
+                if args.shared
+                else LocalArtifactStore(config.state_path.parent / "artifacts")
+            )
+            service = ChangeImpact(config, database or LocalDatabase(config.state_path), artifacts)
+            if args.command == "plan-update":
+                plan = service.plan(
+                    args.before_task_id,
+                    args.after_task_id,
+                    args.targets,
+                    redesign=args.redesign,
+                    baseline_task_id=args.baseline_task,
+                )
+                result = {"plan_sha256": plan.sha256, **plan.model_dump(mode="json")}
+            else:
+                result = service.enqueue(
+                    args.before_task_id,
+                    args.after_task_id,
+                    args.targets,
+                    args.plan_sha256,
+                    redesign=args.redesign,
+                    baseline_task_id=args.baseline_task,
+                )
+            print(json.dumps(result, indent=2))
+            return 0
         if args.command in {
             "authorize-publication",
             "publication-release-status",
@@ -843,7 +915,12 @@ def main(argv: list[str] | None = None) -> int:
             )
             print(result.model_dump_json(indent=2))
             return 0
-        if args.command in {"enqueue-generation", "generation-draft", "approve-content"}:
+        if args.command in {
+            "enqueue-generation",
+            "generation-draft",
+            "approve-content",
+            "content-quality",
+        }:
             artifacts = (
                 GitHubArtifactStore(config.shared_state, client)
                 if args.shared
@@ -856,6 +933,10 @@ def main(argv: list[str] | None = None) -> int:
                 result = service.enqueue(
                     args.analysis_task_id, args.key, targets=args.targets, priority=args.priority
                 ).model_dump(mode="json")
+            elif args.command == "content-quality":
+                result = content_quality(
+                    args.task_id, config, database or LocalDatabase(config.state_path), artifacts
+                )
             elif args.command == "approve-content":
                 result = service.approve(args.task_id, args.draft_sha256).model_dump(mode="json")
             else:
@@ -975,6 +1056,7 @@ def main(argv: list[str] | None = None) -> int:
         GenerationError,
         ProviderError,
         PageError,
+        FeedbackError,
     ) as error:
         root.exit(2, f"error: {error}\n")
     except GitHubError as error:
@@ -987,3 +1069,9 @@ def main(argv: list[str] | None = None) -> int:
             2, "error: invalid input, task state, or state storage; see usage and documentation\n"
         )
     return 0
+
+
+def _bounded_feedback_file(path):
+    from .pages import _bounded_file
+
+    return _bounded_file(path, 24576)

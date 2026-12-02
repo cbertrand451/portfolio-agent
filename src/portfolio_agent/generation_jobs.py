@@ -13,10 +13,11 @@ from .artifacts import MAX_ARTIFACT_BYTES, ArtifactError, ArtifactRef
 from .content_models import ContentDraft, DraftSource
 from .evidence import Record
 from .generation import QUESTIONS, GenerationError, generate_preview
-from .job_models import GenerationJob
+from .job_models import GenerationJob, RefinementSpec
 from .jobs import REPORT_POINTER, AnalysisJobs, read_report, validate_current, validate_report
 from .models import Snapshot, TaskState
 from .providers import ProviderError, configured_provider
+from .refinement import SelectionReplay, compile_selection
 from .scheduler import Scheduler
 from .store import SQLiteStateStore
 from .worker import StageResult
@@ -86,6 +87,19 @@ def validate_draft(task, report, draft):
     job = task.generation_job
     source = draft_source(job, report)
     identity = configured_provider(job.generation).identity
+    if job.refinement is not None:
+        try:
+            expected = generate_preview(
+                report,
+                source,
+                job.generation,
+                SelectionReplay(identity, job.refinement.selection_json),
+            )
+        except GenerationError:
+            raise DraftResultError("generation_refinement_invalid") from None
+        if expected != draft:
+            raise DraftResultError("generation_refinement_mismatch")
+        return
 
     class Replay:
         def __init__(self):
@@ -161,6 +175,8 @@ class GenerationWorker:
             raise ValueError("invalid generation stage")
         try:
             provider = configured_provider(job.generation)
+            if job.refinement is not None:
+                provider = SelectionReplay(provider.identity, job.refinement.selection_json)
             if job.model_digest is not None:
                 provider.health()
                 if provider.model_digest != job.model_digest:
@@ -198,7 +214,18 @@ class GenerationJobs:
                 with closing(sqlite3.connect(backup)) as target:
                     db.backup(target)
 
-    def enqueue(self, analysis_task_id, key, *, targets=None, priority=0):
+    def enqueue(
+        self,
+        analysis_task_id,
+        key,
+        *,
+        targets=None,
+        priority=0,
+        baseline_task_id=None,
+        refinement_sections=(),
+        impact_sha256=None,
+        expected_feedback_revision=None,
+    ):
         parent = self.task(analysis_task_id)
         if (
             parent.analysis_job is None
@@ -206,7 +233,7 @@ class GenerationJobs:
             or parent.checkpoint != len(parent.stages)
         ):
             raise GenerationError("generation_analysis_not_approved")
-        read_report(parent, self.artifacts)
+        report = read_report(parent, self.artifacts).report
         chosen = tuple(sorted(targets if targets is not None else parent.analysis_job.targets))
         if (
             not chosen
@@ -225,14 +252,48 @@ class GenerationJobs:
             generation=self.config.generation,
             model_digest=getattr(provider, "model_digest", None),
         )
+        baseline = None
+        if baseline_task_id is not None:
+            baseline = self.task(baseline_task_id)
+            if (
+                baseline.state != TaskState.COMPLETED
+                or baseline.generation_job is None
+                or baseline.repository.casefold() != parent.repository.casefold()
+                or baseline.generation_job.analysis_job.repository_id
+                != parent.analysis_job.repository_id
+                or baseline.reviewed_draft_sha256 is None
+                or not set(chosen) <= set(baseline.generation_job.targets)
+            ):
+                raise GenerationError("refinement_requires_approved_baseline")
+            prior_draft = read_draft(baseline, self.database, self.artifacts).draft
+            selection = compile_selection(
+                report, draft_source(job, report), job.generation, prior_draft, refinement_sections
+            )
+            spec = RefinementSpec(
+                baseline_task_id=baseline.id,
+                baseline_draft_sha256=baseline.reviewed_draft_sha256,
+                impact_sha256=impact_sha256,
+                sections=refinement_sections,
+                selection_json=selection,
+            )
+            job = GenerationJob.model_validate(
+                {**job.model_dump(), "contract": "portfolio-generation-job-v2", "refinement": spec}
+            )
         validate_generation_job(job)
         self._backup()
         store = SQLiteStateStore(self.config.state_path, database=self.database)
         scheduler = Scheduler(store, self.config)
         with self.database.transaction() as db, store.snapshot_in(db) as snapshot:
+            if expected_feedback_revision is not None:
+                from .feedback import memory_revision, read_entries
+
+                if memory_revision(read_entries(db)) != expected_feedback_revision:
+                    raise GenerationError("impact_memory_changed")
             current = snapshot.tasks[analysis_task_id]
             if current != parent:
                 raise ArtifactError("generation_analysis_changed")
+            if baseline is not None and snapshot.tasks.get(baseline.id) != baseline:
+                raise ArtifactError("generation_baseline_changed")
             return scheduler.enqueue_in_snapshot(
                 snapshot,
                 parent.repository,

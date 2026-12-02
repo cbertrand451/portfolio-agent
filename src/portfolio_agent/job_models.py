@@ -3,9 +3,33 @@
 import sys
 from typing import Literal
 
-from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
+from pydantic import (
+    BaseModel,
+    ConfigDict,
+    Field,
+    field_validator,
+    model_serializer,
+    model_validator,
+)
 
 from .config import AnalysisLimits, GenerationConfig, RepositoryName, SourceLimits
+from .content_models import Digest, DraftPlan
+
+
+class RefinementSpec(BaseModel):
+    model_config = ConfigDict(extra="forbid", frozen=True)
+    baseline_task_id: str = Field(min_length=1, max_length=200)
+    baseline_draft_sha256: Digest
+    impact_sha256: Digest
+    sections: tuple[Literal["summary", "overview", "technical_stack", "structure"], ...]
+    selection_json: str = Field(min_length=1, max_length=8192)
+
+    @model_validator(mode="after")
+    def valid_selection(self):
+        DraftPlan.model_validate_json(self.selection_json)
+        if len(set(self.sections)) != len(self.sections):
+            raise ValueError("duplicate refinement section")
+        return self
 
 
 class AnalysisJob(BaseModel):
@@ -37,7 +61,9 @@ class AnalysisJob(BaseModel):
 class GenerationJob(BaseModel):
     model_config = ConfigDict(extra="forbid", frozen=True)
 
-    contract: Literal["portfolio-generation-job-v1"] = "portfolio-generation-job-v1"
+    contract: Literal["portfolio-generation-job-v1", "portfolio-generation-job-v2"] = (
+        "portfolio-generation-job-v1"
+    )
     analysis_task_id: str = Field(min_length=1, max_length=200)
     analysis_ref: str = Field(pattern=r"^analysis:[0-9a-f]{64}:[1-9][0-9]{0,6}$")
     analysis_job: AnalysisJob
@@ -46,6 +72,14 @@ class GenerationJob(BaseModel):
     model_digest: str | None = Field(default=None, pattern=r"^[0-9a-f]{64}$")
     request_contract: str = "portfolio-draft-request-v2"
     draft_contract: str = "portfolio-content-draft-v2"
+    refinement: RefinementSpec | None = None
+
+    @model_serializer(mode="wrap")
+    def legacy_identity(self, handler):
+        data = handler(self)
+        if self.refinement is None:
+            data.pop("refinement", None)
+        return data
 
     @field_validator("targets")
     @classmethod
@@ -56,6 +90,10 @@ class GenerationJob(BaseModel):
 
     @model_validator(mode="after")
     def valid_scope_and_provider(self):
+        if (self.contract == "portfolio-generation-job-v2") != (self.refinement is not None):
+            raise ValueError("refinement requires version 2")
+        if self.refinement is not None and self.generation.provider != "mock":
+            raise ValueError("targeted refinement currently uses deterministic mock selection")
         if not set(self.targets) <= set(self.analysis_job.targets):
             raise ValueError("generation cannot widen approved targets")
         if self.generation.provider == "mock" and self.model_digest is not None:

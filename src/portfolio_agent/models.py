@@ -164,6 +164,20 @@ class Snapshot(Model):
                     or parent.checkpoint != len(parent.stages)
                 ):
                     raise ValueError("generation requires approved immutable analysis")
+                if job.refinement is not None:
+                    baseline = self.tasks.get(job.refinement.baseline_task_id)
+                    if (
+                        baseline is None
+                        or baseline.sequence >= task.sequence
+                        or baseline.state != TaskState.COMPLETED
+                        or baseline.generation_job is None
+                        or baseline.repository.casefold() != task.repository.casefold()
+                        or baseline.generation_job.analysis_job.repository_id
+                        != job.analysis_job.repository_id
+                        or baseline.reviewed_draft_sha256 != job.refinement.baseline_draft_sha256
+                        or not set(job.targets) <= set(baseline.generation_job.targets)
+                    ):
+                        raise ValueError("refinement requires earlier approved scoped content")
                 if (
                     task.checkpoint == len(task.stages)
                     and task.state

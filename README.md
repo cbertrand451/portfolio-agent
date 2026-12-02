@@ -6,13 +6,13 @@ local simulated jobs. Phase 2 adds public repository discovery, a durable local
 registry, and explicit approval Issue delivery. No paid APIs, model downloads, or
 inference hardware are required. Issue creation requires a GitHub token.
 
-The main portfolio website (`cbertrand451.github.io`) is outside this project's
-scope. The agent builds unpublished case-study previews from reviewed generation
-tasks; it does not publish content yet. Local `analyze`
-produces a bounded technical inventory without executing source. Only explicit
-discovery, public source inspection, analysis-job, notification, comment intake, response-delivery and dispatch commands contact
-GitHub in local mode; explicit `--shared` simulation also persists state and stage
-artifacts to the configured private repository.
+Building and redesigning the main portfolio website (`cbertrand451.github.io`)
+remain separate work. The agent builds reviewed project packages, stages scoped
+draft PRs on explicit request, and verifies authorized manual publication. Local
+`analyze` produces a bounded technical inventory without executing source.
+Explicit source, discovery, orchestration and publication commands contact GitHub;
+deployment verification also reads the authorized Pages URL. Explicit `--shared`
+operation persists state and stage artifacts to the configured private repository.
 
 ## Setup
 
@@ -107,6 +107,21 @@ recovery. See [draft PR preparation](docs/publication-prs.md).
 Phase 10c adds [final authorization and publication evidence](docs/publication-releases.md):
 exact-commit CI-bound approval/revocation, protected human-merge observation and
 static Pages byte/navigation checks. Live qualification remains pending.
+
+## Remember feedback and refine selected content (Phase 11)
+
+`feedback-history`, `record-feedback` and `style-brief` preserve explicit scoped
+preferences. The built-in baseline carries the user's detailed pixel-art/card
+direction. Artwork requests can freeze a brief with `--style-brief`; the current
+mock remains a placeholder renderer.
+
+`plan-update` compares approved analysis revisions for explicitly selected targets.
+`enqueue-update --plan-sha256 DIGEST` queues only affected targets. Adding
+`--baseline-task` preserves unaffected content selections while refreshing their
+evidence. New jobs still need execution, content, design and publication decisions.
+`content-quality` reports transparent evidence-selection metrics. See
+[feedback and targeted updates](docs/feedback-and-updates.md) for commands and limits,
+and the [rollout checklist](docs/qualification.md) for remaining live qualification.
 
 ## Simulate a workflow
 

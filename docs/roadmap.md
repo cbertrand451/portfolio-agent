@@ -16,7 +16,7 @@ specification; existing functionality is preserved.
 | 8 | Primary pixel-art scene architecture, art direction, assets, interactions and visual review | 8a–8d implemented for manual operation: shared style, artwork/reference preservation, approved-content project scenes, exact-draft interactions and durable scene visual review; publication remains separate |
 | 9 | Separate gallery card package and independent update contract | 9a–9c implemented for manual operation: independent packages, collectible composition, reviewed source indicators, preserved artwork and durable exact-package card design review; final visual polish follows the main-site reference |
 | 10 | Review branches/PRs, output contract, update conflicts and manual edit preservation | 10a–10c implemented for manual operation: scoped bundles, revision-bound draft PRs, explicit authorization/revocation, human-merge observation and static Pages verification with registry evidence; live qualification remains pending and merges stay in GitHub's protected human flow |
-| 11 | Feedback/style memory, change-impact analysis, targeted regeneration and advanced refinement | Planned |
+| 11 | Feedback/style memory, change-impact analysis, targeted regeneration and advanced refinement | 11a–11c implemented for manual operation: scoped preference history and artwork briefs, bounded impact plans, independent target jobs, deterministic section-preserving refresh and evidence-quality metrics; final reference-driven art, model qualification and live rollout remain pending |
 
 Design 1 is a detailed interactive pixel-art world with project-specific moods.
 The user's [pixel-art feedback](pixel-art-direction.md) remains authoritative;
@@ -102,3 +102,17 @@ Phase 10c adds [final authorization and publication evidence](publication-releas
 It pins CI producers and the exact commit/tree, observes the manual protected merge,
 verifies a Pages deployment and served static output, and records per-target metadata.
 Live browser/full-homepage checks and unattended rollout remain separate qualification.
+
+Phase 11a adds [feedback/style memory](feedback-and-updates.md), with an explicit
+append-only local/shared history, scoped inheritance, preserved user direction and
+frozen artwork briefs. Phase 11b compares approved source reports and binds queued
+targeted updates to an exact plan. Phase 11c optionally preserves approved content
+selections outside affected sections while refreshing citations, then requires new
+review. Evidence-selection quality metrics expose their formula and scope. Existing
+browser screenshots/interactions and optional local GPU configuration remain in
+place. Aesthetic interpretation by a real image provider and model-based section
+refinement are not implemented by the deterministic mock.
+
+The [qualification checklist](qualification.md) separates tested implementation
+from live operation and final artwork approval; the master specification remains
+the broader product target.

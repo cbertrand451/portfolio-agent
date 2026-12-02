@@ -68,6 +68,8 @@ TABLES = {
     "release_schema": ("version", ""),
     "publication_releases": ("authorization_sha256 payload", "authorization_sha256"),
     "release_audit": ("sequence authorization_sha256 event timestamp", "sequence"),
+    "feedback_schema": ("version", ""),
+    "feedback_entries": ("sequence entry_sha256 payload", "sequence"),
 }
 FAMILIES = {
     "discovery_schema": {"discovery_schema", "repositories", "notifications", "discovery_audit"},
@@ -86,6 +88,7 @@ FAMILIES = {
     "card_design_schema": {"card_design_schema", "card_design_reviews", "card_design_audit"},
     "publication_schema": {"publication_schema", "publication_requests", "publication_audit"},
     "release_schema": {"release_schema", "publication_releases", "release_audit"},
+    "feedback_schema": {"feedback_schema", "feedback_entries"},
 }
 PROJECT_STATES = {"discovered", "deferred", "ready", "draft", "published", "excluded"}
 
@@ -180,6 +183,13 @@ def validate_database(db: sqlite3.Connection) -> list[str]:
         if [row[0] for row in db.execute("PRAGMA quick_check(1)")] != ["ok"]:
             raise SharedStateError("shared_database_corrupt")
         snapshot = Snapshot()
+        if "feedback_schema" in names:
+            from .feedback import read_entries
+
+            try:
+                read_entries(db)
+            except ValueError:
+                raise SharedStateError("shared_database_invalid_feedback") from None
         if "state" in names:
             rows = db.execute("SELECT id,payload FROM state").fetchall()
             if len(rows) != 1 or rows[0][0] != 1:

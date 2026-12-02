@@ -321,6 +321,25 @@ Model digests are checked when observable, with existing backend trust limits.
 Shared saves remain conditional and uncertain commits require reconciliation.
 See [generation/review recovery](generation-jobs.md) for migration and limits.
 
+## Phase 11 feedback and refinement boundaries
+
+Only explicitly supplied trusted-CLI feedback enters the append-only preference
+history; source files, model replies and Issue text are not automatically promoted
+into preferences or approvals. Whole-history revisions fence concurrent writes;
+shared database validation checks entry hashes, predecessor slots, sequence and
+timestamps. Preference values/reference IDs are bounded data, not commands or URLs
+to execute/fetch. They grant no authority to edit an existing design or replace art.
+
+Impact plans use validated completed analysis artifacts and numeric repository
+identity. Chosen targets cannot widen either source approval. Source/feedback/
+generation-policy/baseline changes invalidate the plan, and feedback is checked
+again inside the enqueue transaction. Section-preserving jobs pin an earlier
+approved scoped baseline and an exact selection. Their child results must match
+the independently replayed selection; old approvals never transfer to a new draft.
+Unsupported retained claims fail rather than being guessed. Quality scores cover
+bounded evidence selection only and never grant approval or publication authority.
+See [feedback and updates](feedback-and-updates.md).
+
 ## Explicit hosted provisioning
 
 The hosted helper is opt-in for GitHub Ubuntu x64 manual runs or the explicit

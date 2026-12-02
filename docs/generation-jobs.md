@@ -157,3 +157,14 @@ It covers local/shared lifecycle and digest approval, backups, frozen policy/sco
 idempotency, uncertain saves, parent revalidation, orphan/prepared recovery,
 corrupt artifacts, invalid/failing/timed-out children and immutable source/model
 identity checks. No test downloads a model, contacts live GitHub or publishes.
+
+## Optional section-preserving updates (Phase 11c)
+
+The [targeted update guide](feedback-and-updates.md) adds opt-in version-2 generation
+descriptors with an earlier approved baseline, impact digest and exact compiled
+selection. Unchanged claims keep their text/order while rebinding to the current
+catalog evidence. Current code reads both descriptor versions without changing
+version-1 serialization or hashes. Version-2 jobs still use snapshot version 3 and
+the same execution/content/design gates; older code cannot read those new jobs.
+This path currently uses the deterministic mock selector, with no model call for
+unchanged sections. Ordinary generation retains configured local-model support.

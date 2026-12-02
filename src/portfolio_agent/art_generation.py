@@ -4,12 +4,13 @@ import json
 from io import BytesIO
 from typing import Literal, Protocol
 
-from pydantic import Field, field_validator
+from pydantic import Field, field_validator, model_validator
 
 from .artwork import ArtworkLibrary, AssetRole, identity
 from .config import RepositoryName
 from .content_models import Digest
 from .evidence import Record, json_object
+from .feedback import StyleBrief
 from .pages import PageError
 
 
@@ -37,6 +38,33 @@ class ArtworkProvider(Protocol):
     identity: str
 
     def generate(self, request: ArtworkRequest, references: tuple[bytes, ...]) -> bytes: ...
+
+
+class StyledArtworkRequest(ArtworkRequest):
+    contract: Literal["pixel-artwork-request-v2"] = "pixel-artwork-request-v2"
+    style_brief: StyleBrief
+
+    @model_validator(mode="after")
+    def brief_scope(self):
+        if self.style_brief.repository.casefold() != self.project.casefold():
+            raise ValueError("style brief project mismatch")
+        if any(
+            item.disposition == "avoid" and set(item.references) & set(self.references)
+            for item in self.style_brief.items
+        ):
+            raise ValueError("rejected artwork reference selected")
+        return self
+
+
+def parse_artwork_request(value):
+    if not isinstance(value, dict):
+        raise ValueError("artwork request must be an object")
+    model = (
+        StyledArtworkRequest
+        if value.get("contract") == "pixel-artwork-request-v2"
+        else ArtworkRequest
+    )
+    return model.model_validate(value)
 
 
 class MockArtworkProvider:
@@ -76,19 +104,29 @@ class MockArtworkProvider:
 
 
 def generate_artwork(
-    library: ArtworkLibrary, *, key, project, role, prompt, references=(), replace_id=None
+    library: ArtworkLibrary,
+    *,
+    key,
+    project,
+    role,
+    prompt,
+    references=(),
+    replace_id=None,
+    style_brief=None,
 ):
     selected = [library.get(ref) for ref in references]
     if any(record.project != project for record, _ in selected):
         raise PageError("artwork_reference_scope_mismatch")
     from .scenes import WorldTokens
 
-    request = ArtworkRequest(
+    request_model = StyledArtworkRequest if style_brief is not None else ArtworkRequest
+    request = request_model(
         project=project,
         role=role,
         prompt=prompt,
         references=tuple(record.id for record, _ in selected),
         style_tokens_json=WorldTokens().model_dump_json(),
+        **({"style_brief": style_brief} if style_brief is not None else {}),
     )
     provider = MockArtworkProvider()
     return library._store(

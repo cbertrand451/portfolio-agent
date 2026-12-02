@@ -118,6 +118,9 @@ Scene reports use `pixel-scene-frontend-validation-v2`. They check loaded assets
 scaling, keyboard navigation and either workshop controls or plain custom-art links.
 The CI frontend artifact includes both default lettering and a mock PNG-title preview.
 
-Next: Phase 8c project-specific art direction and interactions, then Phase 8d scene
-visual-review decisions. Current content/design receipts and publication gates remain
-separate from these unreviewed artwork records.
+Phase 11 adds [scoped feedback briefs](feedback-and-updates.md) through the optional
+`artwork-generate --style-brief FILE` argument. New version-2 requests freeze that
+brief; version-1 requests retain their original hashes. Rejected reference IDs are
+checked, while natural-language aesthetic preferences remain provider input. The
+mock still produces placeholder pixels. Current content/design receipts and
+publication gates remain separate from these unreviewed artwork records.

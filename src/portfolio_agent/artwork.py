@@ -45,7 +45,7 @@ class ArtworkRecord(Record):
     references: tuple[Digest, ...] = Field(default=(), max_length=8)
     provider: Literal["mock-pixel-v1"] | None = None
     request_sha256: Digest | None = None
-    request_json: str | None = Field(default=None, max_length=8192)
+    request_json: str | None = Field(default=None, max_length=24576)
     status: Literal["unreviewed_artwork"] = "unreviewed_artwork"
 
     @model_validator(mode="after")
@@ -72,11 +72,11 @@ class ArtworkRecord(Record):
         ):
             raise ValueError("generated provenance required")
         if self.origin == "generated":
-            from .art_generation import ArtworkRequest
+            from .art_generation import parse_artwork_request
 
             if self.request_json is None:
                 raise ValueError("generation request required")
-            request = ArtworkRequest.model_validate(
+            request = parse_artwork_request(
                 json.loads(self.request_json, object_pairs_hook=json_object)
             )
             if identity(request.model_dump()) != self.request_sha256 or (
