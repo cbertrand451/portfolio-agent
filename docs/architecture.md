@@ -1,5 +1,11 @@
 # Architecture and decisions
 
+For the Phase 10a publishing boundary, see [publication planning](publishing.md).
+Approved packages feed a read-only destination planner with independent card and
+case-study ownership. Immutable bundles hold preconditions and proposed operations;
+authoritative rechecks reconstruct them before future publishing actions. This
+boundary performs no website, Git, PR or deployment write.
+
 ## Scope and boundaries
 
 The system separates deterministic orchestration from execution. Phase 1 proves

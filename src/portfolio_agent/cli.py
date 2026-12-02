@@ -52,6 +52,7 @@ from .project_scenes import (
 )
 from .projects import CommentContext, ProjectCommands
 from .providers import ProviderError, provider_health
+from .publishing import Publishing
 from .scene_frontend import validate_scene
 from .scene_reviews import SceneReviews
 from .scenes import build_scene_demo, read_scene, serve_scene
@@ -159,6 +160,19 @@ def parser() -> argparse.ArgumentParser:
             review.add_argument("--output", type=Path, required=True)
         elif name != "card-review":
             review.add_argument("--package-sha256", required=True)
+    publication = commands.add_parser(
+        "prepare-publication", help="prepare a review bundle without changing the website"
+    )
+    publication.add_argument("--destination", type=Path, required=True)
+    publication.add_argument("--output", type=Path, required=True)
+    publication.add_argument("--card", type=Path)
+    publication.add_argument("--reader", type=Path)
+    publication.add_argument("--scene", type=Path)
+    check_plan = commands.add_parser(
+        "check-publication-plan",
+        help="recheck exact approvals, payloads and destination conditions",
+    )
+    check_plan.add_argument("directory", type=Path)
     case = commands.add_parser(
         "build-case-study", help="build an unpublished reviewed-content page"
     )
@@ -572,6 +586,25 @@ def main(argv: list[str] | None = None) -> int:
                 require_token=True, token_variable="PORTFOLIO_STATE_TOKEN"
             )
             database = SharedDatabase(GitHubSnapshotStore(config.shared_state, client))
+        if args.command in {"prepare-publication", "check-publication-plan"}:
+            artifacts = (
+                GitHubArtifactStore(config.shared_state, client)
+                if args.shared
+                else LocalArtifactStore(config.state_path.parent / "artifacts")
+            )
+            service = Publishing(config, database or LocalDatabase(config.state_path), artifacts)
+            if args.command == "prepare-publication":
+                result = service.prepare(
+                    args.destination,
+                    args.output,
+                    card=args.card,
+                    reader=args.reader,
+                    scene=args.scene,
+                ).model_dump(mode="json")
+            else:
+                result = service.check(args.directory)
+            print(json.dumps(result, indent=2))
+            return 0
         if args.command == "checkpoints":
             result = Checkpoints(
                 config, database or LocalDatabase(config.state_path), initialize=False

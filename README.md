@@ -92,6 +92,16 @@ the bottom or below the card, preserved artwork and reviewed source indicators.
 `validate-card` saves Chromium screenshots; [card design review](docs/card-review.md)
 records independent, exact-package approval/rejection without publishing.
 
+## Prepare a website update for review (Phase 10a)
+
+`prepare-publication --destination SITE_CHECKOUT --card APPROVED_CARD --output NEW_BUNDLE`
+prepares a local change bundle without modifying the website. Add `--reader` or
+`--scene` for the independently approved case-study target. Manual edits, unowned
+collisions and missing managed files produce conflicts. `check-publication-plan`
+revalidates the exact source approvals, payloads and destination preconditions.
+See [publication planning](docs/publishing.md) for the output contract and commands.
+PR creation, final publication authorization and deployment are not enabled yet.
+
 ## Simulate a workflow
 
 Run commands from the repository root. Each invocation reopens the same database.
