@@ -116,3 +116,7 @@ refinement are not implemented by the deterministic mock.
 The [qualification checklist](qualification.md) separates tested implementation
 from live operation and final artwork approval; the master specification remains
 the broader product target.
+Installed-wheel qualification also exercises packaged resources and the feedback/
+refinement path in an isolated application target, with desktop/mobile Chromium
+evidence. CI runs this alongside source-tree frontend checks. It grants no live
+publication or final-design approval.

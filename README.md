@@ -123,6 +123,10 @@ evidence. New jobs still need execution, content, design and publication decisio
 [feedback and targeted updates](docs/feedback-and-updates.md) for commands and limits,
 and the [rollout checklist](docs/qualification.md) for remaining live qualification.
 
+The [installed-wheel qualification](docs/qualification.md#qualify-an-installed-distribution)
+checks packaged CLI/modules/resources, feedback, deterministic refinement and optional
+desktop/mobile Chromium behavior independently of the editable source checkout.
+
 ## Simulate a workflow
 
 Run commands from the repository root. Each invocation reopens the same database.

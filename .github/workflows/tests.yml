@@ -75,6 +75,14 @@ jobs:
           python -m portfolio_agent artwork-generate --library .portfolio-agent/artwork-fixtures --project demo/workshop --key title --role hero_title --prompt "Synthetic pixel title placeholder" --references reference
           python -m portfolio_agent scene-demo --asset-library .portfolio-agent/artwork-fixtures --output .portfolio-agent/browser-previews/custom-title
           python -m portfolio_agent validate-scene .portfolio-agent/browser-previews/custom-title --output .portfolio-agent/browser-checks/custom-title
+      - name: Qualify the installed wheel and its packaged resources
+        shell: bash
+        run: |
+          python -m pip wheel . --no-deps --wheel-dir .portfolio-agent/distribution/wheels
+          python scripts/qualify_wheel.py \
+            --wheel .portfolio-agent/distribution/wheels/github_portfolio_agent-*.whl \
+            --output .portfolio-agent/distribution/probe \
+            --source-revision "$GITHUB_SHA" --browser
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -82,6 +90,11 @@ jobs:
           path: |
             .portfolio-agent/browser-previews/
             .portfolio-agent/browser-checks/
+            .portfolio-agent/distribution/wheels/*.whl
+            .portfolio-agent/distribution/probe/qualification.json
+            .portfolio-agent/distribution/probe/benchmark.json
+            .portfolio-agent/distribution/probe/refined-draft.json
+            .portfolio-agent/distribution/probe/*-checks/
           include-hidden-files: true
           if-no-files-found: warn
           retention-days: 7

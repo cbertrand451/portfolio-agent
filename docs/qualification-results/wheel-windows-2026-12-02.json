@@ -1,0 +1,145 @@
+{
+  "contract": "portfolio-wheel-qualification-v1",
+  "status": "passed",
+  "scope": "isolated_installed_wheel_synthetic_checks",
+  "wheel_sha256": "4ff4e07da60fd611186cc4f5a3cd723992e0903992289d4fc1e79824f2ad8b7d",
+  "source_revision_label": null,
+  "python": "3.11.9",
+  "os": "Windows",
+  "browser_requested": true,
+  "checks": [
+    "installed_imports",
+    "feedback_and_styled_artwork_cli",
+    "mock_benchmark",
+    "section_preserving_refresh",
+    "installed_preview_resources",
+    "chromium_desktop_mobile_all_packages",
+    "installed_module_locations"
+  ],
+  "publication_authorized": false,
+  "limitations": [
+    "Synthetic checks do not qualify live GitHub operation or final art.",
+    "Dependencies come from the invoking environment; none are downloaded."
+  ],
+  "package_version": "0.1.0",
+  "license_expression": "MIT",
+  "style_memory_revision": "8010320736cae8510ba0a95d84bd6dd2584a80e88fad062075978b9de1147dde",
+  "mock_trials_passed": 6,
+  "packages": {
+    "reader": {
+      "package_sha256": "ac97da8a63a4345ec0550ce34776fc89cc5138683ea5a07412717d4e9a97dcf1",
+      "file_count": 6,
+      "browser_validation": {
+        "contract": "case-study-frontend-validation-v1",
+        "package_sha256": "ac97da8a63a4345ec0550ce34776fc89cc5138683ea5a07412717d4e9a97dcf1",
+        "status": "passed",
+        "browser": "chromium",
+        "browser_version": "159.0.8154.6",
+        "checks": [
+          "static_structure",
+          "local_stylesheet",
+          "no_horizontal_overflow",
+          "readable_content",
+          "section_navigation",
+          "native_disclosures",
+          "keyboard_skip_link",
+          "no_external_requests"
+        ],
+        "viewports": [
+          {
+            "width": 390,
+            "height": 844,
+            "passed": true,
+            "screenshot_sha256": "86044d03782637d8f911ff3a2c94e5d40840e27ade2b4e9347f992b8c6ff3f74",
+            "screenshot_bytes": 177615
+          },
+          {
+            "width": 1280,
+            "height": 900,
+            "passed": true,
+            "screenshot_sha256": "5b5c64c75f83f63ec97c8faacdb13d373ae2ac3e0e037cae4eca2241531dc93a",
+            "screenshot_bytes": 199293
+          }
+        ]
+      }
+    },
+    "card": {
+      "package_sha256": "9f1c26e7936857b38411fdd17871f3b75b992911b64f8ea22166b5f8c30aadd9",
+      "file_count": 8,
+      "browser_validation": {
+        "contract": "gallery-card-frontend-validation-v1",
+        "package_sha256": "9f1c26e7936857b38411fdd17871f3b75b992911b64f8ea22166b5f8c30aadd9",
+        "status": "passed",
+        "browser": "chromium",
+        "browser_version": "159.0.8154.6",
+        "checks": [
+          "canonical_card_package",
+          "loaded_card_art",
+          "centered_title",
+          "contained_title_art",
+          "description_placement",
+          "no_horizontal_overflow",
+          "readable_summary",
+          "keyboard_skip_link",
+          "native_disclosures",
+          "no_external_requests"
+        ],
+        "viewports": [
+          {
+            "width": 390,
+            "height": 844,
+            "passed": true,
+            "screenshot_sha256": "0434c780db62faef9ca12c177fac1f803b6c9d084330412df69ceb7f38efb832",
+            "screenshot_bytes": 23530
+          },
+          {
+            "width": 1280,
+            "height": 900,
+            "passed": true,
+            "screenshot_sha256": "52e5aa55edea17e4b4ad5cb4bed8e5e13558eed8943ada02cbb0e8185933b31e",
+            "screenshot_bytes": 30054
+          }
+        ]
+      }
+    },
+    "scene": {
+      "package_sha256": "a490248d1c74048b60de3b3e93e4a93c2d9cd1804d4faac28b2d0032ecbabed4",
+      "file_count": 16,
+      "browser_validation": {
+        "contract": "pixel-project-frontend-validation-v1",
+        "package_sha256": "a490248d1c74048b60de3b3e93e4a93c2d9cd1804d4faac28b2d0032ecbabed4",
+        "status": "passed",
+        "browser": "chromium",
+        "browser_version": "159.0.8154.6",
+        "checks": [
+          "source_bound_direction",
+          "loaded_hero_art",
+          "integer_scene_scaling",
+          "hotspot_destinations",
+          "source_disclosures",
+          "reader_navigation",
+          "keyboard_skip_link",
+          "no_horizontal_overflow",
+          "no_external_requests"
+        ],
+        "viewports": [
+          {
+            "width": 390,
+            "height": 844,
+            "passed": true,
+            "screenshot_sha256": "2a6bb9ccc39d56a2c359cb2b615c9202342b899bde4a15c59c07881e2170930b",
+            "screenshot_bytes": 86099
+          },
+          {
+            "width": 1280,
+            "height": 900,
+            "passed": true,
+            "screenshot_sha256": "ab7379265f7a8e8e33e842c9bd673df8fce5e7f97a4d78390d5a766c212e78ae",
+            "screenshot_bytes": 97862
+          }
+        ]
+      }
+    }
+  },
+  "installed_module_count": 64
+}

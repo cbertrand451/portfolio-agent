@@ -22,13 +22,75 @@ and spawned workers. Real Chromium tests are opt-in; see
 invocation. The Tests workflow also runs Python 3.11–3.13 and uploads synthetic
 desktop/mobile preview evidence. Test results never approve the user's artwork.
 
+## Qualify an installed distribution
+
+`scripts/qualify_wheel.py` installs a locally built trusted wheel into a **new**
+output directory with `--no-index --no-deps`, then launches an isolated Python
+probe from that directory. It verifies the console entry point, MIT license metadata
+and packaged license, feedback CLI, frozen artwork brief, six mock benchmark trials,
+section-preserving refresh and all three preview package types. Every loaded
+application module and its distribution metadata must resolve inside the installed
+target; an editable source checkout cannot silently satisfy the check.
+
+Development dependencies, Pillow and optional frontend dependencies/Chromium must
+already be installed in the invoking environment. Dependency packages are reused;
+this is application-install/resource isolation, not a clean dependency environment.
+Use the normal isolated wheel build so pip provisions the declared build backend:
+
+```powershell
+.\.venv\Scripts\python.exe -m pip wheel . --no-deps --wheel-dir .portfolio-agent/distribution/wheels
+$wheel = Get-ChildItem .portfolio-agent/distribution/wheels/github_portfolio_agent-*.whl | Select-Object -First 1
+.\.venv\Scripts\python.exe scripts/qualify_wheel.py --wheel $wheel.FullName --output .portfolio-agent/distribution/probe-v1 --browser
+```
+
+The `--browser` option adds real Chromium checks and screenshots at 390 and 1280 px
+for the reader, card and scene. Omit it only for a non-browser probe; the JSON records
+whether it was requested. An optional `--source-revision FULL_SHA` is a caller-supplied
+label; the wheel SHA-256 is the exact archive identity. Never label a dirty build as
+an exact committed tree. Existing output directories are refused. Runtime failures
+produce a failed report with a stage, while successful reports retain file/package
+hashes, browser versions and screenshot hashes in `qualification.json`.
+
+The probe uses only synthetic analysis-file drafts and empty disposable task state.
+It contacts no GitHub API, downloads no model, records no content/design/publication
+approval and does not modify the main website. Its subprocess environment omits
+token/secret/password/API-key and Python path override variables. Wheel build may
+download build tools; installing the resulting wheel for the probe uses no index.
+
+The declared backend minimum is setuptools 77.0.3, matching the SPDX license syntax
+already used by this project; see the official
+[Python packaging guide](https://packaging.python.org/en/latest/guides/writing-pyproject-toml/#license-and-license-files).
+The frontend CI job builds and probes the installed wheel with Chromium and uploads
+the wheel, report and screenshot evidence alongside the existing source checks.
+
+## Observed automated qualification: December 2, 2026
+
+The [Phase 11 GitHub run](https://github.com/cbertrand451/portfolio-agent/actions/runs/46828479344)
+passed at `d31587d320080962aa02f20088f6f1151939d50a`: all Python 3.11/3.12/3.13 jobs
+and the real Chromium job succeeded. The Python 3.11 log records 935 passed and
+22 skipped; the dedicated browser log records 20 passed. Synthetic preview evidence
+also built/uploaded successfully. That run predates the added wheel-probe CI step.
+
+The [retained Windows wheel report](qualification-results/wheel-windows-2026-12-02.json)
+records a passing Python 3.11.9 installed-wheel probe: 64 application modules resolved
+inside the target, all six mock trials passed, section preservation passed, and
+reader/card/scene desktop/mobile checks passed. The exact wheel hash is retained;
+no exact Git-tree label is asserted for that local build. Representative card/mobile
+and scene/desktop screenshots were inspected for rendering. These are provisional
+synthetic designs and grant no aesthetic approval.
+
+The earlier [hosted CPU benchmark](hosted-inference.md#observed-github-validation-december-1-2026)
+already passed six repeated synthetic trials at its documented revision. That
+evidence is preserved and should not be mistaken for qualification of an actual
+project's narrative or of every later application revision.
+
 ## Live qualification still needed
 
 | Area | Exercise | Evidence to retain |
 | --- | --- | --- |
 | Shared orchestration | Opt-in disposable private state, concurrent claims, an interrupted worker, an uncertain save and lost-wakeup recovery | Exact code/config revision, state history, audit/checkpoint receipts and run IDs |
 | Intake/discovery | A deliberately selected public repository and configured authorized actor, with Issue delivery/intake exercised explicitly | Repository/actor numeric IDs, Issue/comment IDs and durable receipt reconciliation |
-| Production text provider | Repeated full hosted benchmark plus human review of a representative actual project | Pinned model/archive identities, per-trial quality/latency/resource results and editorial decision |
+| Production text provider | Human review of a representative actual project; retain/repeat the full hosted benchmark for the selected release profile | Pinned model/archive identities, per-trial quality/latency/resource results and editorial decision |
 | Actual project pipeline | Source analysis, content review, independent case-study/card builds and desktop/mobile design review | Immutable report/draft/package hashes, screenshots and distinct review receipts |
 | Publication | Scoped PR against a disposable Pages test destination, explicit authorization, protected manual merge and deployment verification | Plan/request/authorization digests, exact merged tree, deployment/status IDs and served-file proof |
 | Recovery/update | Change one dependency and one documentation-only file, preview impact, preserve sections and repeat delivery/recovery | Before/after source hashes, impact digest, baseline draft, new review and independent target metadata |
