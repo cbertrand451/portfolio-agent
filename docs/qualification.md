@@ -84,6 +84,30 @@ already passed six repeated synthetic trials at its documented revision. That
 evidence is preserved and should not be mistaken for qualification of an actual
 project's narrative or of every later application revision.
 
+### Read-only actual-project intake
+
+A public-source pilot candidate was inspected on December 2, 2026:
+`cbertrand451/Illini-Basketball-Dashboard` at
+`57ac4bf8d470699b46ad964e75baedcd0519608c`. The
+[retained intake](qualification-results/dashboard-intake-2026-12-02.json) binds the
+numeric source/destination repository identities, source commit, local analysis/draft
+hashes and inspection limits. Anonymous read-only GitHub requests verified the
+selected commit/tree/blob data; no source code was executed.
+
+The bounded pass inspected 24 files using 35 requests. It reported six files beyond
+the file-selection limit, one excluded entry and one unsupported type; the mock
+request omitted 123 catalog facts. Manifest declarations include Streamlit, pandas
+and Plotly, which establish declared dependencies rather than verified runtime use.
+The saved analysis was loaded and its unreviewed mock draft independently replayed
+successfully. Complete local analysis/draft files remain runtime artifacts.
+
+This is candidate intake, not an eligibility decision, approved analysis task,
+content approval or production model qualification. No jobs, Issues, PRs or site
+files were created. `/projects/illini-basketball-dashboard/` is a proposed subpage of
+`https://cbertrand451.github.io/`; route mapping and final homepage integration are
+still pending. Selecting a pilot and completing its normal analysis/content/design
+review are required before this candidate can enter the publication workflow.
+
 ## Live qualification still needed
 
 | Area | Exercise | Evidence to retain |

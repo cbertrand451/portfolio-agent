@@ -1,0 +1,41 @@
+{
+  "contract": "portfolio-live-pilot-intake-v1",
+  "status": "unreviewed_candidate",
+  "source_repository": "cbertrand451/illini-basketball-dashboard",
+  "source_repository_id": 1148682353,
+  "source_commit_sha": "57ac4bf8d470699b46ad964e75baedcd0519608c",
+  "analysis_sha256": "f3753cb84c6af69ad391949c7ff4beb6f1516a58574c145a5c5b4f76e2199903",
+  "draft_sha256": "11e8ea5da68eac575ccb2d4840f92690899efec40a5f733e06e1c9c27015cf2d",
+  "destination_repository": "cbertrand451/cbertrand451.github.io",
+  "destination_repository_id": 1216439145,
+  "site_url": "https://cbertrand451.github.io/",
+  "proposed_subpage": "/projects/illini-basketball-dashboard/",
+  "route_status": "proposal_only",
+  "content_review": "not_approved",
+  "eligibility": "candidate_only",
+  "publication_authorized": false,
+  "provider": "mock",
+  "inspected_files": 24,
+  "source_requests": 35,
+  "analysis_limits": {
+    "max_entries": 10000,
+    "max_files": 24,
+    "max_depth": 20,
+    "max_file_bytes": 131072,
+    "max_total_bytes": 2097152,
+    "max_dependencies": 200,
+    "max_structure_facts": 200,
+    "max_parse_nodes": 10000,
+    "timeout_seconds": 10.0
+  },
+  "source_limits": {
+    "max_requests": 56,
+    "timeout_seconds": 120.0
+  },
+  "analysis_skips": {
+    "excluded": 1,
+    "file_limit": 6,
+    "unsupported_type": 1
+  },
+  "omitted_catalog_facts": 123
+}
