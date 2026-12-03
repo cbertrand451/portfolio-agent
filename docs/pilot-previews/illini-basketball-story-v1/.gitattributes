@@ -1,2 +1,4 @@
 # Preserve the exact bytes bound by the study and screenshot receipts.
 * -text whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol
+# The upstream license is retained byte for byte, including its original spaces.
+assets/OFL.txt -whitespace
