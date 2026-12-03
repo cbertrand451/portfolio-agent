@@ -1,0 +1,32 @@
+{
+  "contract": "editorial-wording-approval-v1",
+  "scope": "exact visible wording approved in chat",
+  "user_response": "that look sgood",
+  "wording": {
+    "title": "Illini Basketball Dashboard",
+    "card": "An interactive exploratory dashboard for Illinois men’s basketball, powered by a custom web-scraping and data-preparation pipeline.",
+    "intro": "Explore team and season performance, player statistics, program history, and recruiting geography through interactive views designed for comparisons and open-ended discovery.",
+    "data": "Python scrapers collect statistics, player profiles, rosters, and historical records from Fighting Illini athletics pages. The pipeline cleans and combines those records into structured datasets, with hometown geocoding supporting geographic exploration.",
+    "technology": [
+      [
+        "Python, Requests and BeautifulSoup",
+        "Web scraping"
+      ],
+      [
+        "pandas",
+        "Data cleaning and dataset assembly"
+      ],
+      [
+        "geopy",
+        "Hometown geocoding"
+      ],
+      [
+        "Streamlit and Plotly",
+        "Interactive exploration and visualization"
+      ]
+    ]
+  },
+  "design_approved": false,
+  "publication_authorized": false,
+  "machine_scaffold_approved": false
+}

@@ -1,0 +1,30 @@
+{
+  "experience": "A warm courtside data workbench: exploration above, data creation made legible below.",
+  "status": "unreviewed visual proposal",
+  "reference_keys": [
+    "reference-04-launch-week-hero",
+    "reference-05-collectible-cards"
+  ],
+  "reference_policy": "inspiration only; no copied artwork, branding or characters",
+  "pixel_grid": [
+    512,
+    320
+  ],
+  "display_scales": [
+    1,
+    2
+  ],
+  "light": "Warm desk lamp at upper left; softer court light at upper right.",
+  "detail": "Layered brick, seating, hardwood, collection notes, laptop plot and geography board; purposeful clusters.",
+  "title": "Original dimensional pixel lettering with shaded faces, semantic h1 retained.",
+  "mobile": "320px crop centers the workbench; all factual content remains ordinary HTML below the image.",
+  "motion": "Only subtle card hover/focus; reduced-motion disables it.",
+  "acceptance": [
+    "Approved words preserved",
+    "Crisp artwork",
+    "No clipping/overflow",
+    "Keyboard navigation",
+    "Readable data pipeline",
+    "Separate framed card"
+  ]
+}

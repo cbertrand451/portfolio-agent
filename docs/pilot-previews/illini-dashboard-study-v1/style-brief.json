@@ -1,0 +1,129 @@
+{
+  "contract": "portfolio-style-brief-v1",
+  "repository": "cbertrand451/illini-basketball-dashboard",
+  "target": "case_study",
+  "memory_revision": "4c284c677c5e7879c9731237c5ac1906351d960e59ea7b667e2578d903cbcba9",
+  "items": [
+    {
+      "category": "accuracy",
+      "key": "project_description",
+      "disposition": "correct",
+      "value": "A Python and Streamlit dashboard for exploring Illinois men’s basketball history, team and season performance, individual player statistics, and recruiting geography. It brings these views together in an interactive interface.",
+      "source_sha256": "6f3f6c4152c0da44e23ff8feab4d460cac938b7a3bf0750a1910c020aa0417d0",
+      "references": []
+    },
+    {
+      "category": "layout",
+      "key": "card_description",
+      "disposition": "prefer",
+      "value": "Smaller description in a bottom panel or underneath the card.",
+      "source_sha256": "44ead899048dae26f564813f79652b835b58be6cda64884b2055c88d0c47910f",
+      "references": []
+    },
+    {
+      "category": "layout",
+      "key": "collectible_card",
+      "disposition": "prefer",
+      "value": "Upright framed collectible cards with layered pixel borders and shaded edges; large title centered in the focal area.",
+      "source_sha256": "00889b2d683090929e74543768529218f58168613b1e522fe1e8a78578bb0794",
+      "references": []
+    },
+    {
+      "category": "layout",
+      "key": "project_cover",
+      "disposition": "prefer",
+      "value": "Each project has its own cover composition; layout may vary by project.",
+      "source_sha256": "46b00afeeb0afa0f0579802422c024e9637f3db17d09f20753a3cc9402218ae3",
+      "references": []
+    },
+    {
+      "category": "visual",
+      "key": "consistency",
+      "disposition": "prefer",
+      "value": "Comparable detail, shading and finish across projects; varied palettes, subjects and moods.",
+      "source_sha256": "8429f113e0ea7622fe8cee13249fd8dbd68c2286797068f46c9347320165aac8",
+      "references": []
+    },
+    {
+      "category": "visual",
+      "key": "final_reference",
+      "disposition": "prefer",
+      "value": "Final visual polish follows the separately built main portfolio. Existing scenes and mock art remain prototypes.",
+      "source_sha256": "1c721b10e4d73fc27d13ae2c57b93970a696878bf170d841c6c5580ccfca998f",
+      "references": []
+    },
+    {
+      "category": "visual",
+      "key": "hero_title",
+      "disposition": "prefer",
+      "value": "Large original dimensional pixel lettering with shaded faces and patterned texture; preserve semantic headings.",
+      "source_sha256": "afef050b7ba160fdba513c47e90131cf896ee746d4f801ded219aad371e2bf7a",
+      "references": []
+    },
+    {
+      "category": "visual",
+      "key": "mood",
+      "disposition": "prefer",
+      "value": "Cozy is optional. Bold, energetic, technical, atmospheric and dramatic scenes are welcome.",
+      "source_sha256": "c2f10f1d446da5927602b52ca861f0646d358a47c748f5c826b4ebdb2b3173a0",
+      "references": []
+    },
+    {
+      "category": "visual",
+      "key": "pixel_detail",
+      "disposition": "prefer",
+      "value": "Fine, visible crisp pixels; layered texture, highlights, midtones, cast shadows and depth.",
+      "source_sha256": "20c086eb0d091bf7e29b2038df070c5a7512f1b2abcc7bfe9298c1e146dc7f42",
+      "references": []
+    },
+    {
+      "category": "visual",
+      "key": "reference_boundary",
+      "disposition": "prefer",
+      "value": "References guide original work; their branding, characters and copy are not production assets.",
+      "source_sha256": "86aa57c7e9aa7a509ce4d065548699dee0e2cabdb09f6b17e1ca20d7b79662c7",
+      "references": []
+    },
+    {
+      "category": "writing",
+      "key": "approved_data_wording",
+      "disposition": "prefer",
+      "value": "Python scrapers collect statistics, player profiles, rosters, and historical records from Fighting Illini athletics pages. The pipeline cleans and combines those records into structured datasets, with hometown geocoding supporting geographic exploration.",
+      "source_sha256": "3d72b5a9220e7d0c69d1c724f034d498cac3b4cd81344e8dd3c3daa20483426b",
+      "references": []
+    },
+    {
+      "category": "writing",
+      "key": "approved_intro_wording",
+      "disposition": "prefer",
+      "value": "Explore team and season performance, player statistics, program history, and recruiting geography through interactive views designed for comparisons and open-ended discovery.",
+      "source_sha256": "1e210babd0df6c7d449c0f868b14e3ed95e367a5bef26e876e9922f59c932a88",
+      "references": []
+    },
+    {
+      "category": "writing",
+      "key": "data_creation",
+      "disposition": "prefer",
+      "value": "Highlight web scraping and explain how the dashboard data was created, rather than only listing visualization libraries.",
+      "source_sha256": "45b537551cb7841037043f3f9364b81d03a855b4a7aabe1f72a60aa9feddca1a",
+      "references": []
+    },
+    {
+      "category": "writing",
+      "key": "project_emphasis",
+      "disposition": "prefer",
+      "value": "Center the project description on an interactive exploratory dashboard.",
+      "source_sha256": "036a8ba82fed2790e2d931b44d1d6b6cf9c4caf52c9bcf383bb908d7ecf4f2dc",
+      "references": []
+    },
+    {
+      "category": "writing",
+      "key": "readability",
+      "disposition": "prefer",
+      "value": "Use readable normal fonts for descriptions and body text; retain accessible text alternatives.",
+      "source_sha256": "623aa761411d2c419707aa826fdaeb89a8a77d63f8cda1d5e2518dc2fc6f2465",
+      "references": []
+    }
+  ],
+  "publication_authorized": false
+}

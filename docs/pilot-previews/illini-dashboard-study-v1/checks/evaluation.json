@@ -1,0 +1,47 @@
+{
+  "scope": "Standalone local editorial/visual study; not a registered application publication package.",
+  "disposition": "ready_for_human_review",
+  "inspection_statement": "Visually inspected the original 512x320 scene and all four final desktop/mobile page/card screenshots.",
+  "evidence": [
+    {
+      "path": "page-1280.png",
+      "sha256": "e773af2d4576549daab4eced818cd78f6b3c95e1cd4fe2a76df5095820f48455"
+    },
+    {
+      "path": "card-1280.png",
+      "sha256": "aae9699b6bc2755cead53a2eac83a5146bae18dbe086484fe95055bff0c5f88c"
+    },
+    {
+      "path": "page-390.png",
+      "sha256": "9d877e7ddbc3a8e991969e9ac9862c0acc7e3439f3a06dd1b8021e849cda0389"
+    },
+    {
+      "path": "card-390.png",
+      "sha256": "9bedbc32defe029859a1f0c08653dfe3e21d91fca1ff7d0b03345733d005929c"
+    }
+  ],
+  "findings": [
+    {
+      "criterion": "functionality",
+      "observation": "Both views pass approved-copy, loaded-image, overflow, first-focus skip-link, navigation and reduced-motion checks at 390 and 1280 pixels."
+    },
+    {
+      "criterion": "composition",
+      "observation": "The central dimensional card title stays inside the portrait frame, with the approved description underneath. Data creation remains a prominent section on the project page."
+    },
+    {
+      "criterion": "craft",
+      "observation": "The original scene has purposeful desk, source-note, arena and geography layers with warmer light on the desktop. Material treatment remains a procedural prototype below the supplied reference finish."
+    },
+    {
+      "criterion": "taste",
+      "observation": "Palette, scene metaphor and final detail need user feedback and the future main-site design reference."
+    },
+    {
+      "criterion": "integration",
+      "observation": "Approved editorial copy is displayed in this independent study. It has not been incorporated into the application\u2019s canonical generation/publication package contracts."
+    }
+  ],
+  "design_approved": false,
+  "publication_authorized": false
+}

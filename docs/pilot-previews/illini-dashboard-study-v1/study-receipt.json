@@ -1,0 +1,27 @@
+{
+  "contract": "editorial-design-study-v1",
+  "files": {
+    "approved-wording.json": "315905afb1e36348ac15fb88bbe7c8ffd8783cb8a50bac0a7d228aa321fc84b9",
+    "card.html": "5f5263a5012bb7986c005b7a11a46b1736f80a068b3f453a5034b72b4980a6b5",
+    "design-brief.json": "f88313932391667c4ee4f52d6ce69fa34c29dc5daf85e7f8675266e25cfef074",
+    "index.html": "467ef3e6103f4e709d5ba534408611bdeb60e3a2469e08c0438cceb4b6a823a6",
+    "style-brief.json": "c7dcd8d1e63b6dad39f080a22350610912fe35c100c4b33c49e963d17bd90353",
+    "visual-memory.json": "30aa36b6c08eaada35d297205cb3bcf36e7a90ec75d4617d604b28b7246756b9",
+    "world.json": "42755912c6e724ebf16ee1f680ed6474a18b2fad8cff048aeb5aba2ff5c2fe60",
+    "assets/layer-architecture.png": "0bcab8f85da7e8e5427713ca32d47b3aa8d207075c72c01a54077bd6cd697ac3",
+    "assets/layer-arena.png": "ae5e2755fcbc79124504601e18c06c1dd1e3ef9b33e860100fac932b4894ead7",
+    "assets/layer-fieldnotes.png": "f0ef68c22d33420f7363cdb4d0658e90aab8f3be9b4ae6b490eeaeb7f5f3d1fd",
+    "assets/layer-lighting.png": "8c2df93c4153642edfab81b576ea67eb8fa4ad85d1d8430887492f8e5075dfcc",
+    "assets/layer-objects.png": "f0c8e2da8c5a9a7326967065474823c9ba2404ff654525c90523b7c2d7172eef",
+    "assets/layer-upper-stands.png": "e706984ad101ad9fa77d2867f0e39b2ccf6d1419ad86c4c1adfb934731088348",
+    "assets/layer-workbench.png": "37eaec4f41c28c4fbd10971a2e5f0e3516810189cf81bdb2aa4dbc92fe4b1316",
+    "assets/scene-mobile.png": "7a3c1cf0142d1f9ae814d534b77a4fff24b12f5ae578f9b294dd53ce5ef61df9",
+    "assets/scene.png": "0b69ef000b775bfd87de21fa888ed31ae6427be9f5b8d02973fa2f365b43f713",
+    "assets/style.css": "c7448357e265e8dc593213f4c30bf8e5f51c7db6beda488137c0cf7f155644be",
+    "assets/title.svg": "d228f18752e6253b2bcf4aaef0df4b8c9232f9c108fcb28285e6998c5780b2fd"
+  },
+  "wording_approval_scope": "Exact text displayed in the prior chat reply only.",
+  "canonical_publication_package": false,
+  "design_approved": false,
+  "publication_authorized": false
+}

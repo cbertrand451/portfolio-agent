@@ -1,0 +1,57 @@
+{
+  "contract": "editorial-design-study-browser-v1",
+  "status": "passed",
+  "browser_version": "159.0.8154.6",
+  "issues": [],
+  "captures": [
+    {
+      "view": "page",
+      "width": 1280,
+      "height": 900,
+      "overflow": false,
+      "skip_first": true
+    },
+    {
+      "view": "card",
+      "width": 1280,
+      "height": 900,
+      "overflow": false,
+      "skip_first": true
+    },
+    {
+      "view": "page",
+      "width": 390,
+      "height": 844,
+      "overflow": false,
+      "skip_first": true
+    },
+    {
+      "view": "card",
+      "width": 390,
+      "height": 844,
+      "overflow": false,
+      "skip_first": true
+    }
+  ],
+  "images": [
+    {
+      "path": "page-1280.png",
+      "sha256": "e773af2d4576549daab4eced818cd78f6b3c95e1cd4fe2a76df5095820f48455"
+    },
+    {
+      "path": "card-1280.png",
+      "sha256": "aae9699b6bc2755cead53a2eac83a5146bae18dbe086484fe95055bff0c5f88c"
+    },
+    {
+      "path": "page-390.png",
+      "sha256": "9d877e7ddbc3a8e991969e9ac9862c0acc7e3439f3a06dd1b8021e849cda0389"
+    },
+    {
+      "path": "card-390.png",
+      "sha256": "9bedbc32defe029859a1f0c08653dfe3e21d91fca1ff7d0b03345733d005929c"
+    }
+  ],
+  "design_approved": false,
+  "publication_authorized": false,
+  "scope": "Local standalone editorial/visual study, not a registered application publication package."
+}
