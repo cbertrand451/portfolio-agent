@@ -1,0 +1,406 @@
+[
+  {
+    "scene": "arena",
+    "layer": 0,
+    "artwork_id": "918f91f6ff405b552dda0795ced35334ab04ad3f0d40bc2782aa37a6ad7f605d",
+    "recipe_sha256": "4d0792bead8590525b59518bc4dfa3de2e1834bc91ee78d5687515130e08b87c"
+  },
+  {
+    "scene": "arena",
+    "layer": 1,
+    "artwork_id": "c88f447160f9455894809942d4e6ec51a39261ef0a828e96ab92860e57f755aa",
+    "recipe_sha256": "c6c12f11d0906253f2edade3343b11c6de1f08f82e001dd5948bcf69a9b9240e"
+  },
+  {
+    "scene": "arena",
+    "layer": 2,
+    "artwork_id": "46f91ffffa27b7df721e196a112cd8045c8421c097c949c3067674d3ea77b180",
+    "recipe_sha256": "37eac5b124876af352febe313c289dc591bcff018c3ec332c130168187ccb1d9"
+  },
+  {
+    "scene": "arena",
+    "layer": 3,
+    "artwork_id": "85dea3311c77e29970989e8ad6d0c3799a9743901f3f7e218ee2b45af0a04761",
+    "recipe_sha256": "bcaf12f335f97ca29cb9fc7583844dfdd722768f6ceab6b7f64609f6954bfe2d"
+  },
+  {
+    "scene": "arena",
+    "layer": 4,
+    "artwork_id": "e2c50e25bf3eeb980f04d1c26ec268e74fa4e66dff950059051aa8662e50eca0",
+    "recipe_sha256": "3119a5382923146649fb937779bd8ba188dd858a2d0dbc61f18411c9d5d3a23e"
+  },
+  {
+    "scene": "arena",
+    "layer": 5,
+    "artwork_id": "28e6ded3da1a591250f0bdf493791f51e0f703869001cd49caf3cb904b2447f8",
+    "recipe_sha256": "10830ad21433e4e0d4850f51ef2c8cdb504dc8f824315f9dfb4b7f36263d7980"
+  },
+  {
+    "scene": "arena",
+    "layer": 6,
+    "artwork_id": "aee16d340eb832354d11268b0f93a541dcf3b58a3ac15654bb20a553bce8c600",
+    "recipe_sha256": "6f67522a61f91bc11f2290651a161634270f0e639ba63acce7e462e89d561718"
+  },
+  {
+    "scene": "arena",
+    "layer": 7,
+    "artwork_id": "489b2f66b0541df5fdaba0ab74dad0ab736c94cb4c42ed28373ca78bca49ed51",
+    "recipe_sha256": "350fee81b5799505592c6609e117bf8745931f5c513f47a78aae01a64698fd72"
+  },
+  {
+    "scene": "arena",
+    "layer": 8,
+    "artwork_id": "8b2d394816fb3add1de50a8b2652593178c04f04e1ea601608759fae90c3373d",
+    "recipe_sha256": "4e4dfafea3a25b5802041369e3fc70aeb1c8fe85445570b0678316116bccdafc"
+  },
+  {
+    "scene": "arena",
+    "layer": 9,
+    "artwork_id": "89597df63d34de6897f2e4d131d4dfe3698ac496a2c435cc8f288d22b251af1f",
+    "recipe_sha256": "946d24d63524decb3f2c3e30a28ad0e0b0034c86843e0e8a20b11dc7949d8ada"
+  },
+  {
+    "scene": "arena",
+    "layer": 10,
+    "artwork_id": "960771c1df713b4b1b3951f674b987bc09628f9361385e49dbd1358cf7f1ed1e",
+    "recipe_sha256": "562dcf2b9036826229216191813c53a2cd744d7ef69dcd0cdaeb5544aff1c3da"
+  },
+  {
+    "scene": "arena",
+    "layer": 11,
+    "artwork_id": "2774b5f3f388de53b1cde0a8e6e435f011bffda7ea00bebecbae7155603352e9",
+    "recipe_sha256": "60495086d3760cf564a5e9f5c4d5f84c54464d9365004377ab971c59a8a730da"
+  },
+  {
+    "scene": "arena",
+    "layer": 12,
+    "artwork_id": "9d9147596755594815754da023ad66bb57dd2107cf95c317343c10370a45450e",
+    "recipe_sha256": "ab53a5dac79e891eef1bae0051b0d20e34546e6c57782ccfc781521001801f4e"
+  },
+  {
+    "scene": "arena",
+    "layer": 13,
+    "artwork_id": "ae65bc2191eacc014a11da913d83896ce36882d1e6d13576b1249175781ad674",
+    "recipe_sha256": "646411806a6b65ee22cd28a143d54127e0550d877c27d654077da3eb7edcd4e5"
+  },
+  {
+    "scene": "arena",
+    "layer": 14,
+    "artwork_id": "bf07ea20dc253763076433ef6f0862e69fbdef0cb39a5dfb6c796ea3fc7aa72f",
+    "recipe_sha256": "250c6c80ef902612633456dd4c5d20008fab019e4a0bb4524b829122bb8b6bb0"
+  },
+  {
+    "scene": "arena",
+    "layer": 15,
+    "artwork_id": "7f034f88edc796d61250bcd8ff5942d3da224e5c3703312fc8da07274e071162",
+    "recipe_sha256": "10e5ea4a154e5812832c55290215eeb114f0701c31001391da9d0ba7317a3454"
+  },
+  {
+    "scene": "arena",
+    "layer": 16,
+    "artwork_id": "a50b21206eae8f21627b4548a105b650577916a76a602f2d32f7a43479d70744",
+    "recipe_sha256": "9d280950989a956d29d8d05956812c1fb35924e4743a1cf1cd5531c8d1c29dd6"
+  },
+  {
+    "scene": "arena",
+    "layer": 17,
+    "artwork_id": "9b7bfee398ed953fafe06106f564f4506e35d40611ea2331ac53214ec25470c6",
+    "recipe_sha256": "af9bf606bc25387ee5d3d32d5ebf0ac055377ef44545dd5ea97f406a041ce52c"
+  },
+  {
+    "scene": "arena",
+    "layer": 18,
+    "artwork_id": "0359878106008a22b9de55cb47ca40e19b61ee2a96673ef61009f60a0b4b4254",
+    "recipe_sha256": "188e07b68c5aec47d700143d128cc27288afd003e95e66066d786ffac22c5e18"
+  },
+  {
+    "scene": "arena",
+    "layer": 19,
+    "artwork_id": "467c8600f53c25308d5508b10039dd33ed2516e008b012421970be66eab54827",
+    "recipe_sha256": "d3acf022c03255e765f2d923d03656ad2e2bdf47dbb5155032ea2f7e0d5e5cf0"
+  },
+  {
+    "scene": "arena",
+    "layer": 20,
+    "artwork_id": "27edc1bd7bff8b0d8223fa738f0499f8deb83892c98f36b09f8a60103f1348ba",
+    "recipe_sha256": "343328c72198c4f48dc81710e7c105d05370b6e33d4ec3726d22fb8bb6d7f245"
+  },
+  {
+    "scene": "arena",
+    "layer": 21,
+    "artwork_id": "88d37dd6ebce4126a12eeb961ed1dabc1f9e61a8926b6204097a0f7ca06a0228",
+    "recipe_sha256": "1934802cfd419a087f0f09e38e04ce59ca8766e5e62d48c9596a983e3e6ad390"
+  },
+  {
+    "scene": "arena",
+    "layer": 22,
+    "artwork_id": "f9ba23b69856979309f17f55dbd94aae7e60ba336812def9bce8a1c249de0177",
+    "recipe_sha256": "16ff441efff58b163cdb642769098384fdd430dbfce253e4cf2020083a9d69cc"
+  },
+  {
+    "scene": "arena",
+    "layer": 23,
+    "artwork_id": "7fcf392c18555ce25de23dac4bbd573098d302816fbb00fefbdf60ad9dd9f47c",
+    "recipe_sha256": "68fc9610f272e0765649c51d98f151cc01bbd5f25a49bfd66f7f406d8b34ce03"
+  },
+  {
+    "scene": "arena",
+    "layer": 24,
+    "artwork_id": "4e017364725edb2f1eee71d7df5404a3a40d5eb269667fbb829a53e4302ce0d2",
+    "recipe_sha256": "550c1aaa8995a153dd1fcc6367f98cf2f6cb6e5f155a3babc9136ff591d3f92e"
+  },
+  {
+    "scene": "arena",
+    "layer": 25,
+    "artwork_id": "e203fd7dec90ea63214b8ee01e1a83a57cc917a291a221de9b85b2b5aa493306",
+    "recipe_sha256": "0a1229af6a0c0a988dad6ade4e9bd5f7c88ecfd842ff800193a767f4718e7a18"
+  },
+  {
+    "scene": "arena",
+    "layer": 26,
+    "artwork_id": "dc77e0bf77a172e4f43e7d25bfd3b829f4cd716042e1cbf00fcce39b3c0bf320",
+    "recipe_sha256": "c027eb697aec6efc177a980140a1cc765565b4e24a2edec823845d2de1b56b17"
+  },
+  {
+    "scene": "arena",
+    "layer": 27,
+    "artwork_id": "b57bfe7889392314c2ebb4dd7484a886debb3a0c8558d4612a1f3d624a126755",
+    "recipe_sha256": "d17aca685386a5c62efcc5f9f409f9dc1f3ec26aa4fd769298c89577aca2e1d8"
+  },
+  {
+    "scene": "arena",
+    "layer": 28,
+    "artwork_id": "ea4ba5f410559c64e43f8117812ef9bb5911ace0c799d5c3d9babd3cd216cd1e",
+    "recipe_sha256": "8cbf97d39b8d7d1bdedbc74ab301822768bf8d7e18eb776d3a81c044e21a30c4"
+  },
+  {
+    "scene": "arena",
+    "layer": 29,
+    "artwork_id": "e41aaf75f6945bd867ebb57ce34d9eed294d12b1e87d4569e1a7d972e1c46f6c",
+    "recipe_sha256": "b2f1fc15c596a53fef62f3c40d2aed64152394f8b090392aca343b460c8c748a"
+  },
+  {
+    "scene": "arena",
+    "layer": 30,
+    "artwork_id": "ed47b103843fbf030bdf74da170a3d66612bc73fb96e190d7dce66e54e89a298",
+    "recipe_sha256": "fb1ea74d15042661cb6eb32f36f0388e8d00a76c707d0ad6576f55410f903b26"
+  },
+  {
+    "scene": "arena",
+    "layer": 31,
+    "artwork_id": "f34435d085bb970ca914ca090d7a9d09afabfa2f107dff3d39fb6149a0b59e8f",
+    "recipe_sha256": "02a9a07c98ce20e8b14609eb30f5a8bd1024587e8564a2d120ee6d2a37991db3"
+  },
+  {
+    "scene": "arena",
+    "layer": 32,
+    "artwork_id": "4ab19e5fc2f3467a91c1125cde019374911fb895b567899e26737d2a9442f934",
+    "recipe_sha256": "654fc98e1e8351bc3f09452637c7d7a82cfd2f24510435d3274a0d30de2584c7"
+  },
+  {
+    "scene": "arena",
+    "layer": 33,
+    "artwork_id": "6bc390862cb882a20aef3f9442cf37e4c6d31420edd5b337dd2658e7fc66cb56",
+    "recipe_sha256": "56ef184e03e8c7f81acaade02af11de0b2bf32216668b9d3f12305739df6b867"
+  },
+  {
+    "scene": "arena",
+    "layer": 34,
+    "artwork_id": "528e03d4ee3bd668c1f824e2859e6afc160248d0ada6c9dddd5a2deb00a97a2f",
+    "recipe_sha256": "1719d037c06a3575bfe313ab3b48c65590f6331a77f67f8800426c61dfc71e6c"
+  },
+  {
+    "scene": "arena",
+    "layer": 35,
+    "artwork_id": "59970d6856e6e86d834c9280f1642d2cb26c4a0a7cff4f8fad3fd858a478aff3",
+    "recipe_sha256": "24bdeedfe01a129a53c6355afe0aab13f5ed34a2cc205bf9942a2a1ad10addc8"
+  },
+  {
+    "scene": "arena",
+    "layer": 36,
+    "artwork_id": "29eac92c9c07140f3ac7be8e54397eb5880022f7a515ba8d3c8d78b0be15ff83",
+    "recipe_sha256": "a5eaf1a6ea19602377a23c17868d12bab5438211bd9ae6341d02269250f9c278"
+  },
+  {
+    "scene": "arena",
+    "layer": 37,
+    "artwork_id": "ffe48e7788efeec81e3b4d9d969de23a1c5691eaf05c1c3a9d89fdc998761f42",
+    "recipe_sha256": "17393aaea92ad0fc927f0e3642324a7963130d5c7b9f3a4f87ed634bcd795b21"
+  },
+  {
+    "scene": "arena",
+    "layer": 38,
+    "artwork_id": "7b78fcca571fcb4e4acd0116036ac50694d7f32f7a490b5f1f92db5dcc095473",
+    "recipe_sha256": "a795a89fc087258aa7b9213388e744fbef1ed127d9ba5d70854ede57684b9ca3"
+  },
+  {
+    "scene": "arena",
+    "layer": 39,
+    "artwork_id": "57a6d4f3aac4af1c4ae052c4a64080a7625da929d200f7ce6c45d484ec5ed9e5",
+    "recipe_sha256": "5f0724501dbae4c6947b68bfd9818518fb426f5219d00a8b29f84288542a0543"
+  },
+  {
+    "scene": "arena",
+    "layer": 40,
+    "artwork_id": "e26df7abe72a5bde15f22047c222bac2fbd92acdcc27fed63378bf86c524f532",
+    "recipe_sha256": "4cd4775c03346f08ae64dd23b577075f32ebaa35751b017c4ffa318fba1a4e3e"
+  },
+  {
+    "scene": "collect",
+    "layer": 0,
+    "artwork_id": "cb075ac77e0b5ff54ae8f4193ad5bb3119b0ee6cefd253dfe90f7d06a8a2352f",
+    "recipe_sha256": "2fb6c1d8dee97b076cae6e634de26d410647c421a957ca10dd5b18c20d93c102"
+  },
+  {
+    "scene": "collect",
+    "layer": 1,
+    "artwork_id": "b127f3679a53c9dd3776d2a3ba6e9e0defa393d912a0fdb9bc70486eb7756c53",
+    "recipe_sha256": "80e0fba929e082bc80bae4a53f66203fcc4535c87d878ee3e95e95acc546945c"
+  },
+  {
+    "scene": "collect",
+    "layer": 2,
+    "artwork_id": "a4f2cffd1e10e619e49d22d489224b3da24adb81c3c060279667d7805b6b248e",
+    "recipe_sha256": "f849827875c690ff218f0be8e386c64f54b4a59044522f1bf38f2c56ef96ced3"
+  },
+  {
+    "scene": "collect",
+    "layer": 3,
+    "artwork_id": "9817d7960aa2780f0689fe1dc260825883ef6098b3d537c9b4c61ac6f30b7643",
+    "recipe_sha256": "4a07ac0a1c4c82180ad64a556c51ae946073cf900e1ceed83a3d5dfe36f07962"
+  },
+  {
+    "scene": "collect",
+    "layer": 4,
+    "artwork_id": "d65e1396bf1dd0f5166ec63ff8cf5e0c77f0740995514999f66f116f0df3ec1b",
+    "recipe_sha256": "09631e4472b2fa1cdc9c8df7aec556cd74b84c6f9667b97a5b7915bd434e0945"
+  },
+  {
+    "scene": "collect",
+    "layer": 5,
+    "artwork_id": "318d2cbb6430027d576c6208ccb68b58b2d5626c9406b26812ab5319cd6c5221",
+    "recipe_sha256": "531c560f6585b56d3e456bc1318be328d5594fab01abd81737c7d9133af3734b"
+  },
+  {
+    "scene": "collect",
+    "layer": 6,
+    "artwork_id": "ca457f370b2c748a65b316901d06efc6a29db074ac21456f70e88aa1e0e48d0c",
+    "recipe_sha256": "13c8ecc8e8bc0e5426ab85453238969ace6f74263f2734ae68918442dd9c30c0"
+  },
+  {
+    "scene": "collect",
+    "layer": 7,
+    "artwork_id": "238f21d0f22d2faac0c5a6c968f38141d9652385f8598cb2679c3a8970c91942",
+    "recipe_sha256": "f4cd373e233c8fe0a3e52dbc17b7575f7f2f73db692921e5c87cd1e8a78e472e"
+  },
+  {
+    "scene": "records",
+    "layer": 0,
+    "artwork_id": "7e00863d9c8c14479080d0a0e9544dffce3968662ae87f8663a6568b205ecd02",
+    "recipe_sha256": "9ce4e22f2b6fec86cc4274615fb734bf62b8dda0928795cace48e42b1e603229"
+  },
+  {
+    "scene": "records",
+    "layer": 1,
+    "artwork_id": "6f341c654c9da4ee5a07317918f44cc9b972e91dc8612680cfd9b2df4e5db802",
+    "recipe_sha256": "bbaf408c18f8aee9e17b2d7eba9559b275e98e81662885e8d067f2bc632fb91a"
+  },
+  {
+    "scene": "records",
+    "layer": 2,
+    "artwork_id": "e9c86a491951abb1fc5dc895682be5dc62ca089fcc6f313d96da6f890d797e11",
+    "recipe_sha256": "f1eac978844159b3936ca5ce77bb96d7410419c0981ccadf80f74fd36e29857a"
+  },
+  {
+    "scene": "records",
+    "layer": 3,
+    "artwork_id": "89801d96ba44d41be8377258cb96a7298fa4ea40511340e4270947efeff44177",
+    "recipe_sha256": "2f25acb89774a0ead766a1683f8f606b958ca0b4aa94eb48291275dfa90cc773"
+  },
+  {
+    "scene": "records",
+    "layer": 4,
+    "artwork_id": "c1f606777ecc40cf86fa47ea79df412ecee70a2f5012f8d2691a26e11133fd7f",
+    "recipe_sha256": "34a86ee3aabc2cb31ed66a16ccf80d9171ff72d026544a89ccc0bff5b04d5255"
+  },
+  {
+    "scene": "records",
+    "layer": 5,
+    "artwork_id": "639be5951c98d9aa4a244e2f655e942136340189bd664771f0d732a637ed4b60",
+    "recipe_sha256": "3d40c5bc5f021f4ae9ac99cfc44b449427fc0abca8e5c19afa2904017c37fdc5"
+  },
+  {
+    "scene": "records",
+    "layer": 6,
+    "artwork_id": "5f0a12e4cf9bb9b87ddc8743cd9a84a4d75484b194de66c48f39fb2b9fef933b",
+    "recipe_sha256": "7b97997dcb637cfd955b53e79164516269469b2bb3842da06a9a45efd4c38285"
+  },
+  {
+    "scene": "profiles",
+    "layer": 0,
+    "artwork_id": "de811a528d599c8b858645be214ac1b573f41f972f7b2bee9a182b6801a3a135",
+    "recipe_sha256": "7a9071a4d07a4e62530d25bd93eef494dffd966d38d2ae031b8eb5d2652075b0"
+  },
+  {
+    "scene": "map",
+    "layer": 0,
+    "artwork_id": "6cd0b2d903f4e269a3be92f9d1c3658df87da64ae188818f3ffa3f67cf058fb3",
+    "recipe_sha256": "45d5b82e3edf7556826cd250fd0016f268f1c54778b28b05f13be85dff0239d3"
+  },
+  {
+    "scene": "map",
+    "layer": 1,
+    "artwork_id": "04990b17bc92d2c0478e15d8e5991f987267406aeeec6a6c315c64d97af92e9c",
+    "recipe_sha256": "c67cd3f27a8bdce45eeae91071ece937216d1da7ed34173a43a6f45e598f6e87"
+  },
+  {
+    "scene": "map",
+    "layer": 2,
+    "artwork_id": "4c804d3e1687ce03d7a7f5b1e6f19ffc9ad1a0fed6c40f191e0be6a69c71567d",
+    "recipe_sha256": "44d96755b57819da4bf04d02251637de4384770bbb08fd292f7cc53b83e5b5cb"
+  },
+  {
+    "scene": "map",
+    "layer": 3,
+    "artwork_id": "0e5e2717a3d4693f46fd27cf88fb7de1180e4e29e1ff6015052cdb26a85ab144",
+    "recipe_sha256": "b4872deca3f7ebe61ba769dfbf6bbeef2326428a09cc53da1502e888c0664843"
+  },
+  {
+    "scene": "map",
+    "layer": 4,
+    "artwork_id": "7b2a65660a3a5fbb9fd39f3beb9774535b80f7395f3ec69b4df47a7c0f2b00ab",
+    "recipe_sha256": "1171b53d4dddbfcc6974eb208b7955daad22d67e301754cdc5bb91354e1754d2"
+  },
+  {
+    "scene": "map",
+    "layer": 5,
+    "artwork_id": "9a74f3f7a3e318eda358d2f54f89f69b402831155c5077a61bf732223547b6b5",
+    "recipe_sha256": "129e85fe15e6cb25e975376b54eda49fcfb6477a30debf901e6c219678b6dda8"
+  },
+  {
+    "scene": "hoop",
+    "layer": 0,
+    "artwork_id": "4198d31e49fb868a564b9936efa9699db6c70d4258014ab3c3e38649be48ab02",
+    "recipe_sha256": "4a2051cc41b495db27c3675158f8a46c07be79fdc5d5ae1f5f123b40e78d6fe7"
+  },
+  {
+    "scene": "player",
+    "frame": 0,
+    "artwork_id": "79aaaf4030278b0260a45b9a749d083ef3f2a39dd1da5e6b3f89f537929ae9bd"
+  },
+  {
+    "scene": "player",
+    "frame": 1,
+    "artwork_id": "7cb775bed666dda89c26cfa0c826d11886e9a5f60c899d7f92e25b2087353dda"
+  },
+  {
+    "scene": "player",
+    "frame": 2,
+    "artwork_id": "3ad4c114647826a1f232db79100a3c68f787586d8f5c95e07675ddb22236b18a"
+  },
+  {
+    "scene": "player",
+    "frame": 3,
+    "artwork_id": "b22c2db987844ddcc975eedf7c15d36cadc93fa2930623c4928f0ccb487d1c87"
+  }
+]

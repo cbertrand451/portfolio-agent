@@ -84,6 +84,38 @@ headings and text alternatives for illustrated titles.
 
 ## Review criteria and implementation boundary
 
+### Latest user direction: subject-led storytelling (December 2, 2026)
+
+This direction takes precedence over earlier examples of ordinary body typography,
+desk-based scenes and conventional page sections. The user wants a human-focused
+story, a large illustrated hero and pixel artwork throughout the experience.
+Supporting typography should also feel pixelated while remaining readable and
+semantic. Retain the dimensional title treatment; give it space rather than
+placing ordinary lettering immediately beside it.
+
+Choose themes from the actual subject of each project. "Dashboard" describes a
+presentation format; it is not the subject of this basketball project. First
+inspect colors already defined in the source repository. Use artistic judgment
+when no source colors exist. Avoid a universal cozy mood or generic technical
+workbench, conventional navigation at the top right, and one pixel picture above
+an otherwise static standard website.
+
+The Illini pilot should center UIUC and Illinois basketball. Its pinned source
+`57ac4bf8d470699b46ad964e75baedcd0519608c` defines `#FF5F05` orange and `#13294b`
+navy in `colors/theme.json`, with `#1d58a7`, `#FCB316` and `#707372` accents.
+Use those as the palette anchors and derived shades for materials and lighting.
+
+The user explicitly suggested a pixel basketball player dribbling along a path
+through gathering data, preparing records and building player profiles. A
+decorative player is authorized for this project. Include useful moving pixel
+components throughout, with touch and keyboard controls, pause and reduced-motion
+support. Reading must stay available without game objectives. Previously approved
+facts remain approved; new story bridges and the redesigned art still await review.
+
+The source basketball dashboard repository remains read only. Standalone local
+design studies do not imply canonical package integration, design approval or
+permission to publish a live page.
+
 Review representative covers at their actual display sizes before expanding the
 style across all projects. Check pixel clarity, detail density, light/shadow
 coherence, material treatment, title legibility and mobile composition. Confirm

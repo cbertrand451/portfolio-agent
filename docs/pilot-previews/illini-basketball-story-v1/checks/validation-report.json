@@ -1,0 +1,157 @@
+{
+  "contract": "editorial-story-browser-check-v1",
+  "browser": "159.0.8154.6",
+  "study_receipt_sha256": "1ecc940f72d12e5e620aee4866ce1f8118206f10d2c5b1999deed6b4af2d505d",
+  "results": [
+    {
+      "width": 1280,
+      "height": 900,
+      "passed": true,
+      "checks": [
+        "fonts and images",
+        "no overflow",
+        "skip first",
+        "court lights",
+        "source disclosure",
+        "keyboard profile cards",
+        "touch/click map",
+        "animated sprite",
+        "scrolling player",
+        "pause freezes movement",
+        "resume",
+        "system reduced motion",
+        "approved copy",
+        "card navigation",
+        "CSP"
+      ]
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "passed": true,
+      "checks": [
+        "fonts and images",
+        "no overflow",
+        "skip first",
+        "court lights",
+        "source disclosure",
+        "keyboard profile cards",
+        "touch/click map",
+        "animated sprite",
+        "scrolling player",
+        "pause freezes movement",
+        "resume",
+        "system reduced motion",
+        "approved copy",
+        "card navigation",
+        "CSP"
+      ]
+    },
+    {
+      "width": 320,
+      "height": 740,
+      "passed": true,
+      "checks": [
+        "fonts and images",
+        "no overflow",
+        "skip first",
+        "court lights",
+        "source disclosure",
+        "keyboard profile cards",
+        "touch/click map",
+        "animated sprite",
+        "scrolling player",
+        "pause freezes movement",
+        "resume",
+        "system reduced motion",
+        "approved copy",
+        "card navigation",
+        "CSP"
+      ]
+    },
+    {
+      "width": 768,
+      "height": 900,
+      "passed": true,
+      "checks": [
+        "fonts and images",
+        "no overflow",
+        "skip first",
+        "court lights",
+        "source disclosure",
+        "keyboard profile cards",
+        "touch/click map",
+        "animated sprite",
+        "scrolling player",
+        "pause freezes movement",
+        "resume",
+        "system reduced motion",
+        "approved copy",
+        "card navigation",
+        "CSP"
+      ]
+    }
+  ],
+  "screenshots": [
+    {
+      "path": "hero-1280.png",
+      "sha256": "6c93837e52c0703191e8800b81d72f2b48609e34a4f08820273f83c9c48c8ade"
+    },
+    {
+      "path": "page-1280.png",
+      "sha256": "11d2ba0b539871ec801a1796e5da3ac652f35bc848c96c5243efc68dcb4353f1"
+    },
+    {
+      "path": "profiles-1280.png",
+      "sha256": "1b08d563b74c07164a8b2d9cf6a2929d53429db395319566f0fac1f682c00e3f"
+    },
+    {
+      "path": "map-1280.png",
+      "sha256": "3ed95499ed8268f5ad87c2316eabe932947f6753aaaab6de53cc5d316311147d"
+    },
+    {
+      "path": "reduced-1280.png",
+      "sha256": "c015cb4b0a2409e3e49fd273d26841b43e8746c9523ae9dd6947b850328bfe03"
+    },
+    {
+      "path": "card-1280.png",
+      "sha256": "c022585c4f8a0a1f38a3ea2238d63dde978ecf1b02e88a299eed3ab520199689"
+    },
+    {
+      "path": "hero-390.png",
+      "sha256": "b5487c5b87b2f9a13ea6a530e117eae4937ed808cfbb05c0359051563413575f"
+    },
+    {
+      "path": "page-390.png",
+      "sha256": "a28b7f9abff4e372f9d74fac361eb72804f784de7a20fc305e690c23fd3cd97f"
+    },
+    {
+      "path": "profiles-390.png",
+      "sha256": "7e745350424b27bda35d97ab2a6060562d9ce80ed12246fc581443a32317ff68"
+    },
+    {
+      "path": "map-390.png",
+      "sha256": "d75e9d17f855061293841db763c6c627b822704d891820db6c05701dc61a0f2f"
+    },
+    {
+      "path": "reduced-390.png",
+      "sha256": "2f42cdce4b114357cc3abb76fa4e50fecbe7bddbde20a5270bf1a2ea9e767399"
+    },
+    {
+      "path": "card-390.png",
+      "sha256": "0296f7089c5d02921403255570f702b08da95f92eef41aea175137fc24d0b92d"
+    },
+    {
+      "path": "hero-320.png",
+      "sha256": "f25c7c11e27bb5b304d07ddbaa4229f523c32eb0b58816fbddce3dc6ec3161ce"
+    },
+    {
+      "path": "hero-768.png",
+      "sha256": "00b450d5e8e61b4726812784985bf17b80ece75b39ca277a21eac6ca972f2c2a"
+    }
+  ],
+  "browser_errors": [],
+  "external_requests": [],
+  "design_approved": false,
+  "publication_authorized": false
+}

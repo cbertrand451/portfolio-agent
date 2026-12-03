@@ -1,0 +1,85 @@
+{
+  "contract": "editorial-story-evaluation-v1",
+  "study_receipt_sha256": "1ecc940f72d12e5e620aee4866ce1f8118206f10d2c5b1999deed6b4af2d505d",
+  "validation_report_sha256": "d2a279414cfc77a7f58a60f9ff65c2ff7328699d3c507c5c84573aff99f33391",
+  "disposition": "awaiting_human_design_review",
+  "visual_inspection": {
+    "screenshots": [
+      "hero-1280.png",
+      "page-1280.png",
+      "profiles-1280.png",
+      "map-1280.png",
+      "reduced-1280.png",
+      "card-1280.png",
+      "hero-390.png",
+      "page-390.png",
+      "profiles-390.png",
+      "map-390.png",
+      "reduced-390.png",
+      "card-390.png",
+      "hero-320.png",
+      "hero-768.png"
+    ],
+    "statement": "All 14 final screenshots opened and visually inspected, including desktop/mobile full pages, four hero widths, expanded profile/map states, reduced motion and collectible cards. Native arena, props and sprite atlas were inspected at their original pixel dimensions; their bytes are unchanged between the inspected art and this final candidate."
+  },
+  "functionality": [
+    "Four responsive viewports pass. The short-phone hero action sits above the fixed motion control.",
+    "Keyboard profile expansion, touch/click hometown disclosure, source notes, court lights and card navigation work.",
+    "Actual dribble frames and scroll-follow coordinates change. Pause freezes both; resume and system reduced motion pass.",
+    "Approved factual wording retained; no overflow, browser errors, CSP errors or external runtime requests."
+  ],
+  "visual_craft": [
+    "Full arena hero and orange/navy Illinois identity replace the generic workbench. Existing title geometry remains the focal point.",
+    "Pixel typography, illustrated source crate, recordbooks, jersey cards, map and hoop continue through the page. Alternating desktop chapters become a left-gutter path on phones.",
+    "Shaded sprite poses, object borders and cast shadows share material ramps. Arena crowd detail uses repeated geometric clusters; illustration density and final texture remain matters for human art review."
+  ],
+  "human_taste": [
+    "Review the overall story pacing, pixel lettering readability, Illinois emphasis and illustration detail against the supplied references.",
+    "The user has not approved this redesigned artwork, layout or new bridge copy. Automated checks do not approve visual taste."
+  ],
+  "refinement_history": [
+    {
+      "candidate": "basketball-story-v6",
+      "receipt_sha256": "1eeaf06a108a095d84d9b6c8eb37ab768b5214a9e8ad77b3b40f3d2db857f3ce",
+      "findings": [
+        "Phone hero title intercepted court-light input.",
+        "Initial route sprite extended into the introduction.",
+        "Expanded map caption moved its percentage-positioned marker."
+      ],
+      "resolution": "Raised controls above decorative title; started route inside the journey; anchored marker to the map artwork."
+    },
+    {
+      "candidate": "basketball-story-v8",
+      "receipt_sha256": "187eeebd733c7fa8637864cf6acb5a9c130e4669e9e651b135c5d50e188c140b",
+      "findings": [
+        "On phones a paused CSS animation could reset its frame after scrolling off screen.",
+        "Hero caption and motion control crowded the phone cover."
+      ],
+      "resolution": "Freeze explicit sprite frame coordinates while paused; simplify the phone hero and reserve control space."
+    },
+    {
+      "candidate": "basketball-story-v11",
+      "receipt_sha256": "1ecc940f72d12e5e620aee4866ce1f8118206f10d2c5b1999deed6b4af2d505d",
+      "findings": [
+        "Responsive hero height corrected after short-phone capture."
+      ],
+      "resolution": "All four final viewports and interaction checks pass. Stop for human design review."
+    }
+  ],
+  "repository_checks": {
+    "ruff_check": "passed",
+    "ruff_format_check": "passed",
+    "pytest": {
+      "passed": 952,
+      "skipped": 26,
+      "duration_seconds": 560.43
+    },
+    "opt_in_browser_regressions": {
+      "passed": 41,
+      "duration_seconds": 103.25
+    }
+  },
+  "canonical_publication_package": false,
+  "design_approved": false,
+  "publication_authorized": false
+}
