@@ -1,0 +1,184 @@
+{
+  "contract": "pixel-reference-brief-v1",
+  "project": "cbertrand451/illini-basketball-dashboard",
+  "revision": "2b70342bdea7ae48c69a0ea9eef54292a49e9d70b596704d953a6986cd312d4a",
+  "items": [
+    {
+      "key": "reference-01-detailed-street",
+      "kind": "artwork",
+      "project": null,
+      "description": "Layered architecture, fine environmental detail, material variation and coherent light.",
+      "tags": [
+        "supplied-reference",
+        "inspiration"
+      ],
+      "colors": [],
+      "asset_ids": [],
+      "source": "docs/design-references/01-detailed-street.png",
+      "source_sha256": "9e033117ca1f5ee7967e8af3aae18773579c6ca13acf5dc9d3f80c6d607ed178",
+      "permission": "inspiration_only",
+      "status": "unreviewed",
+      "decision_note": ""
+    },
+    {
+      "key": "reference-02-food-landing",
+      "kind": "artwork",
+      "project": null,
+      "description": "Asymmetric composition, shaded isolated objects and readable supporting content.",
+      "tags": [
+        "supplied-reference",
+        "inspiration"
+      ],
+      "colors": [],
+      "asset_ids": [],
+      "source": "docs/design-references/02-food-landing.png",
+      "source_sha256": "a22d0dcb088c68bd12649daea4c9f2df0d7d66eda94d53faf261a14bdc00e62b",
+      "permission": "inspiration_only",
+      "status": "unreviewed",
+      "decision_note": ""
+    },
+    {
+      "key": "reference-03-landscape-landing",
+      "kind": "artwork",
+      "project": null,
+      "description": "Layered landscape depth and space for readable text beside fine pixel scenery.",
+      "tags": [
+        "supplied-reference",
+        "inspiration"
+      ],
+      "colors": [],
+      "asset_ids": [],
+      "source": "docs/design-references/03-landscape-landing.png",
+      "source_sha256": "32fb3fb92b28bc898ae955c8b288148aa2cb5c4f1d0bd51924634720f55c8162",
+      "permission": "inspiration_only",
+      "status": "unreviewed",
+      "decision_note": ""
+    },
+    {
+      "key": "reference-04-launch-week-hero",
+      "kind": "artwork",
+      "project": null,
+      "description": "Dimensional hero lettering, shaded faces, patterned texture and supporting pixel detail.",
+      "tags": [
+        "supplied-reference",
+        "inspiration"
+      ],
+      "colors": [],
+      "asset_ids": [],
+      "source": "docs/design-references/04-launch-week-hero.png",
+      "source_sha256": "84b3306b94e02c20f6e1aef4ff3a7ef0b9bbad21fcba34486bb58652e7c8bce0",
+      "permission": "inspiration_only",
+      "status": "unreviewed",
+      "decision_note": ""
+    },
+    {
+      "key": "reference-05-collectible-cards",
+      "kind": "artwork",
+      "project": null,
+      "description": "Upright collectible card framing, central title and project-specific illustrated backgrounds.",
+      "tags": [
+        "supplied-reference",
+        "inspiration"
+      ],
+      "colors": [],
+      "asset_ids": [],
+      "source": "docs/design-references/05-collectible-cards.png",
+      "source_sha256": "6d9ab73dc99cdf23970d419f6f86920ac02af239db82e789ca5c893110b76a8d",
+      "permission": "inspiration_only",
+      "status": "unreviewed",
+      "decision_note": ""
+    },
+    {
+      "key": "warm-study-palette",
+      "kind": "palette",
+      "project": null,
+      "description": "Original proposed material palette: rain-blue, warm timber, amber, paper and sage.",
+      "tags": [
+        "cozy",
+        "materials",
+        "proposed"
+      ],
+      "colors": [
+        "#141e28",
+        "#303d46",
+        "#35444d",
+        "#293d59",
+        "#536580",
+        "#f1e8d2",
+        "#503d36",
+        "#956447",
+        "#bc9162",
+        "#9cac7b",
+        "#546b58",
+        "#79b5ac",
+        "#b67758",
+        "#edbb6e",
+        "#f7dca0"
+      ],
+      "asset_ids": [],
+      "source": "src/portfolio_agent/pixel_examples.py",
+      "source_sha256": null,
+      "permission": "inspiration_only",
+      "status": "unreviewed",
+      "decision_note": ""
+    },
+    {
+      "key": "current-direction",
+      "kind": "rule",
+      "project": null,
+      "description": "Current requested direction: mature, cozy, nostalgic and intentional; crisp pixels, layered detail, readable supporting copy and restrained interactions. Project worlds support reading and navigation without required game mechanics.",
+      "tags": [
+        "direction",
+        "current-request"
+      ],
+      "colors": [],
+      "asset_ids": [],
+      "source": "User implementation request, December 2, 2026; AGENTS.md",
+      "source_sha256": null,
+      "permission": "inspiration_only",
+      "status": "unreviewed",
+      "decision_note": ""
+    },
+    {
+      "key": "original-lamp-animation",
+      "kind": "animation",
+      "project": null,
+      "description": "Original proposed 2-frame atlas: 320x200 per frame at 240ms; lighting toggle or hover/focus steam, never required for navigation.",
+      "tags": [
+        "original",
+        "animation",
+        "proposed"
+      ],
+      "colors": [],
+      "asset_ids": [
+        "9f706c89fc9d9241802a82163a1a96ba31a81da9345f6f76ddfb0baf777b8afc"
+      ],
+      "source": "src/portfolio_agent/pixel_examples.py",
+      "source_sha256": null,
+      "permission": "portfolio_use_declared",
+      "status": "unreviewed",
+      "decision_note": ""
+    },
+    {
+      "key": "original-steam-animation",
+      "kind": "animation",
+      "project": null,
+      "description": "Original proposed 3-frame atlas: 320x200 per frame at 240ms; lighting toggle or hover/focus steam, never required for navigation.",
+      "tags": [
+        "original",
+        "animation",
+        "proposed"
+      ],
+      "colors": [],
+      "asset_ids": [
+        "17bff47fd9be68a614252a62022896d5eee0eb44fe2610698174d590a81f9e4a"
+      ],
+      "source": "src/portfolio_agent/pixel_examples.py",
+      "source_sha256": null,
+      "permission": "portfolio_use_declared",
+      "status": "unreviewed",
+      "decision_note": ""
+    }
+  ],
+  "publication_authorized": false
+}

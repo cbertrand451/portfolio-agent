@@ -1,0 +1,79 @@
+{
+  "contract": "editorial-story-evaluation-v1",
+  "disposition": "requested_polish_ready_for_review",
+  "study_receipt_sha256": "d1006deca3c42227369afdd8c07c488dc2e59082768a5e5b37da9f6fcc3d1b20",
+  "validation_report_sha256": "9ccbf1089554115001694e5b232eb8e5d4d2da0faede12ad3ad2c10a16d6f30b",
+  "validation_runner_sha256": "e383ae38ed8d6dae7ce32a96de8be03fb8a38887bbbebc1ab5b689c813304d81",
+  "visual_inspection": {
+    "screenshots": [
+      "hero-1280.png",
+      "page-1280.png",
+      "early-app-1280.png",
+      "profiles-1280.png",
+      "map-1280.png",
+      "reduced-1280.png",
+      "card-1280.png",
+      "hero-390.png",
+      "page-390.png",
+      "early-app-390.png",
+      "profiles-390.png",
+      "map-390.png",
+      "reduced-390.png",
+      "card-390.png",
+      "hero-320.png",
+      "hero-768.png"
+    ],
+    "statement": "All 16 final screenshots opened and inspected. Native arena, recordbooks, hoop and player atlas inspected; player also inspected enlarged with nearest-neighbor scaling. All four ball sizes inspected against a checkerboard; no opaque backing tile or stray pixels outside the circular silhouette.",
+    "additional_image": "checks/basketball-surrounds.png"
+  },
+  "functionality": [
+    "Byline exact text and early app URL verified at four viewport sizes. Entry link precedes the first trail chapter.",
+    "Keyboard/touch disclosures, route movement, dribble frames, pause/resume, reduced motion, overflow and card navigation pass.",
+    "Screenshot capture now observes real animations instead of cancelling and restarting CSS sprites; runtime motion was not changed."
+  ],
+  "visual_craft": [
+    "Compact outlined legs have connected knees, socks and shoes. Free arm has a bent elbow and short forearm.",
+    "Dribbling forearm stays compact while the ball falls through its original positions.",
+    "Consistent circular ball edges clip seams and shading to the silhouette at all four sizes.",
+    "Existing scene composition, typography, title and unrelated chapter artwork retained."
+  ],
+  "motion_preservation": {
+    "unchanged_asset_bytes": {
+      "story.js": true,
+      "title.svg": true,
+      "pixelify.ttf": true,
+      "collect.png": true,
+      "profiles.png": true,
+      "map.png": true
+    },
+    "all_css_keyframes_unchanged": true,
+    "frames": 4,
+    "frame_ms": 180,
+    "bounce_y": [
+      33,
+      43,
+      52,
+      43
+    ]
+  },
+  "human_taste": "The user praised the preceding layout and motion. New anatomy and ball artwork remain refinements for human review, not autonomous design approval.",
+  "checks": {
+    "ruff": "passed",
+    "ruff_format": "passed",
+    "feedback_tests": {
+      "passed": 14,
+      "skipped": 1
+    },
+    "browser_regressions": {
+      "passed": 41
+    },
+    "full_suite": {
+      "passed": 952,
+      "skipped": 26,
+      "duration_seconds": 581.0
+    }
+  },
+  "canonical_publication_package": false,
+  "design_approved": false,
+  "publication_authorized": false
+}

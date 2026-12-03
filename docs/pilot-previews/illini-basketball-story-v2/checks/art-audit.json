@@ -1,0 +1,45 @@
+{
+  "checks": [
+    {
+      "radius": 6,
+      "stray_opaque_pixels_outside_circle": 0,
+      "bounding_box": [
+        26,
+        26,
+        39,
+        39
+      ]
+    },
+    {
+      "radius": 12,
+      "stray_opaque_pixels_outside_circle": 0,
+      "bounding_box": [
+        20,
+        20,
+        45,
+        45
+      ]
+    },
+    {
+      "radius": 20,
+      "stray_opaque_pixels_outside_circle": 0,
+      "bounding_box": [
+        12,
+        12,
+        53,
+        53
+      ]
+    },
+    {
+      "radius": 22,
+      "stray_opaque_pixels_outside_circle": 0,
+      "bounding_box": [
+        10,
+        10,
+        55,
+        55
+      ]
+    }
+  ],
+  "interpretation": "Ball shading and seams stay within a circular silhouette; corners retain transparency. Ground shadows and court artwork are separate intentional elements."
+}

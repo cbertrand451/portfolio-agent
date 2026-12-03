@@ -69,13 +69,25 @@ def feedback():
             None,
             "writing",
             "readability",
-            "Keep all page components visually consistent with pixel art, including readable pixel typography for supporting words. Maintain semantic text, contrast and accessibility.",
+            "Use Pixelify Sans, the font in the Illini basketball story study, as the normal font across all project pages: body copy, buttons and supporting text. Maintain semantic text, contrast and accessibility.",
         ),
         (
             None,
             "interaction",
             "whole_page_motion",
             "Use many purposeful movable pixel components throughout the page, with keyboard/touch interaction, pause and reduced-motion support. Reading must never depend on completing game controls.",
+        ),
+        (
+            None,
+            "layout",
+            "project_individuality",
+            "Choose each project's own layout, story structure and components. The basketball trail belongs to the Illini project. Other projects do not need a trail; when a trail fits, its form can differ.",
+        ),
+        (
+            PROJECT,
+            "interaction",
+            "motion_continuity",
+            "The user likes all current motion. Preserve the exact dribble timing, bounce positions, scroll-follow behavior and ambient interactions while correcting sprite anatomy and ball edges.",
         ),
         (
             PROJECT,
@@ -109,12 +121,13 @@ def feedback():
 
 def export_art(out, brief):
     recipes, provenance = {}, []
+    revision = digest(brief.model_dump_json().encode())[:16]
     pieces = {
         "arena": arena(),
         **{key: prop(key) for key in ("collect", "records", "profiles", "map", "hoop")},
     }
     for key, drawing in pieces.items():
-        library = ArtworkLibrary(RUNTIME / "story-artwork" / key)
+        library = ArtworkLibrary(RUNTIME / "story-artwork" / revision / key)
         recipe = drawing.recipe()
         recipes[key] = recipe.model_dump(mode="json")
         image = Image.new("RGBA", (drawing.width, drawing.height))
@@ -147,7 +160,7 @@ def export_art(out, brief):
             )
         image.save(out / "assets" / f"{key}.png")
     sprite = player()
-    library = ArtworkLibrary(RUNTIME / "story-artwork" / "player")
+    library = ArtworkLibrary(RUNTIME / "story-artwork" / revision / "player")
     recipes["player"] = sprite.model_dump(mode="json")
     atlas = Image.new("RGBA", (192, 64))
     for index, ops in enumerate(sprite.frames):
@@ -225,6 +238,11 @@ def build(out):
 </div><section class="end-court"><p class="eyebrow">YOUR TURN ON THE COURT</p><h2>Which part of Illinois basketball<br>will you explore first?</h2><div class="cta-row" style-placeholder="unused"><a class="pixel-button" href="https://illini-basketball.streamlit.app">Explore the dashboard ↗</a><a class="pixel-button secondary" href="https://github.com/cbertrand451/Illini-Basketball-Dashboard">See the source ↗</a></div><a class="card-link" href="card.html">See this project’s collectible card →</a><p class="fine">Illinois basketball. Built for exploration.</p></section>
 </main><footer class="local-note">Local visual proposal · not published · new story copy awaiting review</footer></body></html>"""
     page = page.replace(' style-placeholder="unused"', "")
+    page = page.replace("UIUC / FIGHTING ILLINI / BASKETBALL</p>", "by Colin Bertrand</p>")
+    page = page.replace(
+        f"{e(copy['intro'])}</p></section>",
+        f'{e(copy["intro"])}</p><a class="pixel-button early-app" href="https://illini-basketball.streamlit.app">Open the live dashboard ↗</a></section>',
+    )
     page = page.replace(
         'class="illustration map-stage">', 'class="illustration map-stage"><div class="map-art">'
     )

@@ -1,0 +1,4 @@
+# Preserve immutable study bytes, including Windows line endings.
+* -text whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol
+# Preserve the original upstream font license verbatim.
+assets/OFL.txt -whitespace

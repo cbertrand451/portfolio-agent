@@ -61,13 +61,34 @@ class Drawing:
                         self.rect(a, b, a + scale - 1, b + scale - 1, color)
 
     def ball(self, x, y, r=9):
-        self.ellipse(x - r, y - r, x + r, y + r, "ink")
-        self.ellipse(x - r + 1, y - r + 1, x + r - 1, y + r - 1, "burnt")
-        self.ellipse(x - r + 2, y - r + 1, x + r - 2, y + r - 3, "orange")
-        self.line(x - r + 1, y, x + r - 1, y, "ink")
-        self.line(x, y - r + 1, x, y + r - 1, "ink")
-        self.line(x - r + 3, y - r + 4, x - r + 3, y + r - 4, "burnt")
-        self.rect(x - 3, y - r + 2, x - 1, y - r + 3, "peach")
+        # Every seam and highlight is clipped to the same circular silhouette.
+        # Horizontal runs preserve a clean transparent surround, with no backing tile.
+        for dy in range(-r, r + 1):
+            row = []
+            for dx in range(-r, r + 1):
+                distance = dx * dx + dy * dy
+                if distance > r * r:
+                    continue
+                color = "orange"
+                if dx + dy > r * 0.65:
+                    color = "burnt"
+                elif dx + dy < -r * 0.8:
+                    color = "peach"
+                curve = round(r * 0.58 - (dy * dy) / (r * 2.8))
+                if dx == 0 or dy == 0 or (r >= 9 and abs(dx) == curve):
+                    color = "ink"
+                if distance > (r - 1) ** 2:
+                    color = "ink"
+                row.append((dx, color))
+            if not row:
+                continue
+            start, color = row[0]
+            end = start
+            for dx, next_color in row[1:] + [(r + 2, None)]:
+                if next_color != color or dx != end + 1:
+                    self.rect(x + start, y + dy, x + end, y + dy, color)
+                    start, color = dx, next_color
+                end = dx
 
     def recipe(self):
         return PixelDrawing(
@@ -299,22 +320,50 @@ def player():
         d = Drawing(48, 64)
         d.ellipse(9, 59, 45, 63, "deep")
         # Generic athlete, no real player's likeness, statistics or jersey number.
-        d.poly([[13, 40], [22, 40], [21, 50], [17 - i % 2, 58], [10, 58], [13, 48]], "ink")
-        d.poly([[25, 40], [32, 40], [32, 48], [38 + i % 2, 56], [32, 59], [26, 49]], "ink")
-        d.rect(14, 42, 19, 50, "skin")
-        d.poly([[27, 42], [31, 42], [32, 48], [35, 54], [31, 54], [27, 48]], "skin_lit")
-        d.rect(9, 56, 18, 60, "white")
-        d.rect(31, 55, 40, 59, "white")
-        d.line(9, 60, 20, 60, "orange")
-        d.line(31, 59, 41, 59, "orange")
+        bend = i % 2
+        d.poly([[16, 39], [23, 40], [19, 48], [17, 56], [11, 56], [13, 47]], "ink")
+        d.poly([[17, 42], [20, 42], [16, 49], [15, 54], [13, 54], [15, 47]], "skin")
+        d.poly([[23, 39], [30, 39], [32, 46], [35 + bend, 55], [30, 57], [27, 49], [23, 45]], "ink")
+        d.poly([[26, 42], [29, 42], [30, 47], [33 + bend, 54], [31, 54], [28, 48]], "skin_lit")
+        d.rect(12, 54, 16, 57, "white")
+        d.rect(31 + bend, 54, 34 + bend, 57, "white")
+        d.rect(9, 57, 18, 61, "ink")
+        d.rect(10, 58, 17, 59, "white")
+        d.line(9, 60, 19, 60, "orange")
+        d.rect(30 + bend, 57, 40 + bend, 61, "ink")
+        d.rect(31 + bend, 58, 39 + bend, 59, "white")
+        d.line(30 + bend, 60, 41 + bend, 60, "orange")
+        # Bent non-dribbling arm: shoulder, elbow and a short forward forearm.
+        d.poly([[12, 20], [16, 23], [11, 28], [15, 30], [13, 34], [6, 29], [6, 26]], "ink")
+        d.poly([[12, 23], [13, 24], [9, 28], [13, 30], [12, 32], [8, 29], [8, 27]], "skin")
+        d.rect(11, 30, 13, 32, "skin_lit")
         d.poly([[14, 19], [28, 19], [33, 27], [31, 39], [14, 40], [10, 28]], "ink")
         d.poly([[16, 20], [26, 20], [29, 27], [28, 35], [14, 35], [13, 27]], "orange")
         d.rect(15, 23, 18, 33, "peach")
         d.rect(21, 25, 24, 31, "white")
         d.rect(13, 36, 29, 42, "navy")
         d.line(14, 38, 28, 38, "white")
-        d.poly([[12, 22], [16, 25], [10, 34], [6, 31]], "skin")
-        d.poly([[28, 22], [32, 23], [36, 30], [39, by - 3], [35, by - 1], [31, 30]], "skin_lit")
+        d.rect(14, 39, 16, 42, "orange")
+        d.rect(27, 39, 29, 42, "orange")
+        # Release the ball instead of lengthening the forearm as it drops.
+        d.poly(
+            [
+                [28, 21],
+                [32, 21],
+                [36, 27],
+                [38, 30],
+                [41, 30],
+                [42, 34],
+                [36, 35],
+                [31, 30],
+                [28, 26],
+            ],
+            "ink",
+        )
+        d.poly(
+            [[29, 23], [31, 23], [33, 28], [37, 32], [40, 31], [40, 33], [36, 33], [32, 29]],
+            "skin_lit",
+        )
         d.rect(17, 14, 25, 21, "skin")
         d.rect(16, 7, 27, 16, "ink")
         d.rect(17, 8, 27, 15, "skin_lit")

@@ -1,0 +1,165 @@
+{
+  "contract": "editorial-story-browser-check-v1",
+  "browser": "159.0.8154.6",
+  "study_receipt_sha256": "d1006deca3c42227369afdd8c07c488dc2e59082768a5e5b37da9f6fcc3d1b20",
+  "results": [
+    {
+      "width": 1280,
+      "height": 900,
+      "passed": true,
+      "checks": [
+        "fonts and images",
+        "no overflow",
+        "skip first",
+        "court lights",
+        "source disclosure",
+        "keyboard profile cards",
+        "touch/click map",
+        "animated sprite",
+        "scrolling player",
+        "pause freezes movement",
+        "resume",
+        "system reduced motion",
+        "approved copy",
+        "card navigation",
+        "CSP"
+      ]
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "passed": true,
+      "checks": [
+        "fonts and images",
+        "no overflow",
+        "skip first",
+        "court lights",
+        "source disclosure",
+        "keyboard profile cards",
+        "touch/click map",
+        "animated sprite",
+        "scrolling player",
+        "pause freezes movement",
+        "resume",
+        "system reduced motion",
+        "approved copy",
+        "card navigation",
+        "CSP"
+      ]
+    },
+    {
+      "width": 320,
+      "height": 740,
+      "passed": true,
+      "checks": [
+        "fonts and images",
+        "no overflow",
+        "skip first",
+        "court lights",
+        "source disclosure",
+        "keyboard profile cards",
+        "touch/click map",
+        "animated sprite",
+        "scrolling player",
+        "pause freezes movement",
+        "resume",
+        "system reduced motion",
+        "approved copy",
+        "card navigation",
+        "CSP"
+      ]
+    },
+    {
+      "width": 768,
+      "height": 900,
+      "passed": true,
+      "checks": [
+        "fonts and images",
+        "no overflow",
+        "skip first",
+        "court lights",
+        "source disclosure",
+        "keyboard profile cards",
+        "touch/click map",
+        "animated sprite",
+        "scrolling player",
+        "pause freezes movement",
+        "resume",
+        "system reduced motion",
+        "approved copy",
+        "card navigation",
+        "CSP"
+      ]
+    }
+  ],
+  "screenshots": [
+    {
+      "path": "hero-1280.png",
+      "sha256": "8f5f36c8405a0106a4f5eab9595c952b47fa01e0b8a35653af699cf08fe2a605"
+    },
+    {
+      "path": "page-1280.png",
+      "sha256": "fbd1f8f46c77ca485ed56a62d61669d598cb370531d6a13c5fc47339c424fb60"
+    },
+    {
+      "path": "early-app-1280.png",
+      "sha256": "855436564439208ccd23e8561dcd7b0c59d921831d434b3f5284dfd915c41d66"
+    },
+    {
+      "path": "profiles-1280.png",
+      "sha256": "f3a1b862d3d4342c88bbcb49841e41f954b875a63a880d3501e49deb246fe28a"
+    },
+    {
+      "path": "map-1280.png",
+      "sha256": "138cef5fceb4af94096b51de5cc05baedb13288f828bf8abdca774eb7aa87042"
+    },
+    {
+      "path": "reduced-1280.png",
+      "sha256": "219f022ea3a8296a2f87642d99d22f8484155dbb455ab48a1bef0c6e662a446b"
+    },
+    {
+      "path": "card-1280.png",
+      "sha256": "a81ea45183a5241f22aa8db29c2b3bd0ffa361ad6817111dfb1b4fe3682a7cfc"
+    },
+    {
+      "path": "hero-390.png",
+      "sha256": "8efb16bb9f150680952e56b729402658c751255d75de6104c11f7db770a3e6d1"
+    },
+    {
+      "path": "page-390.png",
+      "sha256": "742b174d02e0f5e0871db069baffc17c6551ebf8c1753e8e6c4f22b6b08fa689"
+    },
+    {
+      "path": "early-app-390.png",
+      "sha256": "129dcfaa58b8fbe00de1765f88cb199f87d12d2826dfac3b8965fba87aa928c0"
+    },
+    {
+      "path": "profiles-390.png",
+      "sha256": "d141e116bda182747b917da5b06061ddfc160126f08285fb04c0db4723485e3c"
+    },
+    {
+      "path": "map-390.png",
+      "sha256": "b5a425742b0bc08319587b1e1fca175dd970d6aebf329951637de822fb722548"
+    },
+    {
+      "path": "reduced-390.png",
+      "sha256": "13d01789d8fb4ebad37d79c220e25f18828aab579eaa987bc6cbbf320915c782"
+    },
+    {
+      "path": "card-390.png",
+      "sha256": "f7979a29cf78dc0fa0f130815105d27d1a6cf687163eb43b85d8ccf689652c81"
+    },
+    {
+      "path": "hero-320.png",
+      "sha256": "82757ace1420ceddd06e84e9f63992ceddf0969d4f34db2129c69f043899d475"
+    },
+    {
+      "path": "hero-768.png",
+      "sha256": "14f08dbdf13e9ec418a137e37667a65536831b3a365765cc4a85fac53ff7f25d"
+    }
+  ],
+  "browser_errors": [],
+  "external_requests": [],
+  "design_approved": false,
+  "publication_authorized": false
+}

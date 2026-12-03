@@ -73,6 +73,27 @@ direction. Final styling still follows the separately refined main portfolio.
 
 ## Cover and title treatment
 
+### Shared font and individual project identities (December 3, 2026)
+
+The user selected **Pixelify Sans**, as displayed in the Illini basketball story,
+as the normal font for all project pages. Use it for body copy, buttons and
+supporting text while preserving semantic HTML, contrast and readable sizes.
+This explicitly replaces the earlier normal-font guidance. Keep dimensional
+custom hero lettering where appropriate. Bundle the font and its OFL license;
+the approved font bytes are retained in the Illini story assets.
+
+Share typography and comparable pixel-art craft across projects. Choose each
+project's format, subject, interactions and components individually. The dribbling
+basketball player, arena, jersey profiles and court trail belong to this Illini
+project. They are not a universal page template. Other projects may have no trail,
+or may use a trail with an entirely different metaphor and format.
+
+The user praised this pilot's overall layout and all current motion, requesting
+only cleaner basketball surrounds, improved legs/non-dribbling arm, an exact
+`by Colin Bertrand` hero byline and earlier access to the Streamlit app. Retain
+the established movement timing while refining the artwork. This feedback is
+specific design direction, not permission to publish or approval of new assets.
+
 The cover is a project's opening visual composition, distinct from the planned
 gallery-card package. It can be a full scene, a title-led poster or an arrangement
 of illustrated project objects. Layouts may differ across projects.

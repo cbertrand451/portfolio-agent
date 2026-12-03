@@ -1,0 +1,13 @@
+{
+  "previous_receipt_sha256": "1ecc940f72d12e5e620aee4866ce1f8118206f10d2c5b1999deed6b4af2d505d",
+  "user_direction": {
+    "font": "Pixelify Sans is the normal font for all project pages.",
+    "byline": "by Colin Bertrand",
+    "entry_link": "Streamlit app link at the start of the trail.",
+    "art": "Check surrounds behind every basketball; improve player legs and free arm.",
+    "motion": "User likes all existing motion; preserve it.",
+    "layout_scope": "Basketball formatting and components are for this project; other projects need their own formats, with or without differently shaped trails."
+  },
+  "previous_design_feedback": "User praised the prior layout and motion, with only the listed refinements requested.",
+  "publication_authorized": false
+}

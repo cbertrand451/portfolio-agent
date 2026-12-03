@@ -18,7 +18,9 @@ def check(base, study, output):
 
     def capture(page, name, full=True):
         path = output / (name + ".png")
-        page.screenshot(path=str(path), full_page=full, animations="disabled")
+        # Observe the site's real animation state; screenshot-side cancellation can
+        # restart CSS sprite animations independently of the page's pause control.
+        page.screenshot(path=str(path), full_page=full, animations="allow")
         screenshots.append(
             {"path": path.name, "sha256": hashlib.sha256(path.read_bytes()).hexdigest()}
         )
@@ -53,6 +55,12 @@ def check(base, study, output):
             page.locator("img").evaluate_all("(images)=>Promise.all(images.map(i=>i.decode()))")
             assert page.evaluate('document.fonts.check("20px Pixel")')
             assert page.locator("h1").count() == 1
+            assert page.locator(".hero-title .ticket").inner_text() == "by Colin Bertrand"
+            early_app = page.locator("#journey-start .early-app")
+            assert early_app.get_attribute("href") == "https://illini-basketball.streamlit.app"
+            early_box = early_app.bounding_box()
+            first_chapter = page.locator("#gather").bounding_box()
+            assert early_box["y"] + early_box["height"] < first_chapter["y"]
             hero_action = page.locator(".hero-bottom a").bounding_box()
             assert hero_action["y"] + hero_action["height"] <= height - 68
             assert not page.evaluate("document.documentElement.scrollWidth > innerWidth"), width
@@ -69,6 +77,11 @@ def check(base, study, output):
             page.locator(".hero-bottom a").click()
             page.wait_for_function('location.hash === "#journey-start"')
             page.wait_for_timeout(700)
+            if width in (1280, 390):
+                page.locator("#journey-start").evaluate(
+                    "el=>el.scrollIntoView({block:'start',behavior:'instant'})"
+                )
+                capture(page, f"early-app-{width}", False)
             page.locator('[aria-controls="source-notes"]').click()
             assert page.locator("#source-notes").is_visible()
             page.locator("#profiles").focus()

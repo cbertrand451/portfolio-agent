@@ -1,0 +1,15 @@
+{
+  "scopes": [
+    {
+      "target": "card",
+      "font": "Pixelify Sans",
+      "project_specific_trail_not_inherited": true
+    },
+    {
+      "target": "case_study",
+      "font": "Pixelify Sans",
+      "project_specific_trail_not_inherited": true
+    }
+  ],
+  "memory_revision": "b218d938617208a46e54c38994daa3811fe2b9d51d32bb55f85b1dd56f88c94b"
+}

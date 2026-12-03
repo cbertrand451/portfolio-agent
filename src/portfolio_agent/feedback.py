@@ -108,8 +108,15 @@ BASELINE = (
     (
         "writing",
         "readability",
-        "Use readable normal fonts for descriptions and body text; "
-        "retain accessible text alternatives.",
+        "Use Pixelify Sans as the standard readable font across all project pages, "
+        "including body copy, buttons and supporting text; retain semantic text alternatives.",
+    ),
+    (
+        "layout",
+        "project_individuality",
+        "Choose layouts, interactive metaphors and components for each project's own subject. "
+        "The Illini basketball trail is specific to that project, not a universal template. "
+        "Other projects can use different structures, including different kinds of trails.",
     ),
 )
 
