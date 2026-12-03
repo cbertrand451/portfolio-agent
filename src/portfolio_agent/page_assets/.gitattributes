@@ -1,0 +1,8 @@
+# Hash-authorized runtimes must have identical bytes on Windows and Linux.
+design.css -text whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol
+design.js -text whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol
+pixel-world.css -text whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol
+pixel-world.js -text whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol
+pixelify.ttf -text
+# Upstream license retained verbatim, including its original spaces.
+OFL.txt -text -whitespace

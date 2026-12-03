@@ -1,0 +1,6 @@
+interface:
+  display_name: "Pixel Art Interaction"
+  short_description: "Build accessible interactive pixel-art scenes"
+  default_prompt: "Use $pixel-art-interaction for this portfolio project."
+policy:
+  allow_implicit_invocation: true

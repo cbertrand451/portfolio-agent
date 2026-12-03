@@ -1,0 +1,14 @@
+.pixel-world{position:relative;width:100%;overflow:hidden;background:#172230;image-rendering:pixelated}
+.pixel-world:focus-visible{outline:3px solid #edbb6e;outline-offset:4px}
+.world-layer{position:absolute;display:block;background-repeat:no-repeat;image-rendering:pixelated;transform:translate(var(--drift-x,0px),var(--drift-y,0px));animation:world-frames 1s steps(1,end) infinite alternate paused}
+.world-layer[data-behavior="ambient"]{animation-play-state:running}
+.scene-frame:is(:hover,:focus-within) .world-layer[data-behavior="hover"]{animation-play-state:running}
+.pixel-world.is-lit .world-layer[data-behavior="toggle"]{background-position:var(--last) 0}
+.world-dust{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;image-rendering:pixelated}
+.world-controls{display:flex;justify-content:center;flex-wrap:wrap;gap:12px;padding:12px;position:relative;z-index:5}
+.world-controls button{font:inherit;color:#f1e8d2;background:#303d46;border:2px solid #bc9162;padding:10px 16px;min-height:44px;cursor:pointer}
+.world-controls button:focus-visible{outline:3px solid #edbb6e;outline-offset:4px}
+.world-paused .world-layer{animation-play-state:paused!important;transform:none!important}
+@keyframes world-frames{to{background-position:var(--last) 0}}
+@media(prefers-reduced-motion:reduce){.world-layer{animation:none!important;transform:none!important}}
+@media(pointer:coarse){.world-layer{transform:none!important}}

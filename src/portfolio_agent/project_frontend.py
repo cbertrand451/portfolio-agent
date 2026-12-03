@@ -7,7 +7,8 @@ from typing import Literal
 from .design_models import FrontendReport, ViewportCheck
 from .frontend import browser_environment, package_digest
 from .pages import PageError, _safe_directory
-from .project_scenes import project_scene_server, read_project_scene
+from .pixel_frontend import WorldViewportEvidence, check_world
+from .project_scenes import ProjectScene, project_scene_server, read_project_scene
 
 
 class ProjectFrontendReport(FrontendReport):
@@ -27,12 +28,20 @@ class ProjectFrontendReport(FrontendReport):
     )
 
 
+class WorldFrontendReport(ProjectFrontendReport):
+    contract: Literal["pixel-project-frontend-validation-v2"] = (
+        "pixel-project-frontend-validation-v2"
+    )
+    world_evidence: tuple[WorldViewportEvidence, WorldViewportEvidence]
+
+
 def validate_project_scene(directory, output):
     try:
         from playwright.sync_api import Error, sync_playwright
     except ImportError:
         raise PageError("preview_browser_setup_required") from None
     _, payloads = read_project_scene(directory)
+    scene = ProjectScene.model_validate_json(payloads["project.json"])
     digest = package_digest(payloads)
     output = output.absolute()
     if any(
@@ -45,7 +54,7 @@ def validate_project_scene(directory, output):
         output.mkdir()
     except FileExistsError:
         raise PageError("preview_output_exists") from None
-    checks = []
+    checks, world_evidence = [], []
     with project_scene_server(directory, 0) as server:
         if package_digest(server.payloads) != digest:
             raise PageError("project_changed_during_validation")
@@ -62,6 +71,7 @@ def validate_project_scene(directory, output):
                             viewport={"width": width, "height": height},
                             reduced_motion="reduce",
                             service_workers="block",
+                            has_touch=width == 390,
                         ) as context:
                             origin = f"http://127.0.0.1:{server.server_port}"
                             allowed = {origin + "/", *(origin + "/" + path for path in payloads)}
@@ -80,6 +90,17 @@ def validate_project_scene(directory, output):
                             page.on(
                                 "pageerror", lambda error, failures=errors: failures.append(True)
                             )
+                            if scene.world:
+                                page.on(
+                                    "console",
+                                    lambda message, failures=errors: (
+                                        failures.append(True) if message.type == "error" else None
+                                    ),
+                                )
+                                page.on(
+                                    "requestfailed",
+                                    lambda request, failures=errors: failures.append(True),
+                                )
                             page.goto(origin + "/", wait_until="networkidle", timeout=15000)
                             metrics = page.evaluate("""() => ({
                               overflow: document.documentElement.scrollWidth > innerWidth,
@@ -90,11 +111,18 @@ def validate_project_scene(directory, output):
                             })""")
                             if (
                                 metrics["overflow"]
-                                or metrics["sceneWidth"] != expected
+                                or (not scene.world and metrics["sceneWidth"] != expected)
+                                or (scene.world and not 0 < metrics["sceneWidth"] <= width)
                                 or not metrics["loaded"]
                                 or not page.get_by_role("heading", level=1).is_visible()
                             ):
                                 raise PageError("project_frontend_layout_failed")
+                            if scene.world and width >= scene.world.width + 96:
+                                scale = metrics["sceneWidth"] / scene.world.width
+                                if scale != int(scale):
+                                    raise PageError("world_non_integer_scale")
+                            if scene.world:
+                                world_evidence.append(check_world(page, scene.world, output, width))
                             for link in page.locator(".project-hotspot").all():
                                 target = link.get_attribute("href")
                                 link.focus()
@@ -144,15 +172,19 @@ def validate_project_scene(directory, output):
                             if blocked or errors:
                                 raise PageError("project_frontend_unexpected_requests_or_errors")
                             checks.append(check)
-        except Error:
+        except (Error, AssertionError):
             raise PageError("project_browser_check_failed") from None
         finally:
             server.shutdown()
             thread.join(timeout=5)
     if package_digest(read_project_scene(directory)[1]) != digest:
         raise PageError("project_changed_during_validation")
-    report = ProjectFrontendReport(
-        package_sha256=digest, browser_version=version, viewports=tuple(checks)
+    report_type = WorldFrontendReport if scene.world else ProjectFrontendReport
+    report = report_type(
+        package_sha256=digest,
+        browser_version=version,
+        viewports=tuple(checks),
+        **({"world_evidence": tuple(world_evidence)} if scene.world else {}),
     )
     with (output / "validation.json").open("xb") as stream:
         stream.write(report.model_dump_json(indent=2).encode())

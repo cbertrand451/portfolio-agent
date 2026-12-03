@@ -1,0 +1,6 @@
+interface:
+  display_name: "Pixel Art Review"
+  short_description: "Review screenshots and refine pixel-art scenes"
+  default_prompt: "Use $pixel-art-review for this portfolio project."
+policy:
+  allow_implicit_invocation: true

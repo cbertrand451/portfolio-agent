@@ -52,6 +52,14 @@ separate package-bound design approval/rejection. See the
 
 ## Explore the pixel-art workshop (Phase 8a)
 
+Five repository skills now support visual direction, declarative PNG/sprite
+generation, accessible interactions, layered world composition and evidence-bound
+refinement. See [pixel-art capabilities](docs/pixel-capabilities.md) for the free
+headless workflow and [upstream evaluation](docs/pixel-tool-evaluation.md) for the
+five reviewed tools. Persistent references live in `visual-library/`. Interactive
+project worlds use `project-scene-demo --world FILE` or the approved-content
+`build-project-scene --world FILE`; legacy scenes and approval gates remain supported.
+
 ```bash
 python -m portfolio_agent scene-demo --output .portfolio-agent/workshop-v1
 python -m portfolio_agent preview-scene .portfolio-agent/workshop-v1
@@ -343,3 +351,12 @@ notification settings must be confirmed before creating approval Issues.
 [MIT](LICENSE). Free to run locally. Future GitHub Actions usage must fit the
 account's free allowances; hosted runner capacity and model performance are not
 guaranteed. No paid service will be a required dependency.
+
+## Automatic design drafts
+
+The [automatic design workflow](docs/automatic-designs.md) connects pinned public
+repository inspection, the hosted model, source palettes, saved pixel preferences,
+original drawing recipes and browser-checked preview artifacts. New designs keep
+Pixelify Sans while choosing project-specific layouts. The final basketball design
+is preserved in [its archive](docs/pilot-previews/illini-basketball-final-v1/).
+Model quality qualification and human review remain separate from publication.

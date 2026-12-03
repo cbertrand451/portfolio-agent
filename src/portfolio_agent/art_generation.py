@@ -1,4 +1,4 @@
-"""Replaceable image-generation boundary. Only a deterministic local mock is enabled."""
+"""Replaceable artwork boundary: deterministic mock or original declarative pixel recipes."""
 
 import json
 from io import BytesIO
@@ -12,6 +12,7 @@ from .content_models import Digest
 from .evidence import Record, json_object
 from .feedback import StyleBrief
 from .pages import PageError
+from .pixel_drawing import PixelDrawing, render_drawing
 
 
 class ArtworkRequest(Record):
@@ -59,12 +60,39 @@ class StyledArtworkRequest(ArtworkRequest):
 def parse_artwork_request(value):
     if not isinstance(value, dict):
         raise ValueError("artwork request must be an object")
+    if value.get("contract") == "pixel-artwork-request-v3":
+        return DrawingArtworkRequest.model_validate(value)
     model = (
         StyledArtworkRequest
         if value.get("contract") == "pixel-artwork-request-v2"
         else ArtworkRequest
     )
     return model.model_validate(value)
+
+
+class DrawingArtworkRequest(ArtworkRequest):
+    contract: Literal["pixel-artwork-request-v3"] = "pixel-artwork-request-v3"
+    drawing: PixelDrawing
+    style_brief: StyleBrief | None = None
+
+    @model_validator(mode="after")
+    def scope(self):
+        if self.style_brief:
+            StyledArtworkRequest.model_validate(
+                {
+                    **self.model_dump(exclude={"contract", "drawing"}),
+                    "contract": "pixel-artwork-request-v2",
+                }
+            )
+        return self
+
+
+class ProceduralArtworkProvider:
+    identity = "procedural-pixel-v1"
+
+    def generate(self, request: DrawingArtworkRequest, references: tuple[bytes, ...]) -> bytes:
+        # References inform the authored recipe; this renderer does not infer from images.
+        return render_drawing(request.drawing)
 
 
 class MockArtworkProvider:
@@ -113,13 +141,20 @@ def generate_artwork(
     references=(),
     replace_id=None,
     style_brief=None,
+    drawing=None,
 ):
     selected = [library.get(ref) for ref in references]
     if any(record.project != project for record, _ in selected):
         raise PageError("artwork_reference_scope_mismatch")
     from .scenes import WorldTokens
 
-    request_model = StyledArtworkRequest if style_brief is not None else ArtworkRequest
+    request_model = (
+        DrawingArtworkRequest
+        if drawing is not None
+        else StyledArtworkRequest
+        if style_brief is not None
+        else ArtworkRequest
+    )
     request = request_model(
         project=project,
         role=role,
@@ -127,17 +162,24 @@ def generate_artwork(
         references=tuple(record.id for record, _ in selected),
         style_tokens_json=WorldTokens().model_dump_json(),
         **({"style_brief": style_brief} if style_brief is not None else {}),
+        **({"drawing": drawing} if drawing is not None else {}),
     )
-    provider = MockArtworkProvider()
+    provider = ProceduralArtworkProvider() if drawing is not None else MockArtworkProvider()
     return library._store(
         provider.generate(request, tuple(data for _, data in selected)),
         key=key,
         project=project,
         role=role,
-        creator="Portfolio Agent deterministic mock",
-        alt_text="Mock art"
-        if role == "hero_title"
-        else "Illustrative mock artwork; not model-generated project art.",
+        creator="Portfolio Agent declarative pixel renderer"
+        if drawing
+        else "Portfolio Agent deterministic mock",
+        alt_text=(
+            prompt[:100]
+            if drawing
+            else "Mock art"
+            if role == "hero_title"
+            else "Illustrative mock artwork; not model-generated project art."
+        ),
         license="MIT",
         origin="generated",
         provider=provider.identity,

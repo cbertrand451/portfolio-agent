@@ -1,0 +1,18 @@
+{
+  "account": "cbertrand451",
+  "agent_repository": "cbertrand451/portfolio-agent",
+  "author": "Colin Bertrand",
+  "exclude_repositories": ["cbertrand451/cbertrand451.github.io", "cbertrand451/Illini-Basketball-Dashboard"],
+  "max_new_repositories": 1,
+  "generation": {
+    "provider": "ollama",
+    "model": "qwen2.5:1.5b",
+    "endpoint": "http://127.0.0.1:11434",
+    "ollama_gpu_layers": 0,
+    "context_tokens": 16384,
+    "max_output_tokens": 4096,
+    "max_context_bytes": 65536,
+    "max_response_bytes": 65536,
+    "timeout_seconds": 300
+  }
+}

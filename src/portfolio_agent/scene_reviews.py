@@ -2,7 +2,7 @@
 
 import hashlib
 import textwrap
-from typing import Literal
+from typing import Annotated, Literal
 
 from pydantic import Field
 
@@ -13,14 +13,16 @@ from .frontend import package_digest
 from .pages import PageError
 from .pixel_letters import pixel_title_svg
 from .project_art import project_svg
-from .project_frontend import ProjectFrontendReport, validate_project_scene
+from .project_frontend import ProjectFrontendReport, WorldFrontendReport, validate_project_scene
 from .project_scenes import ProjectScene, project_styles, read_project_scene, render_project
 from .scenes import WorldTokens
 
 
 class SceneDesignReview(DesignReview):
     contract: Literal["pixel-project-design-review-v1"] = "pixel-project-design-review-v1"
-    validation: ProjectFrontendReport
+    validation: Annotated[
+        ProjectFrontendReport | WorldFrontendReport, Field(discriminator="contract")
+    ]
     direction_sha256: Digest
     tokens_sha256: Digest
     artwork_sha256: Digest

@@ -1,0 +1,65 @@
+{
+  "contract": "portfolio-artwork-library-v1",
+  "slots": [
+    {
+      "key": "original-lamp-animation",
+      "project": "reference/pixel-world",
+      "role": "reference",
+      "revisions": [
+        "9f706c89fc9d9241802a82163a1a96ba31a81da9345f6f76ddfb0baf777b8afc"
+      ]
+    },
+    {
+      "key": "original-steam-animation",
+      "project": "reference/pixel-world",
+      "role": "reference",
+      "revisions": [
+        "17bff47fd9be68a614252a62022896d5eee0eb44fe2610698174d590a81f9e4a"
+      ]
+    }
+  ],
+  "records": [
+    {
+      "id": "9f706c89fc9d9241802a82163a1a96ba31a81da9345f6f76ddfb0baf777b8afc",
+      "project": "reference/pixel-world",
+      "role": "reference",
+      "origin": "generated",
+      "creator": "Portfolio Agent declarative pixel renderer",
+      "alt_text": "original lamp animation",
+      "license": "MIT",
+      "license_note": "",
+      "source_url": null,
+      "sha256": "dd70a4af2ebb4c197cb5a1a0be9f15e11803cbf52f3bc34b0ff9f70d453fb66b",
+      "size": 874,
+      "format": "PNG",
+      "width": 640,
+      "height": 200,
+      "references": [],
+      "provider": "procedural-pixel-v1",
+      "request_sha256": "baf9930d70c0da4bb31e47993ddf7b548818e34f501592d6e55cd43bc09bfde6",
+      "request_json": "{\"contract\":\"pixel-artwork-request-v3\",\"project\":\"reference/pixel-world\",\"role\":\"reference\",\"prompt\":\"original lamp animation\",\"references\":[],\"style_contract\":\"pixel-world-tokens-v2\",\"major_titles\":\"pixel_art_lettering\",\"secondary_text\":\"normal_readable_fonts\",\"style_tokens_json\":\"{\\\"contract\\\":\\\"pixel-world-tokens-v2\\\",\\\"palette\\\":{\\\"ink\\\":\\\"#141e28\\\",\\\"wall\\\":\\\"#303d46\\\",\\\"wall_edge\\\":\\\"#35444d\\\",\\\"sky\\\":\\\"#293d59\\\",\\\"forest\\\":\\\"#1d303c\\\",\\\"wood_dark\\\":\\\"#503d36\\\",\\\"wood\\\":\\\"#956447\\\",\\\"wood_light\\\":\\\"#bc9162\\\",\\\"paper\\\":\\\"#f1e8d2\\\",\\\"amber\\\":\\\"#edbb6e\\\",\\\"sage\\\":\\\"#9cac7b\\\",\\\"teal\\\":\\\"#79b5ac\\\",\\\"screen\\\":\\\"#21383e\\\",\\\"clay\\\":\\\"#b67758\\\",\\\"rug\\\":\\\"#876371\\\"},\\\"canvas\\\":[320,200],\\\"display_scales\\\":[1,2,3],\\\"outline_pixels\\\":2,\\\"lighting\\\":\\\"warm_upper_left\\\",\\\"shadows\\\":\\\"hard_lower_right\\\",\\\"motion\\\":\\\"none\\\",\\\"body_font\\\":\\\"system-ui\\\",\\\"body_min_px\\\":16,\\\"major_titles\\\":\\\"pixel_art_lettering\\\",\\\"secondary_text\\\":\\\"normal_readable_fonts\\\"}\",\"drawing\":{\"contract\":\"pixel-drawing-v1\",\"width\":320,\"height\":200,\"palette\":{\"ink\":\"#141e28\",\"wall\":\"#303d46\",\"seam\":\"#35444d\",\"sky\":\"#293d59\",\"glass\":\"#536580\",\"paper\":\"#f1e8d2\",\"wood_dark\":\"#503d36\",\"wood\":\"#956447\",\"wood_light\":\"#bc9162\",\"sage\":\"#9cac7b\",\"leaf\":\"#546b58\",\"teal\":\"#79b5ac\",\"clay\":\"#b67758\",\"amber\":\"#edbb6e\",\"light\":\"#f7dca0\"},\"frames\":[[{\"kind\":\"rectangle\",\"points\":[[52,82],[54,122]],\"color\":\"ink\"},{\"kind\":\"rectangle\",\"points\":[[45,122],[65,124]],\"color\":\"wood_dark\"},{\"kind\":\"rectangle\",\"points\":[[42,77],[65,86]],\"color\":\"clay\"},{\"kind\":\"rectangle\",\"points\":[[46,73],[61,76]],\"color\":\"wood_light\"}],[{\"kind\":\"rectangle\",\"points\":[[52,82],[54,122]],\"color\":\"ink\"},{\"kind\":\"rectangle\",\"points\":[[45,122],[65,124]],\"color\":\"wood_dark\"},{\"kind\":\"rectangle\",\"points\":[[42,77],[65,86]],\"color\":\"clay\"},{\"kind\":\"rectangle\",\"points\":[[46,73],[61,76]],\"color\":\"wood_light\"},{\"kind\":\"rectangle\",\"points\":[[44,85],[64,87]],\"color\":\"light\"},{\"kind\":\"rectangle\",\"points\":[[42,124],[70,125]],\"color\":\"amber\"}]],\"frame_ms\":240},\"style_brief\":null}",
+      "status": "unreviewed_artwork"
+    },
+    {
+      "id": "17bff47fd9be68a614252a62022896d5eee0eb44fe2610698174d590a81f9e4a",
+      "project": "reference/pixel-world",
+      "role": "reference",
+      "origin": "generated",
+      "creator": "Portfolio Agent declarative pixel renderer",
+      "alt_text": "original steam animation",
+      "license": "MIT",
+      "license_note": "",
+      "source_url": null,
+      "sha256": "61974703017527fa1e0e44127909ee48f2099a2b3dc4969c91b501f5bf7db95f",
+      "size": 871,
+      "format": "PNG",
+      "width": 960,
+      "height": 200,
+      "references": [],
+      "provider": "procedural-pixel-v1",
+      "request_sha256": "41c93201a5f8ef98256c3f3f329b46d593789e0321df28a6391e70bf738ea075",
+      "request_json": "{\"contract\":\"pixel-artwork-request-v3\",\"project\":\"reference/pixel-world\",\"role\":\"reference\",\"prompt\":\"original steam animation\",\"references\":[],\"style_contract\":\"pixel-world-tokens-v2\",\"major_titles\":\"pixel_art_lettering\",\"secondary_text\":\"normal_readable_fonts\",\"style_tokens_json\":\"{\\\"contract\\\":\\\"pixel-world-tokens-v2\\\",\\\"palette\\\":{\\\"ink\\\":\\\"#141e28\\\",\\\"wall\\\":\\\"#303d46\\\",\\\"wall_edge\\\":\\\"#35444d\\\",\\\"sky\\\":\\\"#293d59\\\",\\\"forest\\\":\\\"#1d303c\\\",\\\"wood_dark\\\":\\\"#503d36\\\",\\\"wood\\\":\\\"#956447\\\",\\\"wood_light\\\":\\\"#bc9162\\\",\\\"paper\\\":\\\"#f1e8d2\\\",\\\"amber\\\":\\\"#edbb6e\\\",\\\"sage\\\":\\\"#9cac7b\\\",\\\"teal\\\":\\\"#79b5ac\\\",\\\"screen\\\":\\\"#21383e\\\",\\\"clay\\\":\\\"#b67758\\\",\\\"rug\\\":\\\"#876371\\\"},\\\"canvas\\\":[320,200],\\\"display_scales\\\":[1,2,3],\\\"outline_pixels\\\":2,\\\"lighting\\\":\\\"warm_upper_left\\\",\\\"shadows\\\":\\\"hard_lower_right\\\",\\\"motion\\\":\\\"none\\\",\\\"body_font\\\":\\\"system-ui\\\",\\\"body_min_px\\\":16,\\\"major_titles\\\":\\\"pixel_art_lettering\\\",\\\"secondary_text\\\":\\\"normal_readable_fonts\\\"}\",\"drawing\":{\"contract\":\"pixel-drawing-v1\",\"width\":320,\"height\":200,\"palette\":{\"ink\":\"#141e28\",\"wall\":\"#303d46\",\"seam\":\"#35444d\",\"sky\":\"#293d59\",\"glass\":\"#536580\",\"paper\":\"#f1e8d2\",\"wood_dark\":\"#503d36\",\"wood\":\"#956447\",\"wood_light\":\"#bc9162\",\"sage\":\"#9cac7b\",\"leaf\":\"#546b58\",\"teal\":\"#79b5ac\",\"clay\":\"#b67758\",\"amber\":\"#edbb6e\",\"light\":\"#f7dca0\"},\"frames\":[[{\"kind\":\"rectangle\",\"points\":[[221,101],[221,102]],\"color\":\"glass\"},{\"kind\":\"rectangle\",\"points\":[[221,104],[221,105]],\"color\":\"glass\"},{\"kind\":\"rectangle\",\"points\":[[221,107],[221,108]],\"color\":\"glass\"}],[{\"kind\":\"rectangle\",\"points\":[[222,101],[222,102]],\"color\":\"glass\"},{\"kind\":\"rectangle\",\"points\":[[222,104],[222,105]],\"color\":\"glass\"},{\"kind\":\"rectangle\",\"points\":[[222,107],[222,108]],\"color\":\"glass\"}],[{\"kind\":\"rectangle\",\"points\":[[223,101],[223,102]],\"color\":\"glass\"},{\"kind\":\"rectangle\",\"points\":[[223,104],[223,105]],\"color\":\"glass\"},{\"kind\":\"rectangle\",\"points\":[[223,107],[223,108]],\"color\":\"glass\"}]],\"frame_ms\":240},\"style_brief\":null}",
+      "status": "unreviewed_artwork"
+    }
+  ]
+}

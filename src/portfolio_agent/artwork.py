@@ -43,7 +43,7 @@ class ArtworkRecord(Record):
     width: int = Field(gt=0, le=2048, strict=True)
     height: int = Field(gt=0, le=2048, strict=True)
     references: tuple[Digest, ...] = Field(default=(), max_length=8)
-    provider: Literal["mock-pixel-v1"] | None = None
+    provider: Literal["mock-pixel-v1", "procedural-pixel-v1"] | None = None
     request_sha256: Digest | None = None
     request_json: str | None = Field(default=None, max_length=24576)
     status: Literal["unreviewed_artwork"] = "unreviewed_artwork"
@@ -79,6 +79,13 @@ class ArtworkRecord(Record):
             request = parse_artwork_request(
                 json.loads(self.request_json, object_pairs_hook=json_object)
             )
+            expected_provider = (
+                "procedural-pixel-v1"
+                if request.contract == "pixel-artwork-request-v3"
+                else "mock-pixel-v1"
+            )
+            if self.provider != expected_provider:
+                raise ValueError("artwork provider/request mismatch")
             if identity(request.model_dump()) != self.request_sha256 or (
                 request.project,
                 request.role,

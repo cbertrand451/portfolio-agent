@@ -1,0 +1,6 @@
+interface:
+  display_name: "Pixel Art Worldbuilding"
+  short_description: "Compose layered responsive portfolio worlds"
+  default_prompt: "Use $pixel-art-worldbuilding for this portfolio project."
+policy:
+  allow_implicit_invocation: true

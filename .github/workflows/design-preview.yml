@@ -1,0 +1,105 @@
+name: New repository design previews
+on:
+  schedule:
+    - cron: '23 */6 * * *'
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: Generate new-repository previews or qualify the model on a garden sample
+        type: choice
+        options: [discover, qualify]
+        default: qualify
+  push:
+    branches: [codex/design-generation-check]
+permissions:
+  contents: read
+concurrency:
+  group: portfolio-design-previews
+  cancel-in-progress: false
+jobs:
+  design:
+    if: github.repository == 'cbertrand451/portfolio-agent'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    permissions:
+      contents: write
+    env:
+      DESIGN_OUTPUT: ${{ runner.temp }}/design-previews
+      DESIGN_WORK: ${{ runner.temp }}/design-work
+      DESIGN_PLAN: ${{ runner.temp }}/design-plan.json
+      DESIGN_MODE: ${{ github.event_name == 'push' && 'qualify' || inputs.mode || 'discover' }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install '.[artwork,frontend]'
+      - run: python -m playwright install --with-deps --only-shell chromium
+      - name: Plan new public repositories
+        if: env.DESIGN_MODE == 'discover' && github.ref == 'refs/heads/main'
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python -m portfolio_agent.design_workflow plan --output "$DESIGN_PLAN"
+      - name: Check whether inference is needed
+        id: pending
+        shell: python
+        run: |
+          import json, os
+          from pathlib import Path
+          mode = os.environ['DESIGN_MODE']
+          if mode == 'qualify':
+              needed = True
+          elif mode == 'discover' and os.environ['GITHUB_REF'] == 'refs/heads/main':
+              plan = json.loads(Path(os.environ['DESIGN_PLAN']).read_text())
+              needed = bool(plan['repositories'])
+          else:
+              raise SystemExit('Untrusted design mode or branch')
+          with open(os.environ['GITHUB_OUTPUT'], 'a') as output:
+              output.write(f"needed={str(needed).lower()}\n")
+      - name: Generate with the pinned hosted model
+        if: steps.pending.outputs.needed == 'true'
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          case "$DESIGN_MODE" in
+            qualify) python -m portfolio_agent.design_workflow qualify --hosted --output "$DESIGN_OUTPUT" --work "$DESIGN_WORK" ;;
+            discover) python -m portfolio_agent.design_workflow generate --hosted --plan "$DESIGN_PLAN" --output "$DESIGN_OUTPUT" --work "$DESIGN_WORK" ;;
+            *) exit 2 ;;
+          esac
+      - name: Verify and capture generated packages
+        if: steps.pending.outputs.needed == 'true'
+        shell: python
+        run: |
+          import os
+          from pathlib import Path
+          from portfolio_agent.design_review import validate_design
+          for package in sorted(Path(os.environ['DESIGN_OUTPUT']).iterdir()):
+              if package.is_dir():
+                  validate_design(package, package.parent / (package.name + '-checks'))
+      - name: Save reviewable previews and evidence
+        if: always() && steps.pending.outputs.needed == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: project-design-previews-${{ github.run_id }}
+          path: ${{ runner.temp }}/design-previews
+          retention-days: 14
+          if-no-files-found: warn
+      - name: Record discovery only after upload
+        if: env.DESIGN_MODE == 'discover' && github.ref == 'refs/heads/main'
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        shell: python
+        run: |
+          import json, os
+          from pathlib import Path
+          from portfolio_agent.design_workflow import DesignAutomation, acknowledge
+          from portfolio_agent.github import GitHubClient
+          plan = json.loads(Path(os.environ['DESIGN_PLAN']).read_text())
+          report = Path(os.environ['DESIGN_OUTPUT']) / 'generation-report.json'
+          drafts = json.loads(report.read_text())['drafts'] if report.exists() else []
+          policy = DesignAutomation.model_validate_json(Path('examples/design-automation.json').read_bytes())
+          acknowledge(GitHubClient.from_environment(), policy, plan, drafts, os.environ['GITHUB_RUN_ID'])

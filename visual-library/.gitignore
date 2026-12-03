@@ -1,0 +1,4 @@
+.catalog-lock
+catalog-next-*.json
+artwork/.asset-lock
+artwork/index-next-*.json

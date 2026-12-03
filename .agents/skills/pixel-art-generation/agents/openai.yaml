@@ -1,0 +1,6 @@
+interface:
+  display_name: "Pixel Art Generation"
+  short_description: "Draw transparent PNGs and pixel sprite sheets"
+  default_prompt: "Use $pixel-art-generation for this portfolio project."
+policy:
+  allow_implicit_invocation: true

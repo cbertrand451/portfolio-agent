@@ -72,6 +72,7 @@ def probe(installed, output, browser, wheel_sha256, revision):
         from portfolio_agent.frontend import package_digest, validate_frontend
         from portfolio_agent.generation import generate_preview
         from portfolio_agent.pages import build_demo, read_package
+        from portfolio_agent.pixel_examples import study_world
         from portfolio_agent.project_frontend import validate_project_scene
         from portfolio_agent.project_scenes import build_project_demo, read_project_scene
         from portfolio_agent.providers import configured_provider
@@ -259,6 +260,20 @@ def probe(installed, output, browser, wheel_sha256, revision):
                 validation = validate(path, output / (name + "-checks"))
                 outputs[name]["browser_validation"] = validation.model_dump(mode="json")
         result["packages"] = outputs
+        stage = "installed_pixel_world_resources"
+        world = output / "pixel-world"
+        build_project_demo(world, world=study_world())
+        _, world_payloads = read_project_scene(world)
+        require("assets/pixel-world.js" in world_payloads, "world_runtime_not_packaged")
+        outputs["pixel-world"] = {
+            "package_sha256": package_digest(world_payloads),
+            "file_count": len(world_payloads),
+        }
+        if browser:
+            validation = validate_project_scene(world, output / "pixel-world-checks")
+            require(len(validation.world_evidence) == 2, "world_interactions_not_qualified")
+            outputs["pixel-world"]["browser_validation"] = validation.model_dump(mode="json")
+        result["checks"].append(stage)
         result["checks"].append("installed_preview_resources")
         if browser:
             result["checks"].append("chromium_desktop_mobile_all_packages")

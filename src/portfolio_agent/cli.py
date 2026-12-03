@@ -43,6 +43,9 @@ from .pages import (
     load_layout,
     read_package,
 )
+from .pixel_drawing import PixelDrawing
+from .pixel_review import PixelEvaluation, evaluate_pixels, evaluation_template, refine_pixels
+from .pixel_world import load_world
 from .preview_server import serve
 from .project_frontend import validate_project_scene
 from .project_scenes import (
@@ -65,6 +68,7 @@ from .scheduler import Scheduler
 from .shared import GitHubSnapshotStore, SharedStateError
 from .source import GitHubAnalyzer
 from .store import SQLiteStateStore
+from .visual_memory import VisualMemory, VisualReference
 
 
 def parser() -> argparse.ArgumentParser:
@@ -75,6 +79,39 @@ def parser() -> argparse.ArgumentParser:
         "--shared", action="store_true", help="explicitly use shared state; no local fallback"
     )
     commands = root.add_subparsers(dest="command", required=True)
+    for name in (
+        "visual-memory-init",
+        "visual-memory-list",
+        "visual-memory-add",
+        "visual-memory-brief",
+    ):
+        memory = commands.add_parser(name, help="versioned pixel-art reference memory")
+        memory.add_argument("--library", type=Path, required=True)
+        if name == "visual-memory-add":
+            memory.add_argument("--file", type=Path, required=True)
+            memory.add_argument("--revision", required=True)
+            memory.add_argument("--record-user-decision", action="store_true")
+        if name == "visual-memory-brief":
+            memory.add_argument("--project", required=True)
+    template = commands.add_parser(
+        "pixel-world-template", help="print an original editable world recipe"
+    )
+    template.add_argument("--seed", type=int, default=451)
+    for name in ("pixel-evaluation-template", "pixel-evaluate"):
+        evaluation = commands.add_parser(name, help="bind visual critique to browser evidence")
+        evaluation.add_argument("directory", type=Path)
+        evaluation.add_argument("--checks", type=Path, required=True)
+        if name == "pixel-evaluate":
+            evaluation.add_argument("--file", type=Path, required=True)
+            evaluation.add_argument("--output", type=Path, required=True)
+            evaluation.add_argument("--previous", type=Path)
+    refinement = commands.add_parser(
+        "pixel-refine", help="build/capture the next bounded visual round"
+    )
+    refinement.add_argument("--evaluation", type=Path, required=True)
+    refinement.add_argument("--world", type=Path, required=True)
+    refinement.add_argument("--output", type=Path, required=True)
+    refinement.add_argument("--asset-library", type=Path)
     quality = commands.add_parser(
         "content-quality", help="inspect bounded evidence selection metrics"
     )
@@ -287,6 +324,7 @@ def parser() -> argparse.ArgumentParser:
         project_scene.add_argument("--scene-asset")
         project_scene.add_argument("--reference-assets", nargs="*", default=[])
         project_scene.add_argument("--binding-file", type=Path)
+        project_scene.add_argument("--world", type=Path, help="declarative interactive pixel world")
     for name in ("verify-project-scene", "preview-project-scene", "project-bindings-template"):
         project = commands.add_parser(name)
         project.add_argument("directory", type=Path)
@@ -317,6 +355,9 @@ def parser() -> argparse.ArgumentParser:
             art.add_argument("--prompt", required=True)
             art.add_argument("--references", nargs="*", default=[])
             art.add_argument("--style-brief", type=Path)
+            art.add_argument(
+                "--recipe", type=Path, help="free declarative renderer instead of mock"
+            )
     scene_check = commands.add_parser("validate-scene", help="check scene interactions in Chromium")
     scene_check.add_argument("directory", type=Path)
     scene_check.add_argument("--output", type=Path, required=True)
@@ -434,6 +475,43 @@ def main(argv: list[str] | None = None) -> int:
     configure_logging()
     try:
         config = AgentConfig.load(args.config)
+        if args.command in {"pixel-evaluation-template", "pixel-evaluate", "pixel-refine"}:
+            if args.shared or args.state is not None:
+                raise ValueError("pixel evaluation does not use task state")
+            if args.command == "pixel-evaluation-template":
+                result = evaluation_template(args.directory, args.checks)
+            elif args.command == "pixel-evaluate":
+                evaluation = PixelEvaluation.model_validate_json(_bounded_feedback_file(args.file))
+                result = evaluate_pixels(
+                    args.directory, args.checks, evaluation, args.output, args.previous
+                ).model_dump(mode="json")
+            else:
+                result = refine_pixels(args.evaluation, args.world, args.output, args.asset_library)
+            print(json.dumps(result, indent=2))
+            return 0
+        if args.command.startswith("visual-memory-") or args.command == "pixel-world-template":
+            if args.shared or args.state is not None:
+                raise ValueError("visual libraries do not use task state")
+            if args.command == "pixel-world-template":
+                from .pixel_examples import study_world
+
+                result = study_world(args.seed).model_dump(mode="json")
+            else:
+                memory = VisualMemory(args.library)
+                if args.command == "visual-memory-init":
+                    catalog = memory.initialize()
+                elif args.command == "visual-memory-add":
+                    item = VisualReference.model_validate_json(_bounded_feedback_file(args.file))
+                    catalog = memory.append(item, args.revision, decision=args.record_user_decision)
+                elif args.command == "visual-memory-brief":
+                    result = memory.brief(args.project)
+                    print(json.dumps(result, indent=2))
+                    return 0
+                else:
+                    catalog = memory.read()
+                result = {**catalog.model_dump(mode="json"), "revision": catalog.revision}
+            print(json.dumps(result, indent=2))
+            return 0
         if args.command in {"card-demo", "verify-card", "preview-card", "validate-card"}:
             if args.shared or args.state is not None:
                 raise ValueError("standalone card previews do not use task state")
@@ -481,6 +559,7 @@ def main(argv: list[str] | None = None) -> int:
                     bindings=load_project_bindings(args.binding_file)
                     if args.binding_file
                     else None,
+                    world=load_world(args.world) if args.world else None,
                 )
             elif args.command == "validate-project-scene":
                 result = validate_project_scene(args.directory, args.output).model_dump(mode="json")
@@ -529,6 +608,11 @@ def main(argv: list[str] | None = None) -> int:
                     style_brief=(
                         StyleBrief.model_validate_json(_bounded_feedback_file(args.style_brief))
                         if args.style_brief
+                        else None
+                    ),
+                    drawing=(
+                        PixelDrawing.model_validate_json(_bounded_feedback_file(args.recipe))
+                        if args.recipe
                         else None
                     ),
                 ).model_dump(mode="json")
@@ -997,6 +1081,7 @@ def main(argv: list[str] | None = None) -> int:
                 scene_asset=args.scene_asset,
                 references=args.reference_assets,
                 bindings=load_project_bindings(args.binding_file) if args.binding_file else None,
+                world=load_world(args.world) if args.world else None,
             )
             print(json.dumps(result, indent=2))
             return 0

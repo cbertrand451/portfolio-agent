@@ -57,7 +57,7 @@ jobs:
       - name: Run real Chromium regression tests
         env:
           PORTFOLIO_BROWSER_TESTS: '1'
-        run: pytest tests/test_frontend_browser.py -q
+        run: pytest tests/test_frontend_browser.py tests/test_pixel_world.py -q
       - name: Save desktop and mobile review evidence
         shell: bash
         run: |
@@ -75,6 +75,9 @@ jobs:
           python -m portfolio_agent artwork-generate --library .portfolio-agent/artwork-fixtures --project demo/workshop --key title --role hero_title --prompt "Synthetic pixel title placeholder" --references reference
           python -m portfolio_agent scene-demo --asset-library .portfolio-agent/artwork-fixtures --output .portfolio-agent/browser-previews/custom-title
           python -m portfolio_agent validate-scene .portfolio-agent/browser-previews/custom-title --output .portfolio-agent/browser-checks/custom-title
+          python -m portfolio_agent pixel-world-template > .portfolio-agent/world.json
+          python -m portfolio_agent project-scene-demo --world .portfolio-agent/world.json --output .portfolio-agent/browser-previews/pixel-world
+          python -m portfolio_agent validate-project-scene .portfolio-agent/browser-previews/pixel-world --output .portfolio-agent/browser-checks/pixel-world
       - name: Qualify the installed wheel and its packaged resources
         shell: bash
         run: |

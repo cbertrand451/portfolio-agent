@@ -27,6 +27,7 @@ from .pages import (
     read_package,
 )
 from .pixel_letters import pixel_title_svg
+from .pixel_world import PixelWorld, enhance_html, world_csp, world_payloads, world_styles
 from .preview_server import snapshot_server
 from .project_art import project_svg
 from .project_direction import (
@@ -73,14 +74,17 @@ COMPOSITIONS = {
 
 
 class ProjectScene(Record):
-    contract: Literal["pixel-project-scene-v1"] = "pixel-project-scene-v1"
+    contract: Literal["pixel-project-scene-v1", "pixel-project-scene-v2"] = "pixel-project-scene-v1"
     source: CaseStudyPage
     direction: ProjectDirection
     artwork: ActiveArtwork
     bindings: ProjectBindings | None = None
+    world: PixelWorld | None = None
 
     @model_validator(mode="after")
     def coherent(self):
+        if (self.contract == "pixel-project-scene-v2") != (self.world is not None):
+            raise ValueError("world requires version 2")
         if (
             self.direction != propose_direction(self.source)
             or self.artwork.project != self.source.draft.source.repository
@@ -91,12 +95,14 @@ class ProjectScene(Record):
 
 
 class ProjectSceneManifest(Record):
-    contract: Literal["pixel-project-preview-v1"] = "pixel-project-preview-v1"
+    contract: Literal["pixel-project-preview-v1", "pixel-project-preview-v2"] = (
+        "pixel-project-preview-v1"
+    )
     status: Literal["unreviewed_project_scene"] = "unreviewed_project_scene"
     origin: Literal["approved_generation", "synthetic_demo"]
     publication_authorized: Literal[False] = False
     files: tuple[PreviewFile, ...] = Field(
-        min_length=len(PROJECT_FILES), max_length=len(PROJECT_FILES) + 10
+        min_length=len(PROJECT_FILES), max_length=len(PROJECT_FILES) + 24
     )
 
 
@@ -149,7 +155,7 @@ def render_project(model):
         else page.draft.source.repository.split("/", 1)[1]
     )
     values = {
-        "CSP": html.escape(SCENE_CSP, quote=True),
+        "CSP": html.escape(world_csp() if model.world else SCENE_CSP, quote=True),
         "REPOSITORY": html.escape(page.draft.source.repository),
         "TITLE": html.escape(title),
         "COMPOSITION": direction.composition,
@@ -179,7 +185,8 @@ def render_project(model):
     template = (
         files("portfolio_agent").joinpath("page_assets/project.html").read_text(encoding="utf-8")
     )
-    return re.sub(r"__([A-Z_]+)__", lambda match: values[match[1]], template).encode()
+    document = re.sub(r"__([A-Z_]+)__", lambda match: values[match[1]], template).encode()
+    return enhance_html(document, model.world) if model.world else document
 
 
 def project_styles(model, tokens):
@@ -192,6 +199,7 @@ def project_styles(model, tokens):
         scene_styles(tokens)
         + files("portfolio_agent").joinpath("page_assets/project.css").read_bytes()
         + geometry.encode()
+        + (world_styles(model.world) if model.world else b"")
     )
 
 
@@ -204,9 +212,16 @@ def _build_project(
     scene_asset=None,
     references=(),
     bindings=None,
+    world=None,
 ):
     page = CaseStudyPage.model_validate_json(reader_payloads["page.json"])
     direction, tokens = propose_direction(page), WorldTokens()
+    if world:
+        references = tuple(
+            dict.fromkeys(
+                (*references, *(layer.asset_id for layer in world.layers if layer.asset_id))
+            )
+        )
     artwork, images = resolve_artwork(
         library,
         project=page.draft.source.repository,
@@ -214,7 +229,14 @@ def _build_project(
         scene_asset=scene_asset,
         references=references,
     )
-    model = ProjectScene(source=page, direction=direction, artwork=artwork, bindings=bindings)
+    model = ProjectScene(
+        contract="pixel-project-scene-v2" if world else "pixel-project-scene-v1",
+        source=page,
+        direction=direction,
+        artwork=artwork,
+        bindings=bindings,
+        world=world,
+    )
     title = (
         artwork.hero_title.alt_text
         if artwork.hero_title
@@ -239,7 +261,10 @@ def _build_project(
         **images,
         **{f"reader/{name}": value for name, value in reader_payloads.items()},
     }
+    if world:
+        payloads.update(world_payloads(world, artwork, images))
     manifest = ProjectSceneManifest(
+        contract="pixel-project-preview-v2" if world else "pixel-project-preview-v1",
         origin=page.origin,
         files=tuple(
             PreviewFile(path=name, size=len(data), sha256=hashlib.sha256(data).hexdigest())
@@ -247,6 +272,8 @@ def _build_project(
         ),
     )
     payloads["manifest.json"] = manifest.model_dump_json(indent=2).encode()
+    if any(len(value) > 1024 * 1024 for value in payloads.values()):
+        raise PageError("project_scene_file_too_large")
     if sum(map(len, payloads.values())) > MAX_SCENE_BYTES:
         raise PageError("project_scene_too_large")
     output = output.absolute()
@@ -301,6 +328,12 @@ def read_project_scene(directory):
         expected = set(PROJECT_FILES) | {
             "assets/" + record.filename for record in model.artwork.records()
         }
+        if model.world:
+            expected |= {"world.json", "assets/pixel-world.js"} | {
+                f"assets/world-{layer.key}.png" for layer in model.world.layers
+            }
+        if (manifest.contract == "pixel-project-preview-v2") != (model.world is not None):
+            raise PageError("project_world_contract_mismatch")
         paths = [item.path for item in manifest.files]
         if len(paths) != len(set(paths)) or set(paths) != expected:
             raise PageError("project_invalid_manifest")
@@ -338,6 +371,10 @@ def read_project_scene(directory):
                 or inspect_image(data) != (record.format, record.width, record.height)
             ):
                 raise PageError("project_artwork_integrity_mismatch")
+        if model.world:
+            expected_world = world_payloads(model.world, model.artwork, payloads)
+            if any(payloads[name] != value for name, value in expected_world.items()):
+                raise PageError("project_world_canonical_mismatch")
         return manifest, payloads
     except (OSError, ValueError, RecursionError):
         raise PageError("project_invalid_package") from None
@@ -358,7 +395,9 @@ def project_bindings_template(directory):
 
 
 def project_scene_server(directory, port=8769):
-    return snapshot_server(read_project_scene(directory)[1], port, csp=SCENE_CSP)
+    _, payloads = read_project_scene(directory)
+    scene = ProjectScene.model_validate_json(payloads["project.json"])
+    return snapshot_server(payloads, port, csp=world_csp() if scene.world else SCENE_CSP)
 
 
 def serve_project_scene(directory, port=8769):

@@ -1,0 +1,6 @@
+interface:
+  display_name: "Pixel Art Direction"
+  short_description: "Define cohesive portfolio pixel-art briefs"
+  default_prompt: "Use $pixel-art-direction for this portfolio project."
+policy:
+  allow_implicit_invocation: true

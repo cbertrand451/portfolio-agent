@@ -66,8 +66,15 @@ def require_runner(mode):
         or platform.system() != "Linux"
         or platform.machine() != "x86_64"
         or not ref.startswith("refs/heads/")
-        or event not in {"workflow_dispatch", "push"}
-        or (event == "push" and (mode != "benchmark" or ref != VALIDATION_REF))
+        or event not in {"workflow_dispatch", "push", "schedule"}
+        or (
+            event == "push"
+            and not (
+                (mode == "benchmark" and ref == VALIDATION_REF)
+                or (mode == "design_qualify" and ref == "refs/heads/codex/design-generation-check")
+            )
+        )
+        or (event == "schedule" and not (mode == "design_generate" and ref == "refs/heads/main"))
     ):
         raise HostedError("hosted_requires_trusted_ubuntu_runner")
     directory = Path(os.environ.get("RUNNER_TEMP", "")).resolve(strict=True)
