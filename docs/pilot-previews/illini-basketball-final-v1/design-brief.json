@@ -1,0 +1,42 @@
+{
+  "status": "unreviewed visual proposal",
+  "subject": [
+    "UIUC",
+    "Illinois basketball"
+  ],
+  "experience": "An immersive arena cover followed by a dribbling-player path through an illustrated data story.",
+  "source_repository": "cbertrand451/illini-basketball-dashboard",
+  "source_revision": "57ac4bf8d470699b46ad964e75baedcd0519608c",
+  "palette_evidence": {
+    "path": "colors/theme.json",
+    "primary": "#FF5F05",
+    "secondary": "#13294b",
+    "success": "#1d58a7",
+    "warning": "#FCB316",
+    "muted": "#707372"
+  },
+  "source_policy": "Read only. The dashboard repository is unchanged.",
+  "typography": {
+    "font": "Pixelify Sans",
+    "source": "https://raw.githubusercontent.com/google/fonts/main/ofl/pixelifysans/PixelifySans%5Bwght%5D.ttf",
+    "license": "assets/OFL.txt",
+    "sha256": "9ba86cd010a4de309d263ceff8e8044092c9db7efda869620cb9ff1c4389e8a5"
+  },
+  "title": "Previous title geometry retained; recolored with Illini material ramps.",
+  "motion": [
+    "4-frame dribble",
+    "scroll-follow player",
+    "moving source sheets",
+    "recordbook glint",
+    "banner sway",
+    "court lights",
+    "map pulse",
+    "interactive profile cards"
+  ],
+  "accessibility": "Semantic text; keyboard and touch buttons; pause and system reduced motion; no required game controls.",
+  "new_copy": "Chapter headings, bridges and calls to action are proposed; exact previously approved wording is separately retained.",
+  "not_real_data": "No invented player statistics; map pins and generic jerseys are illustrative.",
+  "canonical_publication_package": false,
+  "design_approved": false,
+  "publication_authorized": false
+}
