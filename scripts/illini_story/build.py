@@ -226,7 +226,7 @@ def build(out):
 <a class="skip" href="#main">Skip to the story</a><button id="motion" class="motion-control" aria-pressed="false">Ⅱ Pause motion</button>
 <main id="main"><section class="hero" aria-labelledby="title"><img class="arena" src="assets/arena.png" alt="Original pixel illustration of an orange-and-navy Illinois basketball arena, with a campus skyline, crowd, hardwood court and basket." width="512" height="320"><div class="hero-shade" aria-hidden="true"></div><div class="beam one" aria-hidden="true"></div><div class="beam two" aria-hidden="true"></div>
 <div class="hero-tools"><button id="lights" aria-pressed="true">Court lights: on</button></div><div class="hero-flag left" aria-hidden="true">I</div><div class="hero-flag right" aria-hidden="true">I</div><i class="star s1" aria-hidden="true"></i><i class="star s2" aria-hidden="true"></i><i class="star s3" aria-hidden="true"></i>
-<div class="hero-title"><p class="ticket">UIUC / FIGHTING ILLINI / BASKETBALL</p><h1 id="title" class="sr">{e(copy["title"])}</h1><img class="title-art" src="assets/title.svg" alt="" aria-hidden="true" width="150" height="80"></div><div class="hero-player sprite" aria-hidden="true"></div>
+<div class="hero-title"><h1 id="title" class="sr">{e(copy["title"])}</h1><img class="title-art" src="assets/title.svg" alt="" aria-hidden="true" width="150" height="80"><p class="ticket">By Colin Bertrand</p></div><div class="hero-player sprite" aria-hidden="true"></div>
 <div class="hero-bottom"><a class="pixel-button" href="#journey-start">Follow the bounce <span aria-hidden="true">↓</span></a><p class="hero-caption">From the athletics archive to a closer look at the game.</p></div></section>
 <section class="journey-intro" id="journey-start"><p class="eyebrow">EVERY RECORD HAS A STORY</p><h2>Illinois basketball.<br>A different way to see it.</h2><p>{e(copy["intro"])}</p></section>
 <div class="journey"><svg class="court-route" aria-hidden="true"><path class="route-line"></path><path class="route-dashes"></path></svg><div class="route-player sprite" aria-hidden="true"></div>
@@ -238,7 +238,6 @@ def build(out):
 </div><section class="end-court"><p class="eyebrow">YOUR TURN ON THE COURT</p><h2>Which part of Illinois basketball<br>will you explore first?</h2><div class="cta-row" style-placeholder="unused"><a class="pixel-button" href="https://illini-basketball.streamlit.app">Explore the dashboard ↗</a><a class="pixel-button secondary" href="https://github.com/cbertrand451/Illini-Basketball-Dashboard">See the source ↗</a></div><a class="card-link" href="card.html">See this project’s collectible card →</a><p class="fine">Illinois basketball. Built for exploration.</p></section>
 </main><footer class="local-note">Local visual proposal · not published · new story copy awaiting review</footer></body></html>"""
     page = page.replace(' style-placeholder="unused"', "")
-    page = page.replace("UIUC / FIGHTING ILLINI / BASKETBALL</p>", "by Colin Bertrand</p>")
     page = page.replace(
         f"{e(copy['intro'])}</p></section>",
         f'{e(copy["intro"])}</p><a class="pixel-button early-app" href="https://illini-basketball.streamlit.app">Open the live dashboard ↗</a></section>',

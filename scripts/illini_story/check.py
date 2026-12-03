@@ -55,7 +55,10 @@ def check(base, study, output):
             page.locator("img").evaluate_all("(images)=>Promise.all(images.map(i=>i.decode()))")
             assert page.evaluate('document.fonts.check("20px Pixel")')
             assert page.locator("h1").count() == 1
-            assert page.locator(".hero-title .ticket").inner_text() == "by Colin Bertrand"
+            assert page.locator(".hero-title .ticket").inner_text() == "By Colin Bertrand"
+            title_box = page.locator(".hero-title .title-art").bounding_box()
+            byline_box = page.locator(".hero-title .ticket").bounding_box()
+            assert byline_box["y"] >= title_box["y"] + title_box["height"]
             early_app = page.locator("#journey-start .early-app")
             assert early_app.get_attribute("href") == "https://illini-basketball.streamlit.app"
             early_box = early_app.bounding_box()
