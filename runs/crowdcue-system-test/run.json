@@ -77,10 +77,12 @@
     "coordinator_validation": {
       "source_review_comment": "https://github.com/cbertrand451/portfolio-agent/pull/3#issuecomment-7419069600",
       "adapter_commit": "de7287612283191c2bd824ad1a8b6b12774e2170",
-      "targeted_tests_passed": 31,
+      "targeted_tests_passed": 34,
       "ruff_lint": "passed",
       "ruff_format": "passed",
-      "live_human_approval_observed": false
+      "live_human_approval_observed": false,
+      "full_suite_passed": 1049,
+      "full_suite_skipped": 32
     }
   }
 }

@@ -112,16 +112,21 @@ Perform this one bounded implementation stage, then checkpoint for human review:
 
 ## Live source-content approval handler
 
-For a new top-level comment whose body begins `/portfolio`, use this handler;
+For a new top-level comment whose body, after stripping surrounding ASCII
+spaces/tabs/line breaks, begins `/portfolio`, use this handler;
 never interpret an acknowledgment/review post as approval. Only the exact standalone
-command accepted by `portfolio_agent.phone_review` is valid. No prose or fences.
+command accepted by `portfolio_agent.phone_review` is valid. Surrounding ASCII
+whitespace from phone copying is allowed; prose, fences and multiple commands are
+rejected. The receipt fingerprint preserves the original untrimmed comment.
 
 1. Through connected GitHub `fetch_pr`, refetch PR #3 AND its actual comment by
    event comment ID. Verify repository, current head branch, author and unchanged
    body/timestamps against a second connected read immediately before persistence.
    Never create a human comment or trust event actor fields as authentication.
-   Save the normalized `pull_request` object as pr.json, the matching comment as
-   comment.json and supplied webhook event as event.json in temporary scratch.
+   Normalize authoritative live values using `02-phone-review/INPUT_CONTRACT.md`
+   into pr.json, comment.json and event.json in temporary scratch. Unwrap connector
+   responses and map actual provider fields; never pass an MCP wrapper or raw
+   webhook envelope as though it already matched the validator contract.
    These files are transport snapshots, NOT authentication. The trusted coordinator
    must perform those connected reads in this run before executing the validator.
 2. Prepare an isolated control checkout at that freshly observed head H using

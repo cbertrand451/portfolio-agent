@@ -68,7 +68,11 @@ def evaluate(*, pr, comment, event, run, evidence_bytes, review, receipts):
     require(isinstance(created, str) and bool(created), "missing timestamp")
     require(created == comment.get("updated_at"), "edited comment")
     body = comment.get("body")
-    match = COMMAND.fullmatch(body) if isinstance(body, str) else None
+    match = (
+        COMMAND.fullmatch(body.strip(" \t\r\n"))
+        if isinstance(body, str) and len(body) <= 4096
+        else None
+    )
     require(match is not None, "command must be exact standalone source-content approval")
     digest = hashlib.sha256(evidence_bytes).hexdigest()
     require(match[1] == digest, "command does not match artifact bytes")

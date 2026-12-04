@@ -1,0 +1,31 @@
+{
+  "contract": "portfolio-stage-checkpoint-v1",
+  "role": "portfolio_coordinator",
+  "saved_at": "2026-12-04T17:43:20.023698+00:00",
+  "source_commit": "6a1ed0c06bf3e5a80c97d79c25c7ac93c50283bd",
+  "reviewed_worker_commit": "de7287612283191c2bd824ad1a8b6b12774e2170",
+  "input_sha256": {
+    "src/portfolio_agent/phone_review.py": "af824c0dbcdffc613422818e72a9f24e51d7a290e8b6c91c5651fa8d5f6d3427",
+    "tests/test_phone_review.py": "be493729fb06992cba38a433817f5d19c15c88d95c853ed78e489e963448410e",
+    "runs/crowdcue-system-test/01-source/repository-evidence.json": "88eba40748e9f36a9c21cccd3d46c327ede7180ce2136d39ba8b10d38007ff7d"
+  },
+  "verification": {
+    "phone_review_tests_passed": 34,
+    "full_suite_passed": 1049,
+    "full_suite_skipped": 32,
+    "ruff_lint": "passed",
+    "ruff_format": "passed",
+    "diff_check": "passed"
+  },
+  "changes": [
+    "Allow ASCII copy/paste padding while preserving original comment fingerprints",
+    "Bound approval body size",
+    "Document normalization of authoritative live GitHub fields",
+    "Route verified human source approval through independent receipt review and real serialized direction planning"
+  ],
+  "source_content_approved": false,
+  "publication_authorized": false,
+  "live_human_approval_observed": false,
+  "required_human_gate": "source_content on GitHub PR #3",
+  "next": "User reviews source facts and posts exact approval command on PR #3 from phone. Saved event task validates, records receipt atomically and independently checks it before the next real direction review."
+}

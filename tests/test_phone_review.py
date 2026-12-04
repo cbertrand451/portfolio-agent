@@ -116,9 +116,25 @@ def test_fail_closed_context(packet, section, key, value):
         evaluate(**packet)
 
 
-@pytest.mark.parametrize("wrapper", ["{}\n", " {}", "```\n{}\n```", "Please {}", "{} thanks"])
+@pytest.mark.parametrize(
+    "wrapper", ["```\n{}\n```", "Please {}", "{} thanks", "{}\n/portfolio status", "\u00a0{}"]
+)
 def test_exact_command_only(packet, wrapper):
     packet["comment"]["body"] = wrapper.format(packet["comment"]["body"])
+    with pytest.raises(ReviewError):
+        evaluate(**packet)
+
+
+@pytest.mark.parametrize("padding", ["\n", " \t\r\n"])
+def test_phone_copy_whitespace_is_allowed_without_normalizing_receipt(packet, padding):
+    packet["comment"]["body"] = padding + packet["comment"]["body"] + padding
+    result = evaluate(**packet)
+    assert result["status"] == "pending_commit"
+    assert result["receipt"]["raw_comment"]["body"] == packet["comment"]["body"]
+
+
+def test_oversized_phone_comment_fails(packet):
+    packet["comment"]["body"] += " " * 4096
     with pytest.raises(ReviewError):
         evaluate(**packet)
 
