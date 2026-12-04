@@ -2,8 +2,10 @@
 
 The real GitHub-to-Work event bridge is now verified: a fresh PR comment started a
 recorded task run and produced a challenge-matching reply on the PR. This proves
-event delivery and reply, not Cloud code execution, separate-agent access, phone
-approval intake, site generation or deployment. Those stages remain pending.
+event delivery and reply. Hosted shell, real separate-agent access and isolated
+control-checkout implementation have also been observed. The phone source-review
+handler is implemented and tested; its first real human approval, creative site
+generation and deployment are still pending.
 
 - [Fresh event request](https://github.com/cbertrand451/portfolio-agent/pull/3#issuecomment-7418768371)
 - [Actual task reply](https://github.com/cbertrand451/portfolio-agent/pull/3#issuecomment-7418785934)
@@ -56,3 +58,14 @@ advances the run from a phone, actual project HTML/assets are generated and test
 and separately authorized deployment produces the intended live site. Source,
 artifact, review, task and deployment links must be recorded. Current `run.json`
 tracks what has actually been observed; declarations are not enforcement.
+
+## Current human review
+
+The [source-content review is ready on PR #3](https://github.com/cbertrand451/portfolio-agent/pull/3#issuecomment-7419069600).
+The independent coordinator reran all 31 adapter tests and lint/format checks.
+No source approval has been posted or synthesized by an agent.
+
+A real exact approval comment triggers validation and an atomic source receipt,
+then independent verification and separately serialized creative planning in the
+same event task. Direction/wording approval is the next phone review. Other human
+gates remain separate; site generation and publication are not yet complete.

@@ -19,7 +19,7 @@
   "event_bridge_verified": true,
   "automatic_dispatch_enabled": false,
   "handshake_marker": "CROWDCUE_EVENT_ACK_20261204",
-  "next": "Wait for exact source-content approval command on PR #3; connected-refetch and validate with phone_review, atomically persist receipt/run via branch CAS, then stop for independent observation of live intake. No creative generation or publication.",
+  "next": "Wait for a real source-content approval on PR #3. The event task validates and atomically records it, then an independent reviewer observes the live receipt before real serialized direction planners prepare the next phone review. No visual or publication approval is implied.",
   "boundaries": [
     "source repos read-only",
     "signed-in Codex only; no API keys or paid fallback",
@@ -73,6 +73,14 @@
     "review_path": "runs/crowdcue-system-test/02-phone-review/review-v1.json",
     "receipts_directory": "runs/crowdcue-system-test/02-phone-review/receipts",
     "adapter": "src/portfolio_agent/phone_review.py",
-    "live_human_approval_observed": false
+    "live_human_approval_observed": false,
+    "coordinator_validation": {
+      "source_review_comment": "https://github.com/cbertrand451/portfolio-agent/pull/3#issuecomment-7419069600",
+      "adapter_commit": "de7287612283191c2bd824ad1a8b6b12774e2170",
+      "targeted_tests_passed": 31,
+      "ruff_lint": "passed",
+      "ruff_format": "passed",
+      "live_human_approval_observed": false
+    }
   }
 }
