@@ -11,12 +11,11 @@ to generate the full site, purchase services, or publish anything.
 >
 > Use signed-in ChatGPT Codex access only. No API keys, paid fallback, external AI
 > APIs, paid runners, credit purchases, account upgrades, paid resets, billing
-> changes or automatic promotional-reset redemption. The operator confirmed auto
-> reload off; recheck if that has changed. Read actual fresh usage and credit
-> observations from the host before delegating. If those tools are unavailable,
-> if any applicable window is at least 80% used, or if credit balance/reload/auth
-> status is unknown or unsuitable, checkpoint and stop. A project JSON instruction
-> is not a billing cap; do not invent a zero-cost guarantee.
+> changes or automatic promotional-reset redemption. Accept operator confirmation
+> that credit balance is zero and automatic reload is off; do not change settings.
+> Host usage/billing tools, usage percentages and snapshot freshness are not
+> prerequisites. If Codex reports an allowance or provider limit, checkpoint and
+> stop without paid fallback. These instructions are not an account billing cap.
 >
 > Verify that the task is actually executing in the cloud and that a real separate
 > agent context can be spawned. Follow the one-specialist-at-a-time policy. Invoke
@@ -29,7 +28,9 @@ to generate the full site, purchase services, or publish anything.
 > Verify Python and existing Pillow/Playwright access without downloading models,
 > enabling paid services, or installing unrequested global tools. Check whether
 > cloud browser/screenshot tools are available. Use a synthetic local fixture for
-> any minimal preview test and label it as such. Existing source repos are read-only.
+> any minimal preview test and label it as such. Upstream project source repos,
+> including the basketball dashboard, are read-only. Authorized maintenance of
+> portfolio-agent policy and tests is separate.
 >
 > Save a sanitized preflight checkpoint: exact source commit, verified cloud and
 > delegation capabilities, effective concurrency, selected inherited model,

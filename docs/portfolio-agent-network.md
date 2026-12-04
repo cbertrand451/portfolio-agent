@@ -1,4 +1,4 @@
-# Portfolio agent network and included-allowance operation
+# Portfolio agent network and signed-in operation
 
 This is the agreed implementation direction: a coordinator delegates to separate
 specialist agents on signed-in Codex Cloud, while GitHub stores reviewed work and
@@ -12,13 +12,13 @@ read-only boundaries remain intact.
 
 ## Defined agents and handoffs
 
-The ten separate definitions are in `.codex/agents/*.toml`; the routing and usage
+The ten separate definitions are in `.codex/agents/*.toml`; the routing and execution
 policy is `.agents/portfolio-network.json`. They inherit the selected parent model.
 No separate model installation or API subscription is needed for each agent.
 
 | Agent | Owns | Durable output |
 | --- | --- | --- |
-| portfolio_coordinator | Scope, source revision, dispatch, allowance checks, checkpoints and approval gates | run-checkpoint.json |
+| portfolio_coordinator | Scope, source revision, dispatch, execution checks, checkpoints and approval gates | run-checkpoint.json |
 | repo_analyst | Pinned source understanding, real subject, data creation, technology, theme files and factual evidence | repository-evidence.json |
 | creative_planner | Unspecified creative decisions, concept, mood, visitor goals and original ideas | creative-brief.json |
 | visual_director | Source-derived colors or justified palette, theme, fine pixel scale, fonts, material ramps and lighting | visual-system.json |
@@ -31,7 +31,7 @@ No separate model installation or API subscription is needed for each agent.
 
 ```mermaid
 flowchart TD
-    C[Coordinator and allowance check] --> R[Repository analyst]
+    C[Coordinator and execution check] --> R[Repository analyst]
     R --> P[Creative planner]
     P --> V[Visual director]
     V --> E[Experience architect]
@@ -88,37 +88,27 @@ Standard speed and the selected inherited model are the default. Image tools are
 optional only if their access and included-allowance billing are verified first.
 Do not redeem promotional resets without the user's specific instruction.
 
-Account-level controls are essential. OpenAI documents that existing credit
-balances can be consumed after the included allowance is exhausted, that reload
-can buy more credits, and that an instruction alone does not create a billing
-approval screen. The user confirmed automatic reload is off in this session, and
-the usage tool reported no usage credits. Do not change those settings. Stop new
-work if a later check finds a credit balance or unverified reload status.
+Account-level controls remain essential. Existing credit balances may be consumed
+when included allowance is exhausted; disabling automatic reload prevents new
+reload purchases, not spending existing credits. Accept operator confirmation
+that credit balance is zero and automatic reload is off. Do not change those
+settings. No host usage or billing tool is required to start a bounded stage.
 [Official credit behavior](https://help.openai.com/en/articles/12642688-using-credits-for-flexible-usage-in-chatgpt-personal-plans)
 
-All agents share account allowance with other eligible usage. A network does not
-multiply the allowance, and delegation can consume more tokens. Before each new
-specialist, read the real host usage tool and check every applicable usage window.
-Stop scheduling at 80% used (20% reserve), on stale/unknown data, on provider limits,
-or when the next stage cannot be reasonably bounded. Checkpoint and report
-`waiting_for_allowance`; resume only after a fresh usable allowance check.
-Do not convert that state into project completion, launch another account, or
-fall back to a billed provider.
+All agents share account allowance. There is no project usage-percentage threshold,
+fresh-snapshot requirement or mandatory usage-tool check. If Codex reports an
+allowance or provider limit, checkpoint and stop. Resume through ordinary signed-in
+access when available; do not buy credits, launch another account or switch to a
+billed provider. This policy does not activate an unattended retry loop.
 [Official subagent behavior](https://learn.chatgpt.com/docs/agent-configuration/subagents)
 
-`python -m portfolio_agent.network_preflight SNAPSHOT.json` is a conservative,
-offline scheduling check. A real coordinator supplies fresh observations and
-operator-confirmed account settings. It rejects stale/unknown usage, credit
-fallback exposure, low reserve, incorrect branch, missing cloud delegation or an
-already active specialist. It makes no model calls, launches no agents and changes
-no billing settings. A supplied JSON snapshot is not an authentication attestation.
-
-**This checker is not an account billing cap.** Other chats can change shared
-usage, estimates are imperfect, and an active turn may consume more than expected.
-The reserve is a precaution, not a guarantee of stopping at an exact percentage.
-The no-extra-spend boundary depends on signed-in access, no paid fallback, and the
-account's credit/purchase controls. If credits or automatic purchases are enabled
-later, this setup cannot promise included-only usage until revalidated.
+`python -m portfolio_agent.network_preflight SNAPSHOT.json` is an offline execution
+check. The coordinator supplies cloud/delegation evidence and operator-confirmed
+account settings. It checks signed-in access, zero credits, reload off, the source
+branch and specialist serialization. Usage percentages and observation timestamps
+are optional and do not affect its decision. It makes no model calls, launches no
+agents and changes no billing settings. A supplied JSON snapshot is not an
+authentication attestation or an account billing cap.
 
 ## Codex connection and deployment status
 
@@ -148,18 +138,19 @@ Use [codex-cloud-bootstrap.md](codex-cloud-bootstrap.md) as the launch instructi
 for that connection preflight. It first checks capabilities and reports readiness;
 it does not start a website-generation run. A manual signed-in task is the initial
 connection. Automatic repo-event dispatch is a later integration that needs a
-supported subscription-authenticated mechanism and end-to-end usage checks; do
+supported subscription-authenticated mechanism and end-to-end connection checks; do
 not silently replace it with a paid API pipeline.
 [Cloud setup documentation](https://learn.chatgpt.com/docs/environments/cloud-environments)
 
 ## Implemented versus pending
 
 Implemented here: role definitions, explicit handoff policy, local concurrency
-default, offline usage-preflight checker and tests, durable architecture and cloud
+default, offline execution-preflight checker and tests, durable architecture and cloud
 bootstrap instructions. A separate agent reviewed the plan's authority boundaries.
 
-Still pending: a small signed-in cloud preflight proving the develop checkout,
-fresh usage observation, actual specialist delegation, component preview tooling
-and checkpoint/resume path. Its result must be observed before marking
-`cloud_preflight_verified` or enabling any unattended dispatcher. No production
-generation, new image tool, model switch or publication is claimed by these files.
+The manual connection evidence and remaining limitations are recorded in
+[codex-cloud-connection-report.md](codex-cloud-connection-report.md). Real specialist
+delegation and local synthetic screenshot capture were observed. Hosted preview
+access and automatic repo-event dispatch remain unverified; this change leaves
+`cloud_preflight_verified` and `automatic_dispatch_enabled` false. No production
+generation, model switch or publication is activated.

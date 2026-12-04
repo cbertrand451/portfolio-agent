@@ -8,7 +8,7 @@ Use the separate project agents in `.codex/agents/` where the client supports
 custom agents. In cloud sessions, verify real delegation and the effective
 controls first; the local TOML defaults are not proof of cloud enforcement.
 Keep specialists separate, serialize them, inherit the chosen parent model,
-and checkpoint before human-review or allowance waits. Never start paid fallback
+and checkpoint before human-review or provider-limit waits. Never start paid fallback
 inference or alter billing settings. Ordinary repository maintenance does not
 automatically launch the network. Defining these agents does not activate cloud
 generation, scheduled dispatch or publication.
