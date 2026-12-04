@@ -1,0 +1,44 @@
+{
+  "contract": "project-design-browser-review-v1",
+  "status": "passed",
+  "receipt_sha256": "92fe1298a61d6cf05b7c6812b8a388e8c92c642c030ed08b9431d59da85fc1f3",
+  "layout": "trail",
+  "provider": {
+    "name": "ollama",
+    "contract": "ollama-structured-selection-v1",
+    "kind": "local_model",
+    "model": "qwen2.5:1.5b"
+  },
+  "checks": [
+    "font",
+    "responsive_no_overflow",
+    "keyboard_and_touch",
+    "reveal_notes",
+    "pause",
+    "reduced_motion",
+    "card_navigation",
+    "local_assets_only"
+  ],
+  "screenshots": [
+    {
+      "path": "page-1280.png",
+      "sha256": "6edacb4efadc79bf8c84db123266796339712a12083b779518f9d27e120f246c"
+    },
+    {
+      "path": "card-1280.png",
+      "sha256": "9dc92d07ff1386abf717775e1352b871b3d82b2722684d19d220270ee95c1e8f"
+    },
+    {
+      "path": "page-390.png",
+      "sha256": "1c34501b860d31fd8055c3ecf35cee357991fac2e802c90effdd62fea89456b4"
+    },
+    {
+      "path": "card-390.png",
+      "sha256": "a195081e0a79e45b6fd1522f9cb904fcdc626722aa1599168448276d75e71293"
+    }
+  ],
+  "artistic_quality": "requires_human_review",
+  "content_review_required": true,
+  "design_approved": false,
+  "publication_authorized": false
+}

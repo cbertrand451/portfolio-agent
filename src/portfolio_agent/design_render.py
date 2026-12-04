@@ -7,7 +7,10 @@ import hashlib
 import html
 import json
 import re
+import struct
+import zlib
 from importlib.resources import files
+from io import BytesIO
 from pathlib import Path
 from urllib.parse import quote
 
@@ -24,6 +27,41 @@ MAX_DESIGN_BYTES = 8 * 1024 * 1024
 
 def resource(name):
     return files("portfolio_agent").joinpath("page_assets/" + name).read_bytes()
+
+
+def design_png(drawing):
+    """Fixed PNG encoding: identical pixels survive differing system zlib compressors."""
+    from PIL import Image
+
+    with Image.open(BytesIO(render_drawing(drawing))) as image:
+        raw = image.convert("RGBA").tobytes()
+        width, height = image.size
+    stride = width * 4
+    scanlines = b"".join(b"\0" + raw[y * stride : (y + 1) * stride] for y in range(height))
+    # Explicit uncompressed DEFLATE blocks avoid platform/version compressor choices.
+    blocks = []
+    for start in range(0, len(scanlines), 65535):
+        block = scanlines[start : start + 65535]
+        final = start + len(block) == len(scanlines)
+        blocks.append(
+            bytes([int(final)]) + struct.pack("<HH", len(block), len(block) ^ 65535) + block
+        )
+    encoded = b"\x78\x01" + b"".join(blocks) + struct.pack(">I", zlib.adler32(scanlines))
+
+    def chunk(kind, value):
+        return (
+            struct.pack(">I", len(value))
+            + kind
+            + value
+            + struct.pack(">I", zlib.crc32(kind + value))
+        )
+
+    return (
+        b"\x89PNG\r\n\x1a\n"
+        + chunk(b"IHDR", struct.pack(">IIBBBBB", width, height, 8, 6, 0, 0, 0))
+        + chunk(b"IDAT", encoded)
+        + chunk(b"IEND", b"")
+    )
 
 
 def design_csp():
@@ -45,18 +83,18 @@ def title_svg(title, palette):
                 rows.append("")
             rows[-1] = f"{rows[-1]} {part}".strip()
     rows = rows[:5]
-    width = max(60, max(map(len, rows), default=1) * 6 + 8)
+    width = max(60, max(map(len, rows), default=1) * 8 + 8)
     height = len(rows) * 12 + 6
     pixels = []
     for row, text in enumerate(rows):
-        left = (width - len(text) * 6) // 2
+        left = (width - len(text) * 8) // 2
         for col, char in enumerate(text):
             if char == " ":
                 continue
             for y, bits in enumerate(GLYPHS.get(char, GLYPHS["A"]).split("/")):
                 for x, bit in enumerate(bits):
                     if bit == "1":
-                        pixels.append((left + col * 6 + x, 3 + row * 12 + y))
+                        pixels.append((left + col * 8 + x, 3 + row * 12 + y))
     rects = []
     for dx, dy, color in ((2, 3, palette.shadow), (1, 2, palette.accent), (0, 0, palette.ink)):
         rects.extend(
@@ -121,7 +159,7 @@ def payloads_for(draft):
         "assets/OFL.txt": resource("OFL.txt"),
     }
     result.update(
-        {f"assets/{key}.png": render_drawing(drawing) for key, drawing in draft.drawings.items()}
+        {f"assets/{key}.png": design_png(drawing) for key, drawing in draft.drawings.items()}
     )
     return result
 

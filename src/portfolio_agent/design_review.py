@@ -51,6 +51,13 @@ def validate_design(directory, output):
                     assert page.evaluate('document.fonts.check("20px Pixelify")')
                     assert page.locator("h1").count() == 1
                     assert not page.evaluate("document.documentElement.scrollWidth>innerWidth")
+                    early_link = page.locator(".entrance .button")
+                    early_link.scroll_into_view_if_needed()
+                    assert early_link.evaluate(
+                        "e=>{const r=e.getBoundingClientRect();return e.contains("
+                        "document.elementFromPoint(r.x+r.width/2,r.y+r.height/2))}"
+                    )
+                    page.evaluate("scrollTo(0,0)")
                     page.keyboard.press("Tab")
                     assert page.locator(".skip").evaluate("e=>e===document.activeElement")
                     page.keyboard.press("Tab")

@@ -1,5 +1,10 @@
 # Automatic project design drafts
 
+Implementation status: the validation branch has completed a real hosted-model
+run, but its artwork failed visual review. See the [retained trial](model-qualification/qwen-design-v1/README.md).
+The scheduled workflow has not been installed on `main`; unattended discovery is
+not active. Mechanical success is not a claim that the model matches the pilot.
+
 The saved human-reviewed target is
 [`pilot-previews/illini-basketball-final-v1/`](pilot-previews/illini-basketball-final-v1/).
 Its bytes and recipes are retained. This is a craft reference, not a universal

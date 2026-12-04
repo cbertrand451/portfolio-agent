@@ -70,6 +70,32 @@ def test_no_mock_fallback(design_request):
         generate_design(design_request, MockProvider(), GenerationConfig(), "Author")
 
 
+def test_design_png_hash_does_not_depend_on_platform_compression(design_request, monkeypatch):
+    from io import BytesIO
+
+    from PIL import Image
+
+    from portfolio_agent import design_render
+    from portfolio_agent.pixel_drawing import render_drawing
+
+    drawing = synthetic_design(design_request).drawings["hero"]
+    original = render_drawing(drawing)
+    with Image.open(BytesIO(original)) as image:
+        expected_pixels = image.tobytes()
+        versions = []
+        for level in (1, 9):
+            output = BytesIO()
+            image.save(output, format="PNG", compress_level=level)
+            versions.append(output.getvalue())
+    assert versions[0] != versions[1]
+    monkeypatch.setattr(design_render, "render_drawing", lambda _: versions[0])
+    first = design_render.design_png(drawing)
+    monkeypatch.setattr(design_render, "render_drawing", lambda _: versions[1])
+    assert design_render.design_png(drawing) == first
+    with Image.open(BytesIO(first)) as image:
+        assert image.tobytes() == expected_pixels
+
+
 @pytest.mark.parametrize(
     "corruption",
     [
@@ -299,11 +325,12 @@ def test_discovery_write_rejects_nonproduction_refs(policy, monkeypatch):
 
 
 @pytest.mark.skipif(os.environ.get("PORTFOLIO_BROWSER_TESTS") != "1", reason="real Chromium opt-in")
-def test_generated_design_keyboard_mobile_motion_and_font(design_request, tmp_path):
+@pytest.mark.parametrize("layout", ["chapters", "exhibit", "field_notes", "timeline", "trail"])
+def test_generated_design_keyboard_mobile_motion_and_font(design_request, tmp_path, layout):
     from portfolio_agent.design_review import validate_design
 
     output = tmp_path / "design"
-    write_design(synthetic_design(design_request), output)
+    write_design(synthetic_design(design_request, layout=layout), output)
     report = validate_design(output, tmp_path / "checks")
     assert report["status"] == "passed"
     assert len(report["screenshots"]) == 4

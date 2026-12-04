@@ -1,0 +1,17 @@
+{
+  "status": "generated",
+  "drafts": [
+    {
+      "repository": "demo/garden-notes",
+      "provider": {
+        "name": "ollama",
+        "contract": "ollama-structured-selection-v1",
+        "kind": "local_model",
+        "model": "qwen2.5:1.5b"
+      },
+      "layout": "trail",
+      "qualification_requires_human_review": true
+    }
+  ],
+  "publication_authorized": false
+}
