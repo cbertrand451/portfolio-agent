@@ -72,3 +72,10 @@ https://chatgpt.com/codex/settings/environments (without `/cloud/`). The operato
 is checking whether that opens a separate legacy setup or redirects to the newer
 interface. If legacy creation is unavailable, use the supported Work event-task
 route rather than claiming the native route works.
+
+## Legacy settings link unavailable in operator session
+
+The operator reports the documented legacy URL opens ChatGPT home. Do not send
+them through that link again. Continue with [WORK_SETUP.md](WORK_SETUP.md), which
+contains the supported web/mobile event-task setup request. The native bridge
+remains unverified; no generation or approval has been activated.
