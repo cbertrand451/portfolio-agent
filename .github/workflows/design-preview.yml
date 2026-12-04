@@ -24,9 +24,9 @@ jobs:
     permissions:
       contents: write
     env:
-      DESIGN_OUTPUT: ${{ runner.temp }}/design-previews
-      DESIGN_WORK: ${{ runner.temp }}/design-work
-      DESIGN_PLAN: ${{ runner.temp }}/design-plan.json
+      DESIGN_OUTPUT: .portfolio-agent/design-previews
+      DESIGN_WORK: .portfolio-agent/design-work
+      DESIGN_PLAN: .portfolio-agent/design-plan.json
       DESIGN_MODE: ${{ github.event_name == 'push' && 'qualify' || inputs.mode || 'discover' }}
     steps:
       - uses: actions/checkout@v4
@@ -85,7 +85,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: project-design-previews-${{ github.run_id }}
-          path: ${{ runner.temp }}/design-previews
+          path: .portfolio-agent/design-previews
           retention-days: 14
           if-no-files-found: warn
       - name: Record discovery only after upload
