@@ -1,7 +1,8 @@
 # CrowdCue live system test
 
 This is a real project run, not a synthetic demo. The GitHub-to-agent event bridge
-is being tested before website generation. No full-system success is claimed yet.
+reached Codex but was blocked by a missing GitHub integration environment.
+See [the exact one-time setup](GITHUB_SETUP.md) before website generation. No full-system success is claimed yet.
 
 ## Source review
 

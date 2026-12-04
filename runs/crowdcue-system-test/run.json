@@ -1,7 +1,7 @@
 {
   "contract": "portfolio-live-run-v1",
   "run_id": "crowdcue-system-test",
-  "state": "waiting_for_real_event_bridge",
+  "state": "blocked_native_github_environment_missing",
   "control_repository": "cbertrand451/portfolio-agent",
   "control_branch": "codex/crowdcue-system-test",
   "integration_base": "c9f98dca1458a296c3268116d16b679247e81a3d",
@@ -19,12 +19,22 @@
   "event_bridge_verified": false,
   "automatic_dispatch_enabled": false,
   "handshake_marker": "CROWDCUE_EVENT_ACK_20261204",
-  "next": "Verify an external GitHub event starts a signed-in agent and returns a task link. Then request digest-bound source-content review on the control PR.",
+  "next": "Operator creates/selects the GitHub integration environment for cbertrand451/portfolio-agent using the bot-provided settings link. Retry the bounded probe; require a real task-linked acknowledgment before enabling generation/phone approval intake.",
   "boundaries": [
     "source repos read-only",
     "signed-in Codex only; no API keys or paid fallback",
     "no publication before exact artifact/destination approval",
     "one separate specialist at a time",
     "no simulated worker or mock generation"
-  ]
+  ],
+  "control_pr": "https://github.com/cbertrand451/portfolio-agent/pull/3",
+  "event_probe": {
+    "request": "https://github.com/cbertrand451/portfolio-agent/pull/3#issuecomment-7418216779",
+    "response": "https://github.com/cbertrand451/portfolio-agent/pull/3#issuecomment-7418221490",
+    "responder": "chatgpt-codex-connector[bot]",
+    "response_text": "To use Codex here, create an environment for this repo.",
+    "github_event_reached_codex": true,
+    "agent_task_started": false,
+    "required_setup_url": "https://chatgpt.com/codex/cloud/settings/environments"
+  }
 }
