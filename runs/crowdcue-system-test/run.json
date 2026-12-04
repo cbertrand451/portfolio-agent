@@ -1,0 +1,30 @@
+{
+  "contract": "portfolio-live-run-v1",
+  "run_id": "crowdcue-system-test",
+  "state": "waiting_for_real_event_bridge",
+  "control_repository": "cbertrand451/portfolio-agent",
+  "control_branch": "codex/crowdcue-system-test",
+  "integration_base": "c9f98dca1458a296c3268116d16b679247e81a3d",
+  "source_repository": "cbertrand451/CrowdCue",
+  "source_branch": "codex/crowdcue-build",
+  "source_commit": "6a1ed0c06bf3e5a80c97d79c25c7ac93c50283bd",
+  "authorized_approver": "cbertrand451",
+  "source_evidence_sha256": "88eba40748e9f36a9c21cccd3d46c327ede7180ce2136d39ba8b10d38007ff7d",
+  "source_content_approved": false,
+  "direction_approved": false,
+  "assembled_design_approved": false,
+  "publication_authorized": false,
+  "planned_destination": "cbertrand451/cbertrand451.github.io",
+  "planned_route": "/portfolio-generated/cbertrand451/crowdcue/case-study/",
+  "event_bridge_verified": false,
+  "automatic_dispatch_enabled": false,
+  "handshake_marker": "CROWDCUE_EVENT_ACK_20261204",
+  "next": "Verify an external GitHub event starts a signed-in agent and returns a task link. Then request digest-bound source-content review on the control PR.",
+  "boundaries": [
+    "source repos read-only",
+    "signed-in Codex only; no API keys or paid fallback",
+    "no publication before exact artifact/destination approval",
+    "one separate specialist at a time",
+    "no simulated worker or mock generation"
+  ]
+}
