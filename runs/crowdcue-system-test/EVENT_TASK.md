@@ -53,6 +53,63 @@ bounded read-only preflight and post its actual evidence on the control PR:
    settings during this capability check. Ignore the resulting acknowledgment
    events to prevent a response loop.
 
+## Explicit workspace-bootstrap request
+
+For an operator comment beginning `Workspace bootstrap request`, use the actual
+hosted Work execution runtime already proven to have a shell and real delegation.
+Do not claim it is the newer named Codex Cloud environment or the failed legacy
+integration. A scratch runtime can prepare an isolated control checkout; the
+repository name need not already be mounted at the initial shell directory.
+
+Perform this one bounded implementation stage, then checkpoint for human review:
+
+1. Refetch the operator comment and PR. Verify identity, unchanged timestamps,
+   exact control branch and head. Clone/download an isolated checkout of the
+   PUBLIC control repository at that exact head. Use no API key, token export,
+   credential scraping or source-project execution. Inspect existing files and
+   preserve any unrelated changes. Reuse the existing immutable source evidence.
+2. Implement the missing phone-review adapter and meaningful tests in
+   `src/portfolio_agent/phone_review.py` and `tests/test_phone_review.py`, plus
+   run-local review/receipt files and these run instructions as needed. This is
+   authorized portfolio-agent maintenance. Do not generate the site yet.
+3. The adapter accepts exactly one standalone command:
+   `/portfolio approve source-content <64-lowercase-hex-evidence-sha256>`.
+   Do not accept prose, code fences, reactions, edited/deleted comments, another
+   author, another repository/PR, stale source/digest, reused changed comment IDs
+   or a changed artifact. Before validation, the trusted coordinator MUST refetch
+   the actual GitHub PR/comment through the connected tools; a JSON snapshot or
+   caller-supplied actor is not authentication. Never synthesize a human comment.
+   Record raw comment fingerprints, source/artifact hashes, verified author,
+   actual comment URL/ID/timestamps and predecessor head in a replay-safe receipt.
+   Exact replays return the existing result; changed reuse fails closed.
+4. Store immutable run-local approval receipts in GitHub. Commit receipt and run
+   transition atomically with a compare-and-swap against the refetched branch
+   head. Recheck source/artifact hashes and review preconditions before commit.
+   On a concurrent head change, stop/refetch/revalidate; do not overwrite other
+   work or dispatch twice. Never fabricate legacy canonical content/design or
+   publication approval records. This receipt approves source evidence only.
+5. Make the existing event task actually use this adapter for future matching
+   approval comments: add an explicit handler here, executable commands and
+   checkpoint/recovery steps. No new scheduled task or trigger change is needed;
+   the saved task already reads this file on each event. Ignore own review/ack
+   comments to prevent loops. Pause after source approval until this adapter is
+   observed handling a real human phone comment; then proceed with separately
+   reviewed creative direction, not a full unapproved site.
+6. Verify the new adapter against the real saved source artifact using temporary
+   test inputs clearly labeled synthetic in tests. Run appropriate project lint,
+   format and tests using isolated dependency setup if needed; no global tools,
+   paid service or untrusted project execution. Do not report unit fixtures as
+   live human approval. Report actual test results and limitations.
+7. Persist the implementation through the connected GitHub tools or existing
+   authenticated push support. Do not configure credentials. Change only this
+   run and the two scoped adapter/test files. Check branch CAS before writes.
+   If tools cannot persist a verified change, report that exact blocker.
+8. Post a concise phone-friendly source review on PR #3: factual summary, evidence
+   link and digest, and the exact copyable approval command. Clearly say this
+   approves source content only, not visual design or publication. Include the
+   real task link and operator challenge from the request. Do not post an actual
+   approval command as a standalone comment yourself. Stop for human review.
+
 ## After the connection probe
 
 The coordinator must first observe a real external acknowledgment, record its

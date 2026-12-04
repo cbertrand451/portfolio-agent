@@ -1,7 +1,7 @@
 {
   "contract": "portfolio-live-run-v1",
   "run_id": "crowdcue-system-test",
-  "state": "event_bridge_verified_waiting_worker_capabilities",
+  "state": "event_worker_verified_waiting_workspace_and_phone_intake",
   "control_repository": "cbertrand451/portfolio-agent",
   "control_branch": "codex/crowdcue-system-test",
   "integration_base": "c9f98dca1458a296c3268116d16b679247e81a3d",
@@ -19,7 +19,7 @@
   "event_bridge_verified": true,
   "automatic_dispatch_enabled": false,
   "handshake_marker": "CROWDCUE_EVENT_ACK_20261204",
-  "next": "Through the verified event transport, test actual Cloud shell and real separate specialist capability. Then implement replay-safe digest-bound phone approval intake and request source-content approval on PR #3. No generation/publication is approved.",
+  "next": "Prepare an isolated pinned control checkout in the actual hosted Work runtime, then implement/test the live phone approval adapter and post a digest-bound source-content review. Use connected GitHub writes with branch compare-and-swap; no source-code execution or site generation before approval.",
   "boundaries": [
     "source repos read-only",
     "signed-in Codex only; no API keys or paid fallback",
@@ -59,6 +59,14 @@
     "matching_reply_observed": true,
     "no_polling_schedule": true,
     "environment_binding_verified": false,
-    "real_coding_or_specialists_in_event_task_verified": false
+    "real_coding_or_specialists_in_event_task_verified": true
+  },
+  "worker_capability": {
+    "request": "https://github.com/cbertrand451/portfolio-agent/pull/3#issuecomment-7418825303",
+    "response": "https://github.com/cbertrand451/portfolio-agent/pull/3#issuecomment-7418860554",
+    "shell": "Python 3.12.16 in hosted Work scratch workspace",
+    "separate_repo_analyst": "completed with inherited parent model and exact role instructions",
+    "control_checkout": "not yet present",
+    "named_codex_cloud_environment_binding": "not established; hosted Work runtime is the selected transport worker, not the legacy Codex integration"
   }
 }
