@@ -79,3 +79,13 @@ The operator reports the documented legacy URL opens ChatGPT home. Do not send
 them through that link again. Continue with [WORK_SETUP.md](WORK_SETUP.md), which
 contains the supported web/mobile event-task setup request. The native bridge
 remains unverified; no generation or approval has been activated.
+
+## Verified Work event bridge
+
+The operator created the Work GitHub event task. A fresh
+[non-mention request](https://github.com/cbertrand451/portfolio-agent/pull/3#issuecomment-7418768371)
+started a recorded run that completed and posted the
+[matching challenge reply](https://github.com/cbertrand451/portfolio-agent/pull/3#issuecomment-7418785934).
+No polling schedule was used. Native legacy dispatch remains failed. Actual Cloud
+execution and real specialist availability inside the event task are the next
+preflight; unknown inherited environment details must not be treated as proof.

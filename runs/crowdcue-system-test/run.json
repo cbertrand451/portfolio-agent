@@ -1,7 +1,7 @@
 {
   "contract": "portfolio-live-run-v1",
   "run_id": "crowdcue-system-test",
-  "state": "waiting_for_web_mobile_event_trigger_setup",
+  "state": "event_bridge_verified_waiting_worker_capabilities",
   "control_repository": "cbertrand451/portfolio-agent",
   "control_branch": "codex/crowdcue-system-test",
   "integration_base": "c9f98dca1458a296c3268116d16b679247e81a3d",
@@ -16,10 +16,10 @@
   "publication_authorized": false,
   "planned_destination": "cbertrand451/cbertrand451.github.io",
   "planned_route": "/portfolio-generated/cbertrand451/crowdcue/case-study/",
-  "event_bridge_verified": false,
+  "event_bridge_verified": true,
   "automatic_dispatch_enabled": false,
   "handshake_marker": "CROWDCUE_EVENT_ACK_20261204",
-  "next": "Create one narrowly scoped Work GitHub PR-comment webhook task from web/mobile using WORK_SETUP.md; then send a new non-mention connection probe and verify a real task-linked reply. No polling substitute or duplicate native transport.",
+  "next": "Through the verified event transport, test actual Cloud shell and real separate specialist capability. Then implement replay-safe digest-bound phone approval intake and request source-content approval on PR #3. No generation/publication is approved.",
   "boundaries": [
     "source repos read-only",
     "signed-in Codex only; no API keys or paid fallback",
@@ -48,5 +48,17 @@
       "newer_cloud_observation": "Current instance is connected; a newer published configuration exists. This does not prove legacy integration registration."
     }
   ],
-  "legacy_settings_observation": "Operator reports https://chatgpt.com/codex/settings/environments opens ChatGPT home; do not repeat this link as a working setup path."
+  "legacy_settings_observation": "Operator reports https://chatgpt.com/codex/settings/environments opens ChatGPT home; do not repeat this link as a working setup path.",
+  "event_transport": "Work GitHub PR-comment webhook; not native legacy Codex mention",
+  "work_probe": {
+    "request": "https://github.com/cbertrand451/portfolio-agent/pull/3#issuecomment-7418768371",
+    "response": "https://github.com/cbertrand451/portfolio-agent/pull/3#issuecomment-7418785934",
+    "challenge": "CROWDCUE_PROBE_20261204_B",
+    "task_conversation": "https://chatgpt.com/c/6b12f4fe-5980-83ea-bb6d-e60d9e8b4efe",
+    "recorded_run_status": "completed",
+    "matching_reply_observed": true,
+    "no_polling_schedule": true,
+    "environment_binding_verified": false,
+    "real_coding_or_specialists_in_event_task_verified": false
+  }
 }

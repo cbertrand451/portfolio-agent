@@ -28,6 +28,31 @@ CrowdCue source commit and a link to the actual task/run. Make no implementation
 source, approval, settings, dispatch or publishing changes. If no task link is
 available, say so. Do not start the creative network during this probe.
 
+## Explicit capability-check request
+
+For an operator comment beginning `Capability check request`, perform only this
+bounded read-only preflight and post its actual evidence on the control PR:
+
+1. Inspect the tools actually callable in this event execution. Determine whether
+   a Cloud execution environment is selected and ready; use environment status if
+   available. A saved automation's inherited/unknown environment metadata is not
+   proof of a usable coding environment.
+2. If a real shell is available, run only `pwd`, `python --version`, and Git HEAD
+   and status in the intended portfolio-agent checkout. Do not execute CrowdCue
+   source or any build/install operation. Preserve any existing changes.
+3. If actual separate-agent tools are available, run exactly one small read-only
+   repo_analyst using its exact role file. It should read pyproject.toml from the
+   control repository and independently return the pinned CrowdCue source commit
+   from run.json. Inherit the parent model, do not override it, do not delegate
+   recursively, and wait for completion. No other specialist may be active.
+4. Report the exact available/missing capabilities and the actual task link.
+   Echo the unique challenge from the triggering operator comment. Missing shell,
+   environment or real delegation is a blocker, not permission to role-play an
+   agent, use a simulated worker, configure API keys or buy a service.
+5. Write no code or approvals, generate no site and change no task or environment
+   settings during this capability check. Ignore the resulting acknowledgment
+   events to prevent a response loop.
+
 ## After the connection probe
 
 The coordinator must first observe a real external acknowledgment, record its

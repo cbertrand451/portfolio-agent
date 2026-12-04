@@ -1,8 +1,12 @@
 # CrowdCue live system test
 
-This is a real project run, not a synthetic demo. The GitHub-to-agent event bridge
-reached Codex but was blocked by a missing GitHub integration environment.
-See [the exact one-time setup](GITHUB_SETUP.md) before website generation. No full-system success is claimed yet.
+The real GitHub-to-Work event bridge is now verified: a fresh PR comment started a
+recorded task run and produced a challenge-matching reply on the PR. This proves
+event delivery and reply, not Cloud code execution, separate-agent access, phone
+approval intake, site generation or deployment. Those stages remain pending.
+
+- [Fresh event request](https://github.com/cbertrand451/portfolio-agent/pull/3#issuecomment-7418768371)
+- [Actual task reply](https://github.com/cbertrand451/portfolio-agent/pull/3#issuecomment-7418785934)
 
 ## Source review
 
