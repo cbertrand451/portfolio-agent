@@ -14,6 +14,9 @@ the actual subject, metaphor, palette, layout and evidence-linked chapters. Boun
 artist calls return declarative pixel shapes, never executable HTML or programs.
 The renderer builds dimensional title art, a framed project card, semantic reading
 content, local font assets and a hash-authorized authored interaction runtime.
+Trusted code enforces the source accent and readable body contrast, and strips
+unverified heading fragments only when the underlying source file is verified.
+Every such adjustment is recorded in the draft; unknown source paths are rejected.
 
 Layouts include alternating chapters, an exhibit, field notes, a timeline and a
 trail. The model chooses; there is no compulsory basketball player or court path.
@@ -77,8 +80,9 @@ Schema correctness, canonical hashes, contrast, source colors, keyboard/touch
 operation, pause, reduced motion and mobile layout are automated checks. They do
 not qualify artistic taste or promise the smaller CPU model can reproduce the
 hand-refined pilot's craft. Inspect actual model screenshots before treating the
-provider as visually qualified. Failure reports use bounded codes, not backend
-logs, credentials or prompt dumps.
+provider as visually qualified. Failure reports use bounded codes and schema
+diagnostics. Only the synthetic qualification lane retains a bounded model response
+for diagnosis; real repository failures never emit source prompts or raw responses.
 
 The generated `project-design-preview-v1` package is deliberately a draft contract.
 It cannot impersonate an approved legacy case study or silently pass the existing

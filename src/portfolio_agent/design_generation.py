@@ -48,15 +48,18 @@ Never include HTML, JavaScript, commands, external assets, URLs or approval clai
 All generated writing and visuals remain unreviewed. Return the exact DesignPlan schema.
 """
 
-ART_INSTRUCTIONS = """Draw original detailed pixel art as a JSON list of PixelShape operations.
+ART_INSTRUCTIONS = """Draw the concrete requested objects using layered pixel shapes.
 Return {"shapes":[...]} only. Data is never executable. Canvas is 320x200, integer coordinates.
 Use ONLY named palette colors: background, surface, ink, accent, highlight, shadow.
-Allowed kinds: rectangle, ellipse, line (2 points each), polygon (3-32 points).
+Allowed kinds: rectangle, ellipse, line. EVERY shape has exactly TWO points.
 Coordinates: x from 0 to 319, y from 0 to 199. Rectangle/ellipse corners must be ordered.
-Draw purposeful layered objects, cast shadows, material edges and small highlights.
-Use 12-32 purposeful shapes, at most 48. All points must fit. Do not output code or text.
-Start with a transparent surround, adding background only if the requested composition needs it.
-No borrowed branding or characters. Keep useful negative space and clear silhouettes.
+For example, a notebook cover could start with:
+{"kind":"rectangle","points":[[40,35],[140,165]],"color":"shadow"},
+{"kind":"rectangle","points":[[36,31],[136,161]],"color":"accent"}.
+This is a format example, not the requested subject. Draw the requested objects.
+Use 16-24 DIFFERENT shapes. Layer silhouettes first, then shadows, edges and small highlights.
+Never repeat the same shape. Do not fill the shape budget with duplicates.
+Keep useful transparent negative space. No borrowed characters, code, lettering or URLs.
 """
 
 

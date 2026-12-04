@@ -57,6 +57,27 @@ def test_push_is_only_allowed_for_explicit_validation_lane(runner, monkeypatch):
         hosted.require_runner("worker")
 
 
+@pytest.mark.parametrize(
+    "event,ref,mode,allowed",
+    [
+        ("push", "codex/design-generation-check", "design_qualify", True),
+        ("push", "codex/design-generation-check", "design_generate", False),
+        ("push", "main", "design_qualify", False),
+        ("schedule", "main", "design_generate", True),
+        ("schedule", "develop", "design_generate", False),
+        ("schedule", "main", "design_qualify", False),
+    ],
+)
+def test_hosted_design_lanes_are_scoped(runner, monkeypatch, event, ref, mode, allowed):
+    monkeypatch.setenv("GITHUB_EVENT_NAME", event)
+    monkeypatch.setenv("GITHUB_REF", "refs/heads/" + ref)
+    if allowed:
+        assert hosted.require_runner(mode) == runner.resolve()
+    else:
+        with pytest.raises(hosted.HostedError, match="trusted_ubuntu_runner"):
+            hosted.require_runner(mode)
+
+
 def test_server_environment_is_local_and_contains_no_github_credentials(runner, monkeypatch):
     monkeypatch.setenv("PORTFOLIO_STATE_TOKEN", "SECRET")
     monkeypatch.setenv("GITHUB_TOKEN", "SECRET")

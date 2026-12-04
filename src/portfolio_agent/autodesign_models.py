@@ -92,8 +92,27 @@ class DesignPlan(Record):
         return self
 
 
+DesignX = Annotated[int, Field(ge=0, le=319, strict=True)]
+DesignY = Annotated[int, Field(ge=0, le=199, strict=True)]
+DesignPoint = tuple[DesignX, DesignY]
+
+
+class DesignShape(PixelShape):
+    """A deliberately smaller decoding grammar than the general artwork recipe."""
+
+    kind: Literal["rectangle", "ellipse", "line"]
+    points: tuple[DesignPoint, DesignPoint]
+    color: Literal["background", "surface", "ink", "accent", "highlight", "shadow"]
+
+
 class ArtResponse(Record):
-    shapes: tuple[PixelShape, ...] = Field(min_length=4, max_length=48)
+    shapes: tuple[DesignShape, ...] = Field(min_length=4, max_length=32)
+
+    @model_validator(mode="after")
+    def nonrepeating(self):
+        if len({shape.model_dump_json() for shape in self.shapes}) < 4:
+            raise ValueError("drawing must contain distinct purposeful shapes")
+        return self
 
 
 class DesignRequest(Record):

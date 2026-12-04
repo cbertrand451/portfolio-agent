@@ -72,7 +72,16 @@ def test_no_mock_fallback(design_request):
 
 @pytest.mark.parametrize(
     "corruption",
-    ["unknown_evidence", "script_recipe", "invalid_geometry", "oversized", "duplicate_fields"],
+    [
+        "unknown_evidence",
+        "script_recipe",
+        "invalid_geometry",
+        "four_corners",
+        "repeated_shapes",
+        "unknown_color",
+        "oversized",
+        "duplicate_fields",
+    ],
 )
 def test_rejects_unsafe_or_unbound_model_output(design_request, corruption):
     class Bad(RecordingProvider):
@@ -89,6 +98,12 @@ def test_rejects_unsafe_or_unbound_model_output(design_request, corruption):
                 value["shapes"][0] = {"kind": "exec", "code": "alert(1)"}
             elif corruption == "invalid_geometry":
                 value["shapes"][0]["points"] = [[400, 0], [401, 10]]
+            elif corruption == "four_corners":
+                value["shapes"][0]["points"] = [[10, 10], [10, 190], [190, 190], [190, 10]]
+            elif corruption == "repeated_shapes":
+                value["shapes"] = [value["shapes"][0]] * 24
+            elif corruption == "unknown_color":
+                value["shapes"][0]["color"] = "unavailable"
             return json.dumps(value).encode()
 
     with pytest.raises(DesignError):
