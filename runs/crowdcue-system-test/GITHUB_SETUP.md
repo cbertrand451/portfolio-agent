@@ -56,3 +56,19 @@ prompt. Keep only one transport enabled; do not silently substitute a polling ta
 
 The [Codex GitHub Action](https://learn.chatgpt.com/docs/github-action) documents
 an OpenAI API key prerequisite, so it is excluded by the operator's policy.
+
+## Retry after publication
+
+The operator published the environment with full internet access. A
+[new actual trigger](https://github.com/cbertrand451/portfolio-agent/pull/3#issuecomment-7418561011)
+received the
+[same bot prerequisite](https://github.com/cbertrand451/portfolio-agent/pull/3#issuecomment-7418564946).
+No agent task started. The current Cloud status shows a newer published
+configuration, but this does not establish registration with the legacy GitHub
+integration. Repeating internet-access changes is not a verified repair.
+
+The official legacy guide links
+https://chatgpt.com/codex/settings/environments (without `/cloud/`). The operator
+is checking whether that opens a separate legacy setup or redirects to the newer
+interface. If legacy creation is unavailable, use the supported Work event-task
+route rather than claiming the native route works.

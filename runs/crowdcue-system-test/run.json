@@ -19,7 +19,7 @@
   "event_bridge_verified": false,
   "automatic_dispatch_enabled": false,
   "handshake_marker": "CROWDCUE_EVENT_ACK_20261204",
-  "next": "Operator creates/selects the GitHub integration environment for cbertrand451/portfolio-agent using the bot-provided settings link. Retry the bounded probe; require a real task-linked acknowledgment before enabling generation/phone approval intake.",
+  "next": "Determine whether the documented legacy settings URL exposes a separate GitHub integration setup. Do not repeat the newer environment publication. If unavailable, use a narrowly scoped Work PR-comment event task configured from web/mobile, then prove actual dispatch.",
   "boundaries": [
     "source repos read-only",
     "signed-in Codex only; no API keys or paid fallback",
@@ -36,5 +36,16 @@
     "github_event_reached_codex": true,
     "agent_task_started": false,
     "required_setup_url": "https://chatgpt.com/codex/cloud/settings/environments"
-  }
+  },
+  "event_probe_retries": [
+    {
+      "request": "https://github.com/cbertrand451/portfolio-agent/pull/3#issuecomment-7418561011",
+      "response": "https://github.com/cbertrand451/portfolio-agent/pull/3#issuecomment-7418564946",
+      "responder": "chatgpt-codex-connector[bot]",
+      "response_text": "To use Codex here, create an environment for this repo.",
+      "operator_report": "Environment published; only deviation was full internet access.",
+      "agent_task_started": false,
+      "newer_cloud_observation": "Current instance is connected; a newer published configuration exists. This does not prove legacy integration registration."
+    }
+  ]
 }
