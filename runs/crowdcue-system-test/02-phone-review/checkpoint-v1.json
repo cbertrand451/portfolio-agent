@@ -1,0 +1,28 @@
+{
+  "contract": "phone-intake-checkpoint-v1",
+  "request": "https://github.com/cbertrand451/portfolio-agent/pull/3#issuecomment-7418907459",
+  "challenge": "CROWDCUE_PHONE_INTAKE_20261204_D",
+  "predecessor_head": "c9d051fc6cf43edfce2bdff527ddef87b4965db9",
+  "source_commit": "6a1ed0c06bf3e5a80c97d79c25c7ac93c50283bd",
+  "source_evidence_sha256": "88eba40748e9f36a9c21cccd3d46c327ede7180ce2136d39ba8b10d38007ff7d",
+  "outputs": {
+    "src/portfolio_agent/phone_review.py": "0fd1f7af8f9cb7fbdf0271add022ffbfcd9584f1c399594713556c5ea453ba09",
+    "tests/test_phone_review.py": "807d647a06a86f7f4d20838d4689ed6ee45ff3ff8977c57d8f15380c63aaef92",
+    "runs/crowdcue-system-test/02-phone-review/review-v1.json": "1353bb5363fb7afcf70646674ed7b9aa13c2bb358840918e99a820d6612a69c9"
+  },
+  "checks": {
+    "phone_review_tests": "31 passed",
+    "ruff_check": "passed",
+    "ruff_format": "passed",
+    "full_suite": "1044 passed, 32 skipped in 185.50s; final targeted phone suite 31 passed",
+    "synthetic_cli_real_evidence": "passed; proposal discarded, no approval persisted"
+  },
+  "human_source_approval": false,
+  "live_phone_intake_verified": false,
+  "next": "Human source-content review; authenticate actual future comment via connected GitHub, validate and persist receipt/run atomically using branch CAS. Stop after receipt for observation.",
+  "limitations": [
+    "Validator snapshots are not authentication; connected GitHub coordinator owns identity verification and CAS.",
+    "Unit fixtures are synthetic, no real approval has been received.",
+    "No source execution, creative generation or publication."
+  ]
+}

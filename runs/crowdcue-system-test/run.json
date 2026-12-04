@@ -1,7 +1,7 @@
 {
   "contract": "portfolio-live-run-v1",
   "run_id": "crowdcue-system-test",
-  "state": "event_worker_verified_waiting_workspace_and_phone_intake",
+  "state": "awaiting_real_phone_source_content_approval",
   "control_repository": "cbertrand451/portfolio-agent",
   "control_branch": "codex/crowdcue-system-test",
   "integration_base": "c9f98dca1458a296c3268116d16b679247e81a3d",
@@ -19,7 +19,7 @@
   "event_bridge_verified": true,
   "automatic_dispatch_enabled": false,
   "handshake_marker": "CROWDCUE_EVENT_ACK_20261204",
-  "next": "Prepare an isolated pinned control checkout in the actual hosted Work runtime, then implement/test the live phone approval adapter and post a digest-bound source-content review. Use connected GitHub writes with branch compare-and-swap; no source-code execution or site generation before approval.",
+  "next": "Wait for exact source-content approval command on PR #3; connected-refetch and validate with phone_review, atomically persist receipt/run via branch CAS, then stop for independent observation of live intake. No creative generation or publication.",
   "boundaries": [
     "source repos read-only",
     "signed-in Codex only; no API keys or paid fallback",
@@ -66,7 +66,13 @@
     "response": "https://github.com/cbertrand451/portfolio-agent/pull/3#issuecomment-7418860554",
     "shell": "Python 3.12.16 in hosted Work scratch workspace",
     "separate_repo_analyst": "completed with inherited parent model and exact role instructions",
-    "control_checkout": "not yet present",
+    "control_checkout": "isolated public control checkout pinned at c9d051fc6cf43edfce2bdff527ddef87b4965db9 in hosted Work runtime",
     "named_codex_cloud_environment_binding": "not established; hosted Work runtime is the selected transport worker, not the legacy Codex integration"
+  },
+  "phone_review": {
+    "review_path": "runs/crowdcue-system-test/02-phone-review/review-v1.json",
+    "receipts_directory": "runs/crowdcue-system-test/02-phone-review/receipts",
+    "adapter": "src/portfolio_agent/phone_review.py",
+    "live_human_approval_observed": false
   }
 }

@@ -1,0 +1,12 @@
+{
+  "contract": "phone-source-review-v1",
+  "state": "awaiting_source_content",
+  "control_repository": "cbertrand451/portfolio-agent",
+  "control_pr": "https://github.com/cbertrand451/portfolio-agent/pull/3",
+  "control_branch": "codex/crowdcue-system-test",
+  "source_commit": "6a1ed0c06bf3e5a80c97d79c25c7ac93c50283bd",
+  "evidence_sha256": "88eba40748e9f36a9c21cccd3d46c327ede7180ce2136d39ba8b10d38007ff7d",
+  "evidence_path": "runs/crowdcue-system-test/01-source/repository-evidence.json",
+  "scope": "source evidence only; no direction/design/publication authorization",
+  "prepared_from_head": "c9d051fc6cf43edfce2bdff527ddef87b4965db9"
+}

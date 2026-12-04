@@ -110,6 +110,65 @@ Perform this one bounded implementation stage, then checkpoint for human review:
    real task link and operator challenge from the request. Do not post an actual
    approval command as a standalone comment yourself. Stop for human review.
 
+## Live source-content approval handler
+
+For a new top-level comment whose body begins `/portfolio`, use this handler;
+never interpret an acknowledgment/review post as approval. Only the exact standalone
+command accepted by `portfolio_agent.phone_review` is valid. No prose or fences.
+
+1. Through connected GitHub `fetch_pr`, refetch PR #3 AND its actual comment by
+   event comment ID. Verify repository, current head branch, author and unchanged
+   body/timestamps against a second connected read immediately before persistence.
+   Never create a human comment or trust event actor fields as authentication.
+   Save the normalized `pull_request` object as pr.json, the matching comment as
+   comment.json and supplied webhook event as event.json in temporary scratch.
+   These files are transport snapshots, NOT authentication. The trusted coordinator
+   must perform those connected reads in this run before executing the validator.
+2. Prepare an isolated control checkout at that freshly observed head H using
+   public git, with no credential configuration. Read current run.json, immutable
+   02-phone-review/review-v1.json, original evidence bytes, and ALL receipt JSON
+   files under 02-phone-review/receipts/ at H. Build receipts.json as a JSON object keyed by string comment ID
+   (empty only if the receipts directory does not exist). Never omit an existing
+   receipt to force a replay into a new acceptance. Do not execute CrowdCue.
+3. Run the command below from the control checkout. Output is a proposal, never
+   proof of authentication or durable approval. On error stop and report the
+   validation reason. No simulated worker or legacy approval conversion is used.
+
+```bash
+python src/portfolio_agent/phone_review.py \
+  --pr /tmp/pr.json --comment /tmp/comment.json --event /tmp/event.json \
+  --run runs/crowdcue-system-test/run.json \
+  --evidence runs/crowdcue-system-test/01-source/repository-evidence.json \
+  --review runs/crowdcue-system-test/02-phone-review/review-v1.json \
+  --receipts /tmp/receipts.json > /tmp/phone-result.json
+```
+
+4. On an exact replay, return the existing receipt/result without a new commit,
+   dispatch or approval transition. On new acceptance, refetch PR/comment again
+   through connected GitHub and compare the complete comment fingerprint and H.
+   Re-read evidence, review and run from H; verify byte hashes match the inputs.
+   Create a GitHub tree based on H's tree containing ONLY the new immutable
+   receipt at the returned receipt path and the returned next_run as run.json.
+   Use connected `create_tree`, `create_commit(parent_sha=H)`, then
+   `update_ref(branch_name="codex/crowdcue-system-test", expected_sha=H,
+   sha=new_commit, force=false)`. The receipt and transition MUST share that commit.
+   Do not use separate file updates. A CAS refusal is not approval: stop, refetch
+   the latest head and all receipts, and revalidate from scratch before retrying.
+   Never dispatch from an uncommitted proposal. Existing receipt paths are immutable.
+5. After CAS success, connected-refetch the PR and receipt/run at the resulting
+   head to verify persistence. Post a source-only receipt acknowledgment with
+   comment and commit links, then STOP. This pause allows independent observation
+   of a real human phone approval before any creative direction stage. Keep all
+   other human gates false. No automatic creative dispatch in this handler.
+
+Recovery: if interrupted after commit but before reply, load the receipt at the
+current head and let the exact replay path return it; acknowledge the same receipt
+without writing another transition. If head changed, preserve unrelated work and
+revalidate; if artifact/source/review changed or receipt identity was reused with
+changed data, fail closed. Missing connected access or atomic CAS support is a
+blocker. The JSON validator cannot itself attest GitHub identity. Its tests use
+clearly synthetic fixtures and do not count as live phone approval.
+
 ## After the connection probe
 
 The coordinator must first observe a real external acknowledgment, record its
