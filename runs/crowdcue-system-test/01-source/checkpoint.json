@@ -1,0 +1,70 @@
+{
+  "contract": "portfolio-stage-checkpoint-v1",
+  "role": "repo_analyst",
+  "source_commit": "6a1ed0c06bf3e5a80c97d79c25c7ac93c50283bd",
+  "input_hashes": {
+    "source_files": {
+      "AGENTS.md": "deb0715282df32275ff0b22c055a57b3b34295911096be64a24c15c83feaa2b1",
+      "README.md": "e3716e8ed931443ad583a8ab43e0cda1cb9e26ff6c5daa8246251c9d016c93e0",
+      "PROJECT_SPEC.md": "f53f385672ae0f33533b18a9f74d249046a5d9a337a622d4610c5023efe98128",
+      "package.json": "68153768f07578f845bae6b6bd42bb9269fee2586a1f37b873e6a3d3b0c693ec",
+      "package-lock.json": "8e8c0f799003cf799e666aacf3a9fd3fa79dc040523585a234470047de0cfae3",
+      "DEPLOY.md": "59c1e15c13f038701bb765cbeb6f154cc061c8bfc29ba63fcd319eb428d09225",
+      "src/client/styles.css": "4ebddb20b23b6b917c3908231cfbe743d33d13d70742fc204401b1ce370bae02",
+      "src/server/app.ts": "dfc7c86d7f5911b7228a67200f273df38ea7f299d0119cba20c01475260624d8",
+      "src/server/auth/crypto.ts": "e234b82e3462a00ca601c5b9ac9d4a9230db74469e15c883b8eb48feb11ae5de",
+      "src/server/requests/routes.ts": "825babc2b95246a400e8c8a1629acc3d7a4b54ba3a3cfb062b7ebc249525a0d9",
+      "src/server/requests/store.ts": "44c46049dff81c9ca6e189fc7f2d6febc1c36321c5a7c1203e63705533fa05e8",
+      "src/server/spotify/client.ts": "4893f0c7b48d3a49fd1c9f6fdbfddb47c6d43092d12636baa96710d5bd7f4134",
+      "src/server/realtime/hub.ts": "53d3a3d4da2c4d3dd86f1cd32afb5e9559d4770d00ff6a82ea22a93422fcb8f8",
+      "src/server/db/migrations/001-initial.ts": "6baf37c2e0f093e9e7752cc62af905198d4b179048f1df8261e451d7929cf91f",
+      "src/server/db/migrations/006-realtime.ts": "7c25f715c80569c33d4d8663011a6e546c456c69ec2212e78e399ac567cc85f6",
+      "tests/requests-client.test.tsx": "1425cfd1fd791360e2df1de07d42a6f6445deedf366796d4a456c3537b6a8777",
+      "tests/parties.database.test.ts": "3afd4cce79df94c48a54ee8a9f5968239eb94da3076a4d3d35b9cef9dcb36edf",
+      "tests/spotify-playback.test.ts": "712bf8f115510c3d6e5a44d18343f2b6ff0d36b49fbe7ffe7da74cb441be359f",
+      "tests/playback.database.test.ts": "d3c9429a584b239340c8ac8f5a60e04893eb062ca0aa5a6562ae17b0e24bb898",
+      "tests/realtime-hub.test.ts": "72cc25c4538f06c09e9f2fc25420b148b6facfebeb9c8c9604c36da2b363219a"
+    },
+    "policy_files": {
+      "AGENTS.md": "a0f4a6082cfe74564ab3b8b263b62d504013c946f4d0132ee9baab9fbcc5a562",
+      ".agents/portfolio-network.json": "4e08e8c6d5bd8e6cfb0dd2723dce68bd3a13b0b878c56aaeaf9315829c9dceb0",
+      ".codex/agents/repo_analyst.toml": "580199e72d405e2a974f8be659f51dd6a57957dedac44597b75a8484580a1283",
+      "docs/portfolio-agent-network.md": "bbd662cf75b659e7979fd1b5c6a7155ca0b77c90eedacd97455401736d6c3c6a"
+    }
+  },
+  "outputs": [
+    {
+      "path": "runs/crowdcue-system-test/01-source/repository-evidence.json",
+      "sha256": "88eba40748e9f36a9c21cccd3d46c327ede7180ce2136d39ba8b10d38007ff7d"
+    }
+  ],
+  "checkpoint_hash_policy": "Self hash omitted to avoid circularity; coordinator can hash checkpoint externally.",
+  "changed_files": [
+    "runs/crowdcue-system-test/01-source/repository-evidence.json",
+    "runs/crowdcue-system-test/01-source/checkpoint.json"
+  ],
+  "source_files_changed": [],
+  "decisions": [
+    "Use pinned implementation branch for evidence.",
+    "Treat static findings as proposals for human source-content review.",
+    "No verified public demo claim."
+  ],
+  "assumptions": [
+    "Coordinator supplied source selection and stage authority."
+  ],
+  "validation": [
+    "Pinned HEAD verified.",
+    "Source worktree clean before inspection.",
+    "Referenced blobs resolved at pinned commit.",
+    "SHA-256 computed from relevant local inputs.",
+    "Artifacts serialized and JSON parsed."
+  ],
+  "unresolved_items": [
+    "Human source-content review.",
+    "Live Spotify and deployed runtime acceptance unverified.",
+    "Full security and license audit outside scope."
+  ],
+  "refinement_count": 0,
+  "next_recipient": "portfolio_coordinator",
+  "required_human_gate": "source_content; later direction/design/publication gates remain separate"
+}

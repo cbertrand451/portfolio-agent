@@ -1,0 +1,304 @@
+{
+  "contract": "repository-evidence-v1",
+  "role": "repo_analyst",
+  "status": "proposed_source_content_for_human_review",
+  "source": {
+    "name": "CrowdCue",
+    "branch": "codex/crowdcue-build",
+    "commit": "6a1ed0c06bf3e5a80c97d79c25c7ac93c50283bd",
+    "working_tree": "clean at inspection"
+  },
+  "scope": "Bounded static inspection only; no source execution, installation, app/tests, Spotify contact or upstream writes.",
+  "subject": "Collaborative Spotify party requests for hosts, guests and a shared display.",
+  "user_goals": [
+    "Let guests discover and request songs, vote, and see party progress from their phones.",
+    "Keep host moderation and playback control while coordinating a shared session playlist.",
+    "Share joining links and QR codes and show current music on a larger display."
+  ],
+  "capabilities": [
+    {
+      "claim": "Party creation with separate Guest/Admin/Display links and guest sessions.",
+      "verification": "implementation and test declarations statically inspected; not executed",
+      "evidence": [
+        "src/server/app.ts",
+        "src/server/db/migrations/001-initial.ts",
+        "tests/parties.database.test.ts"
+      ]
+    },
+    {
+      "claim": "Spotify track search, request submission, host moderation, voting and ordered queues.",
+      "verification": "route/store code and test declarations inspected; external integration not exercised",
+      "evidence": [
+        "src/server/spotify/client.ts",
+        "src/server/requests/routes.ts",
+        "src/server/requests/store.ts",
+        "tests/requests-client.test.tsx"
+      ]
+    },
+    {
+      "claim": "Private session playlists, random backup refill, locking current plus next two tracks, and host reordering.",
+      "verification": "README and mocked/integration test declarations support implemented intent; runtime not verified",
+      "evidence": [
+        "README.md",
+        "tests/playback.database.test.ts",
+        "tests/spotify-playback.test.ts"
+      ]
+    },
+    {
+      "claim": "Live updates use WebSockets and PostgreSQL committed notifications; fallback polling is documented.",
+      "verification": "hub/migration code and test declarations inspected",
+      "evidence": [
+        "src/server/realtime/hub.ts",
+        "src/server/db/migrations/006-realtime.ts",
+        "tests/realtime-hub.test.ts"
+      ]
+    },
+    {
+      "claim": "Archive, cover images, statistics and leaderboard interfaces exist.",
+      "verification": "README, source inventory and selected archive test declarations; full behavior not inspected",
+      "evidence": [
+        "README.md",
+        "tests/parties.database.test.ts"
+      ]
+    }
+  ],
+  "technology": {
+    "architecture": "TypeScript monolith; React/Vite browser, Fastify backend, PostgreSQL, in-process Spotify worker",
+    "engines": {
+      "node": ">=24 <25",
+      "npm": ">=11 <12"
+    },
+    "dependencies": {
+      "@fastify/cookie": "^11.1.2",
+      "@fastify/helmet": "^13.1.1",
+      "@fastify/rate-limit": "^11.2.0",
+      "@fastify/static": "^10.1.5",
+      "@fastify/websocket": "^11.3.1",
+      "embedded-postgres": "18.4.0-beta.17",
+      "fastify": "^5.12.5",
+      "motion": "^14.1.0",
+      "pg": "^8.23.1",
+      "qrcode.react": "^4.2.0",
+      "react": "^19.3.0",
+      "react-dom": "^19.3.0",
+      "sharp": "^0.35.5",
+      "ws": "^8.22.0",
+      "zod": "^4.6.5"
+    },
+    "devDependencies": {
+      "@eslint/js": "^10.0.1",
+      "@testing-library/jest-dom": "^7.0.1",
+      "@testing-library/react": "^16.3.3",
+      "@types/node": "^24.19.1",
+      "@types/pg": "^8.23.1",
+      "@types/react": "^19.3.0",
+      "@types/react-dom": "^19.3.0",
+      "@types/ws": "^8.18.2",
+      "@vitejs/plugin-react": "^6.1.1",
+      "concurrently": "^10.0.6",
+      "eslint": "^10.11.0",
+      "eslint-plugin-react-hooks": "^7.1.1",
+      "eslint-plugin-react-refresh": "^0.5.7",
+      "globals": "^17.13.0",
+      "jsdom": "^30.1.1",
+      "jsqr": "^1.4.0",
+      "prettier": "^3.9.9",
+      "tsx": "^4.23.15",
+      "typescript": "^6.0.3",
+      "typescript-eslint": "^8.71.0",
+      "vite": "^8.3.2",
+      "vitest": "^5.0.3"
+    },
+    "license_declared": "ISC",
+    "license_limitation": "Manifest declaration only; no publication or third-party artwork rights inferred."
+  },
+  "data_handling": {
+    "creation": "Guests submit track selections and votes; hosts create and moderate parties. Backend retrieves Spotify metadata and stores party/request/vote/session state in PostgreSQL.",
+    "external_source": "Spotify Web API; no web scraping was identified in the bounded inspected path. This is not a whole-repository absence guarantee.",
+    "security_observed": [
+      "AES-256-GCM token encryption helper; SHA-256 token hashing and cryptographic random tokens.",
+      "Schema separates encrypted OAuth credentials from account, party and guest records.",
+      "Backend validation, host authorization checks, rate limiting and private-route response headers are present.",
+      "Fastify disables request URL logging and configures redaction and CSP."
+    ],
+    "limitations": "Static presence is not a security audit; current migrations and all data flows were not fully audited. No real user records or credentials inspected."
+  },
+  "theme": {
+    "path": "src/client/styles.css",
+    "font": "system-ui, sans-serif",
+    "colors": {
+      "background": "#111111",
+      "foreground": "#ffffff",
+      "accent": "#65b32e",
+      "accent_foreground": "#000000",
+      "secondary": "#bfbfbf",
+      "border": "#535353"
+    },
+    "supporting_spec": "PROJECT_SPEC.md reference palette section"
+  },
+  "safe_links": [
+    {
+      "url": "https://github.com/cbertrand451/CrowdCue/tree/6a1ed0c06bf3e5a80c97d79c25c7ac93c50283bd",
+      "kind": "pinned source",
+      "checked": "not fetched"
+    },
+    {
+      "url": "https://github.com/cbertrand451/CrowdCue/blob/6a1ed0c06bf3e5a80c97d79c25c7ac93c50283bd/README.md",
+      "kind": "documentation",
+      "checked": "not fetched"
+    }
+  ],
+  "demo": {
+    "verified_public_demo": null,
+    "note": "README provides local setup and Render/Supabase deployment instructions; no verified public app URL identified. Do not present a deployment template or private party invitation as a demo."
+  },
+  "relevant_excerpts": [
+    {
+      "path": "AGENTS.md",
+      "text": "Spotify handles actual music playback."
+    },
+    {
+      "path": "README.md",
+      "text": "Updating the playlist through the API does not guarantee immediate changes to an already loaded playback sequence; this needs live acceptance testing with the host's Spotify client."
+    },
+    {
+      "path": "src/client/styles.css",
+      "text": "--cue-accent: #65b32e;"
+    }
+  ],
+  "plans_and_unknowns": [
+    "Deployment instructions and provider configuration are not evidence of a running deployment.",
+    "Spotify credentials, granted scopes and live acceptance remain unverified.",
+    "Tests were read, not run; no passing-test claim or runtime capability certification.",
+    "Product specification includes historical task descriptions; implementation/test evidence takes precedence over treating every spec statement as shipped.",
+    "No user outcomes, adoption metrics, author history or publication permission established."
+  ],
+  "inferred_ideas": [],
+  "approvals": {
+    "source_content": false,
+    "design": false,
+    "publication": false
+  },
+  "file_references": {
+    "AGENTS.md": {
+      "commit": "6a1ed0c06bf3e5a80c97d79c25c7ac93c50283bd",
+      "blob": "e4b9c7f0d7924339a13c61cd1921486fa7d73c3f",
+      "sha256": "deb0715282df32275ff0b22c055a57b3b34295911096be64a24c15c83feaa2b1",
+      "inspection": "selected static excerpts"
+    },
+    "README.md": {
+      "commit": "6a1ed0c06bf3e5a80c97d79c25c7ac93c50283bd",
+      "blob": "387afb3f10b0c0887d5490bf68d4a29d4ed081bb",
+      "sha256": "e3716e8ed931443ad583a8ab43e0cda1cb9e26ff6c5daa8246251c9d016c93e0",
+      "inspection": "selected static excerpts"
+    },
+    "PROJECT_SPEC.md": {
+      "commit": "6a1ed0c06bf3e5a80c97d79c25c7ac93c50283bd",
+      "blob": "059843a0bf440504c818bf9f70115bf6ce6088ab",
+      "sha256": "f53f385672ae0f33533b18a9f74d249046a5d9a337a622d4610c5023efe98128",
+      "inspection": "selected static excerpts"
+    },
+    "package.json": {
+      "commit": "6a1ed0c06bf3e5a80c97d79c25c7ac93c50283bd",
+      "blob": "9ef05f456210d8ad57cd811ce800a834abb65ce8",
+      "sha256": "68153768f07578f845bae6b6bd42bb9269fee2586a1f37b873e6a3d3b0c693ec",
+      "inspection": "selected static excerpts"
+    },
+    "package-lock.json": {
+      "commit": "6a1ed0c06bf3e5a80c97d79c25c7ac93c50283bd",
+      "blob": "e5b1f204633d75044c068c7ee7fe44d9ce0ba15d",
+      "sha256": "8e8c0f799003cf799e666aacf3a9fd3fa79dc040523585a234470047de0cfae3",
+      "inspection": "hash and tracked presence only"
+    },
+    "DEPLOY.md": {
+      "commit": "6a1ed0c06bf3e5a80c97d79c25c7ac93c50283bd",
+      "blob": "adac39db031412fc1326dcd799cde890b4a98a9d",
+      "sha256": "59c1e15c13f038701bb765cbeb6f154cc061c8bfc29ba63fcd319eb428d09225",
+      "inspection": "selected static excerpts"
+    },
+    "src/client/styles.css": {
+      "commit": "6a1ed0c06bf3e5a80c97d79c25c7ac93c50283bd",
+      "blob": "203073c9a5dbd0dea9b3b57a633e071e552ccc35",
+      "sha256": "4ebddb20b23b6b917c3908231cfbe743d33d13d70742fc204401b1ce370bae02",
+      "inspection": "selected static excerpts"
+    },
+    "src/server/app.ts": {
+      "commit": "6a1ed0c06bf3e5a80c97d79c25c7ac93c50283bd",
+      "blob": "2233ffefd60f58e8ba362db95d3bbc8349874b3a",
+      "sha256": "dfc7c86d7f5911b7228a67200f273df38ea7f299d0119cba20c01475260624d8",
+      "inspection": "selected static excerpts"
+    },
+    "src/server/auth/crypto.ts": {
+      "commit": "6a1ed0c06bf3e5a80c97d79c25c7ac93c50283bd",
+      "blob": "b6716f53a541671cb9147b71b66989f233e2038c",
+      "sha256": "e234b82e3462a00ca601c5b9ac9d4a9230db74469e15c883b8eb48feb11ae5de",
+      "inspection": "selected static excerpts"
+    },
+    "src/server/requests/routes.ts": {
+      "commit": "6a1ed0c06bf3e5a80c97d79c25c7ac93c50283bd",
+      "blob": "38ad8fb53c378aaed57db899b5cebc2d86afcf58",
+      "sha256": "825babc2b95246a400e8c8a1629acc3d7a4b54ba3a3cfb062b7ebc249525a0d9",
+      "inspection": "selected static excerpts"
+    },
+    "src/server/requests/store.ts": {
+      "commit": "6a1ed0c06bf3e5a80c97d79c25c7ac93c50283bd",
+      "blob": "b1cead4b4baf4b5bb77c5ea92939ec7a460b8c9a",
+      "sha256": "44c46049dff81c9ca6e189fc7f2d6febc1c36321c5a7c1203e63705533fa05e8",
+      "inspection": "selected static excerpts"
+    },
+    "src/server/spotify/client.ts": {
+      "commit": "6a1ed0c06bf3e5a80c97d79c25c7ac93c50283bd",
+      "blob": "98e978a81489ad9f157fe36e532705d4b22162af",
+      "sha256": "4893f0c7b48d3a49fd1c9f6fdbfddb47c6d43092d12636baa96710d5bd7f4134",
+      "inspection": "selected static excerpts"
+    },
+    "src/server/realtime/hub.ts": {
+      "commit": "6a1ed0c06bf3e5a80c97d79c25c7ac93c50283bd",
+      "blob": "ca2fda722a9ca76b3ca683f5c96e367d90e7faa3",
+      "sha256": "53d3a3d4da2c4d3dd86f1cd32afb5e9559d4770d00ff6a82ea22a93422fcb8f8",
+      "inspection": "selected static excerpts"
+    },
+    "src/server/db/migrations/001-initial.ts": {
+      "commit": "6a1ed0c06bf3e5a80c97d79c25c7ac93c50283bd",
+      "blob": "1a9eb694cbfdfdb276dff0ea1f0ebb067da6bf78",
+      "sha256": "6baf37c2e0f093e9e7752cc62af905198d4b179048f1df8261e451d7929cf91f",
+      "inspection": "selected static excerpts"
+    },
+    "src/server/db/migrations/006-realtime.ts": {
+      "commit": "6a1ed0c06bf3e5a80c97d79c25c7ac93c50283bd",
+      "blob": "a0647d663b192e7c829f77f13fab76a2a6029d83",
+      "sha256": "7c25f715c80569c33d4d8663011a6e546c456c69ec2212e78e399ac567cc85f6",
+      "inspection": "selected static excerpts"
+    },
+    "tests/requests-client.test.tsx": {
+      "commit": "6a1ed0c06bf3e5a80c97d79c25c7ac93c50283bd",
+      "blob": "6bba08c9864bfcbdb043d885153ec7a1eefc6c72",
+      "sha256": "1425cfd1fd791360e2df1de07d42a6f6445deedf366796d4a456c3537b6a8777",
+      "inspection": "selected static excerpts"
+    },
+    "tests/parties.database.test.ts": {
+      "commit": "6a1ed0c06bf3e5a80c97d79c25c7ac93c50283bd",
+      "blob": "b024f05a7ce865c3876e547ebe8e89d76f6c1528",
+      "sha256": "3afd4cce79df94c48a54ee8a9f5968239eb94da3076a4d3d35b9cef9dcb36edf",
+      "inspection": "selected static excerpts"
+    },
+    "tests/spotify-playback.test.ts": {
+      "commit": "6a1ed0c06bf3e5a80c97d79c25c7ac93c50283bd",
+      "blob": "81bf2b66b26908045ea999c899bb789798376971",
+      "sha256": "712bf8f115510c3d6e5a44d18343f2b6ff0d36b49fbe7ffe7da74cb441be359f",
+      "inspection": "selected static excerpts"
+    },
+    "tests/playback.database.test.ts": {
+      "commit": "6a1ed0c06bf3e5a80c97d79c25c7ac93c50283bd",
+      "blob": "1a0a8352e73471da2a12e96ab5dd1cdbbc034ee2",
+      "sha256": "d3c9429a584b239340c8ac8f5a60e04893eb062ca0aa5a6562ae17b0e24bb898",
+      "inspection": "selected static excerpts"
+    },
+    "tests/realtime-hub.test.ts": {
+      "commit": "6a1ed0c06bf3e5a80c97d79c25c7ac93c50283bd",
+      "blob": "4cc8aab9972924a08a8c4031a6fcd4a2276a54a9",
+      "sha256": "72cc25c4538f06c09e9f2fc25420b148b6facfebeb9c8c9604c36da2b363219a",
+      "inspection": "selected static excerpts"
+    }
+  }
+}

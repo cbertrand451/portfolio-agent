@@ -1,0 +1,88 @@
+{
+  "contract": "portfolio-live-run-v1",
+  "run_id": "crowdcue-system-test",
+  "state": "awaiting_real_phone_source_content_approval",
+  "control_repository": "cbertrand451/portfolio-agent",
+  "control_branch": "codex/crowdcue-system-test",
+  "integration_base": "c9f98dca1458a296c3268116d16b679247e81a3d",
+  "source_repository": "cbertrand451/CrowdCue",
+  "source_branch": "codex/crowdcue-build",
+  "source_commit": "6a1ed0c06bf3e5a80c97d79c25c7ac93c50283bd",
+  "authorized_approver": "cbertrand451",
+  "source_evidence_sha256": "88eba40748e9f36a9c21cccd3d46c327ede7180ce2136d39ba8b10d38007ff7d",
+  "source_content_approved": false,
+  "direction_approved": false,
+  "assembled_design_approved": false,
+  "publication_authorized": false,
+  "planned_destination": "cbertrand451/cbertrand451.github.io",
+  "planned_route": "/portfolio-generated/cbertrand451/crowdcue/case-study/",
+  "event_bridge_verified": true,
+  "automatic_dispatch_enabled": false,
+  "handshake_marker": "CROWDCUE_EVENT_ACK_20261204",
+  "next": "Wait for a real source-content approval on PR #3. The event task validates and atomically records it, then an independent reviewer observes the live receipt before real serialized direction planners prepare the next phone review. No visual or publication approval is implied.",
+  "boundaries": [
+    "source repos read-only",
+    "signed-in Codex only; no API keys or paid fallback",
+    "no publication before exact artifact/destination approval",
+    "one separate specialist at a time",
+    "no simulated worker or mock generation"
+  ],
+  "control_pr": "https://github.com/cbertrand451/portfolio-agent/pull/3",
+  "event_probe": {
+    "request": "https://github.com/cbertrand451/portfolio-agent/pull/3#issuecomment-7418216779",
+    "response": "https://github.com/cbertrand451/portfolio-agent/pull/3#issuecomment-7418221490",
+    "responder": "chatgpt-codex-connector[bot]",
+    "response_text": "To use Codex here, create an environment for this repo.",
+    "github_event_reached_codex": true,
+    "agent_task_started": false,
+    "required_setup_url": "https://chatgpt.com/codex/cloud/settings/environments"
+  },
+  "event_probe_retries": [
+    {
+      "request": "https://github.com/cbertrand451/portfolio-agent/pull/3#issuecomment-7418561011",
+      "response": "https://github.com/cbertrand451/portfolio-agent/pull/3#issuecomment-7418564946",
+      "responder": "chatgpt-codex-connector[bot]",
+      "response_text": "To use Codex here, create an environment for this repo.",
+      "operator_report": "Environment published; only deviation was full internet access.",
+      "agent_task_started": false,
+      "newer_cloud_observation": "Current instance is connected; a newer published configuration exists. This does not prove legacy integration registration."
+    }
+  ],
+  "legacy_settings_observation": "Operator reports https://chatgpt.com/codex/settings/environments opens ChatGPT home; do not repeat this link as a working setup path.",
+  "event_transport": "Work GitHub PR-comment webhook; not native legacy Codex mention",
+  "work_probe": {
+    "request": "https://github.com/cbertrand451/portfolio-agent/pull/3#issuecomment-7418768371",
+    "response": "https://github.com/cbertrand451/portfolio-agent/pull/3#issuecomment-7418785934",
+    "challenge": "CROWDCUE_PROBE_20261204_B",
+    "task_conversation": "https://chatgpt.com/c/6b12f4fe-5980-83ea-bb6d-e60d9e8b4efe",
+    "recorded_run_status": "completed",
+    "matching_reply_observed": true,
+    "no_polling_schedule": true,
+    "environment_binding_verified": false,
+    "real_coding_or_specialists_in_event_task_verified": true
+  },
+  "worker_capability": {
+    "request": "https://github.com/cbertrand451/portfolio-agent/pull/3#issuecomment-7418825303",
+    "response": "https://github.com/cbertrand451/portfolio-agent/pull/3#issuecomment-7418860554",
+    "shell": "Python 3.12.16 in hosted Work scratch workspace",
+    "separate_repo_analyst": "completed with inherited parent model and exact role instructions",
+    "control_checkout": "isolated public control checkout pinned at c9d051fc6cf43edfce2bdff527ddef87b4965db9 in hosted Work runtime",
+    "named_codex_cloud_environment_binding": "not established; hosted Work runtime is the selected transport worker, not the legacy Codex integration"
+  },
+  "phone_review": {
+    "review_path": "runs/crowdcue-system-test/02-phone-review/review-v1.json",
+    "receipts_directory": "runs/crowdcue-system-test/02-phone-review/receipts",
+    "adapter": "src/portfolio_agent/phone_review.py",
+    "live_human_approval_observed": false,
+    "coordinator_validation": {
+      "source_review_comment": "https://github.com/cbertrand451/portfolio-agent/pull/3#issuecomment-7419069600",
+      "adapter_commit": "de7287612283191c2bd824ad1a8b6b12774e2170",
+      "targeted_tests_passed": 34,
+      "ruff_lint": "passed",
+      "ruff_format": "passed",
+      "live_human_approval_observed": false,
+      "full_suite_passed": 1049,
+      "full_suite_skipped": 32
+    }
+  }
+}
