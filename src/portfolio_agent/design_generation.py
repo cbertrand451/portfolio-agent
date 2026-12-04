@@ -3,6 +3,7 @@
 import hashlib
 import json
 import re
+from pathlib import PurePosixPath
 
 from pydantic import ValidationError
 
@@ -56,20 +57,31 @@ No borrowed branding or characters. Keep useful negative space and clear silhoue
 class DesignError(ValueError):
     """Fixed codes only: never leak untrusted prompts or provider responses."""
 
+    def __init__(self, code, *, details=None, raw_response=None):
+        super().__init__(code)
+        self.details = details or {}
+        self.raw_response = raw_response
+
 
 def context_from_capture(captured, report, extra_downloaded=None):
     """Use only blobs already integrity-checked by the pinned source capture."""
     allowed = []
     for path, data in {**captured.downloaded, **(extra_downloaded or {})}.items():
         name = path.casefold()
-        if name.startswith("readme") or name in {
-            "colors/theme.json",
-            ".streamlit/config.toml",
-            "styles/base.css",
-            "src/styles.css",
-            "package.json",
-            "pyproject.toml",
-        }:
+        if (
+            name.startswith("readme")
+            or PurePosixPath(name).suffix in {".css", ".scss"}
+            or "theme" in PurePosixPath(name).name
+            or name
+            in {
+                "colors/theme.json",
+                ".streamlit/config.toml",
+                "styles/base.css",
+                "src/styles.css",
+                "package.json",
+                "pyproject.toml",
+            }
+        ):
             try:
                 text = data.decode("utf-8")
             except UnicodeError:
@@ -87,7 +99,7 @@ def context_from_capture(captured, report, extra_downloaded=None):
             if color in {item.color.lower() for item in colors}:
                 continue
             prefix = excerpt.text[max(0, match.start() - 40) : match.start()].lower()
-            role = "primary" if re.search(r'primary(?:color)?["\s:=]*$', prefix) else "source"
+            role = "primary" if re.search(r'primary(?:color)?["\s:=\x27]*$', prefix) else "source"
             colors.append(
                 PaletteSource(path=excerpt.path, sha256=excerpt.sha256, color=color, role=role)
             )
@@ -121,6 +133,7 @@ def make_request(context, preferences, reference_revision=None):
 
 
 def _response(provider, request, model, limits):
+    raw = None
     try:
         if len(request.model_dump_json().encode()) > limits.max_context_bytes:
             raise DesignError("design_context_too_large")
@@ -129,8 +142,34 @@ def _response(provider, request, model, limits):
             raise DesignError("design_response_too_large")
         value = json.loads(raw, object_pairs_hook=json_object)
         return model.model_validate(value)
-    except (ValidationError, ValueError, TypeError, RecursionError, UnicodeError, ProviderError):
-        raise DesignError("design_invalid_model_response") from None
+    except ProviderError as error:
+        code = str(error)
+        if not re.fullmatch(r"provider_[a-z_]{1,80}", code):
+            code = "design_provider_failed"
+        metrics = {
+            k: v
+            for k, v in getattr(provider, "last_metrics", {}).items()
+            if k in {"eval_count", "prompt_eval_count", "eval_duration", "total_duration"}
+            and type(v) is int
+        }
+        raise DesignError(code, details={"schema": model.__name__, "metrics": metrics}) from None
+    except ValidationError as error:
+        raise DesignError(
+            "design_schema_invalid",
+            details={
+                "schema": model.__name__,
+                "issues": error.errors(
+                    include_input=False, include_context=False, include_url=False
+                ),
+            },
+            raw_response=raw,
+        ) from None
+    except DesignError:
+        raise
+    except (ValueError, TypeError, RecursionError, UnicodeError):
+        raise DesignError(
+            "design_invalid_model_response", details={"schema": model.__name__}, raw_response=raw
+        ) from None
 
 
 def generate_design(request, provider, limits, author, library_root=None):
@@ -138,6 +177,20 @@ def generate_design(request, provider, limits, author, library_root=None):
     if provider.identity.kind == "mock":
         raise DesignError("design_real_provider_required")
     plan = _response(provider, request, DesignPlan, limits)
+    source_words = " ".join(item.text for item in request.context.excerpts).lower()
+    design_words = " ".join(
+        [
+            plan.subject,
+            plan.metaphor,
+            plan.hero_direction,
+            *(c.art_direction for c in plan.chapters),
+        ]
+    ).lower()
+    markers = ("basketball", "illini", "uiuc", "dribbl")
+    if not any(word in source_words for word in markers[:3]) and any(
+        word in design_words for word in markers
+    ):
+        raise DesignError("design_reference_subject_leakage")
     paths = {item.path for item in request.context.excerpts}
     if any(not set(c.evidence_paths) <= paths for c in plan.chapters):
         raise DesignError("design_unknown_evidence_path")
@@ -159,7 +212,11 @@ def generate_design(request, provider, limits, author, library_root=None):
             art_direction=direction,
             palette=plan.palette,
         )
-        response = _response(provider, art_request, ArtResponse, limits)
+        try:
+            response = _response(provider, art_request, ArtResponse, limits)
+        except DesignError as error:
+            error.details["asset"] = key
+            raise
         try:
             drawing = PixelDrawing(
                 width=320, height=200, palette=plan.palette.model_dump(), frames=(response.shapes,)

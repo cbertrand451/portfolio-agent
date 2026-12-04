@@ -211,6 +211,8 @@ def test_ack_only_writes_agent_state_and_uses_compare_and_swap(policy, monkeypat
     api = API([repo(1), repo(2, "new")], ledger)
     plan = discovery_plan(api, policy)
     monkeypatch.setenv("GITHUB_REPOSITORY", "colin/agent")
+    monkeypatch.setenv("GITHUB_REF", "refs/heads/main")
+    monkeypatch.setenv("GITHUB_EVENT_NAME", "schedule")
     acknowledge(api, policy, plan, [{"repository_id": 2, "repository": "colin/new"}], "123")
     assert len(api.writes) == 1
     method, path, body = api.writes[0]
@@ -227,6 +229,8 @@ def test_ack_cannot_write_to_original_source_or_unknown_repo(policy, monkeypatch
     api = API([repo(2, "new")], DiscoveryLedger(account="colin"))
     plan = discovery_plan(api, policy)
     monkeypatch.setenv("GITHUB_REPOSITORY", "colin/new")
+    monkeypatch.setenv("GITHUB_REF", "refs/heads/main")
+    monkeypatch.setenv("GITHUB_EVENT_NAME", "schedule")
     with pytest.raises(ValueError, match="scope_mismatch"):
         acknowledge(api, policy, plan, [], "123")
     monkeypatch.setenv("GITHUB_REPOSITORY", "colin/agent")

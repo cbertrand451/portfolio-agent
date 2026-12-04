@@ -275,6 +275,21 @@ def probe(installed, output, browser, wheel_sha256, revision):
             outputs["pixel-world"]["browser_validation"] = validation.model_dump(mode="json")
         result["checks"].append(stage)
         result["checks"].append("installed_preview_resources")
+        stage = "installed_automatic_design_resources"
+        from portfolio_agent.design_generation import synthetic_design
+        from portfolio_agent.design_render import read_design, write_design
+        from portfolio_agent.design_workflow import fixture_request
+
+        design = output / "automatic-design"
+        write_design(synthetic_design(fixture_request(output / "automatic-design-work")), design)
+        design_draft, design_payloads = read_design(design)
+        require(design_draft.font == "Pixelify Sans", "shared_font_not_packaged")
+        require("assets/pixelify.ttf" in design_payloads, "design_font_missing")
+        if browser:
+            from portfolio_agent.design_review import validate_design
+
+            validate_design(design, output / "automatic-design-checks")
+        result["checks"].append(stage)
         if browser:
             result["checks"].append("chromium_desktop_mobile_all_packages")
         stage = "installed_module_locations"

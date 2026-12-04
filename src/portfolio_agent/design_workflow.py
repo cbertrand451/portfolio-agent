@@ -103,7 +103,12 @@ def discovery_plan(api, policy):
 
 def acknowledge(api, policy, plan, drafts, run_id):
     """Called only after artifact upload. Conditional state writes target the agent repo alone."""
-    if os.environ.get("GITHUB_REPOSITORY", "").casefold() != policy.agent_repository.casefold():
+    if (
+        os.environ.get("GITHUB_REPOSITORY", "").casefold() != policy.agent_repository.casefold()
+        or os.environ.get("GITHUB_REF") != "refs/heads/main"
+        or os.environ.get("GITHUB_EVENT_NAME") not in {"schedule", "workflow_dispatch"}
+        or not str(run_id).isdigit()
+    ):
         raise ValueError("design_state_write_scope_mismatch")
     current, revision = load_ledger(api, policy)
     if revision != plan["revision"]:
@@ -163,11 +168,17 @@ def design_for_repository(api, policy, repository, output, work, provider=None):
         "styles/base.css",
         "src/styles.css",
     }
+    extra_requests = 0
     for file in captured.files:
-        if file.path.casefold() not in palette_paths or file.path in captured.downloaded:
+        name = file.path.casefold()
+        relevant = (
+            name in palette_paths or name.endswith((".css", ".scss")) or "theme" in Path(name).name
+        )
+        if not relevant or file.path in captured.downloaded:
             continue
-        if file.size > 65536 or time.monotonic() > deadline:
+        if file.size > 65536 or time.monotonic() > deadline or extra_requests >= 8:
             continue
+        extra_requests += 1
         blob = Blob.model_validate(api.source_blob(repository, file.sha))
         data = base64.b64decode("".join(blob.content.split()), validate=True)
         if blob.sha != file.sha or len(data) != file.size or git_sha("blob", data) != file.sha:
@@ -372,11 +383,17 @@ def main(argv=None):
                         "stage": args.mode,
                         "publication_authorized": False,
                         "design_approved": False,
+                        "details": getattr(error, "details", {}),
                     },
                     indent=2,
                 ),
                 encoding="utf-8",
             )
+            raw = getattr(error, "raw_response", None)
+            if args.mode == "qualify" and isinstance(raw, bytes) and len(raw) <= 65536:
+                # This lane uses synthetic public sample text. The response is data,
+                # saved for diagnosis only; it is never imported or executed.
+                (args.output / "unvalidated-model-response.txt").write_bytes(raw)
         print(
             json.dumps({"status": "failed", "error": safe, "publication_authorized": False}),
             file=sys.stderr,
