@@ -1,0 +1,4 @@
+# Project-scoped local Codex defaults. Cloud must verify its own effective controls.
+[agents]
+enabled = true
+max_concurrent_threads_per_session = 1

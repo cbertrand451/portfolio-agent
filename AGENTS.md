@@ -1,5 +1,18 @@
 # Portfolio agent repository
 
+## Portfolio network entry point
+
+For explicitly requested portfolio-network planning or generation, read
+`docs/portfolio-agent-network.md` and `.agents/portfolio-network.json`.
+Use the separate project agents in `.codex/agents/` where the client supports
+custom agents. In cloud sessions, verify real delegation and the effective
+controls first; the local TOML defaults are not proof of cloud enforcement.
+Keep specialists separate, serialize them, inherit the chosen parent model,
+and checkpoint before human-review or allowance waits. Never start paid fallback
+inference or alter billing settings. Ordinary repository maintenance does not
+automatically launch the network. Defining these agents does not activate cloud
+generation, scheduled dispatch or publication.
+
 Work from this directory (the inner Git repository). Python 3.11+, Pydantic,
 static website packages, optional Pillow and Python Playwright are the architecture.
 Read README.md and the relevant docs before changing a package contract.

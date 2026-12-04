@@ -1,0 +1,47 @@
+{
+  "contract": "portfolio-agent-network-v1",
+  "execution": "signed_in_codex_cloud",
+  "repository": "cbertrand451/portfolio-agent",
+  "integration_branch": "develop",
+  "environment_name": "portfolio-agent",
+  "cloud_preflight_verified": false,
+  "automatic_dispatch_enabled": false,
+  "source_repositories_read_only": true,
+  "billing": {
+    "mode": "included_allowance_only",
+    "api_keys_allowed": false,
+    "paid_fallback_allowed": false,
+    "purchases_allowed": false,
+    "paid_resets_allowed": false,
+    "automatic_free_reset_redemption": false,
+    "require_zero_credit_balance": true,
+    "require_automatic_reload_off": true,
+    "stop_before_used_percent": 80,
+    "snapshot_max_age_seconds": 120,
+    "project_guard_is_billing_cap": false
+  },
+  "limits": {
+    "concurrent_specialists": 1,
+    "recursive_delegation": false,
+    "components_per_run": 1,
+    "specialist_turns_per_stage": 2,
+    "refinement_rounds": 2,
+    "standard_speed_only": true,
+    "inherit_parent_model": true
+  },
+  "roles": [
+    {"name": "portfolio_coordinator", "output": "run-checkpoint.json", "next": ["repo_analyst"]},
+    {"name": "repo_analyst", "output": "repository-evidence.json", "next": ["creative_planner"]},
+    {"name": "creative_planner", "output": "creative-brief.json", "next": ["visual_director"]},
+    {"name": "visual_director", "output": "visual-system.json", "next": ["experience_architect"]},
+    {"name": "experience_architect", "output": "page-plan.json", "next": ["story_editor"]},
+    {"name": "story_editor", "output": "story-draft.json", "next": ["component_artist"]},
+    {"name": "component_artist", "output": "component-manifest.json", "next": ["frontend_builder", "quality_reviewer"]},
+    {"name": "frontend_builder", "output": "preview-manifest.json", "next": ["quality_reviewer"]},
+    {"name": "quality_reviewer", "output": "review-findings.json", "next": ["component_artist", "frontend_builder", "release_steward"]},
+    {"name": "release_steward", "output": "release-proposal.json", "next": []}
+  ],
+  "human_gates": ["direction", "silhouette", "component_detail", "assembled_design", "source_content", "publication"],
+  "on_low_or_unknown_allowance": "checkpoint_and_wait_for_allowance",
+  "on_missing_delegation": "stop_without_single_agent_substitution"
+}
