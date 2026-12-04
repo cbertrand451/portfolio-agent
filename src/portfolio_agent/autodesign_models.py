@@ -126,6 +126,16 @@ class DrawingRequest(Record):
     palette: DesignPalette
 
 
+class DirectorPrompt(Record):
+    contract: Literal["project-design-request-v1"] = "project-design-request-v1"
+    instructions: str
+    request_sha256: Digest
+    repository: RepositoryName
+    source_excerpts: dict[str, str]
+    source_colors: tuple[PaletteSource, ...]
+    preferences: tuple[str, ...]
+
+
 class DesignDraft(Record):
     contract: Literal["project-design-draft-v1"] = "project-design-draft-v1"
     request: DesignRequest
@@ -134,6 +144,7 @@ class DesignDraft(Record):
     drawings: dict[Key, PixelDrawing] = Field(min_length=3, max_length=5)
     author: str = Field(min_length=1, max_length=80)
     font: Literal["Pixelify Sans"] = "Pixelify Sans"
+    adjustments: tuple[str, ...] = Field(default=(), max_length=16)
     content_review_required: Literal[True] = True
     design_approved: Literal[False] = False
     publication_authorized: Literal[False] = False

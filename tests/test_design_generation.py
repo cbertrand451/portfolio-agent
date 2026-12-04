@@ -102,6 +102,39 @@ def test_request_and_source_scope_are_not_forgeable(design_request):
         type(design_request).model_validate(value)
 
 
+def test_palette_is_extracted_from_theme_and_nonstandard_css():
+    import hashlib
+    from types import SimpleNamespace
+
+    from portfolio_agent.design_generation import context_from_capture
+
+    theme = b'{"primary":"#FF5F05","secondary":"#13294B"}'
+    css = b":root { --leaf: #4f8968; }"
+    captured = SimpleNamespace(
+        downloaded={"README.md": b"# Garden notes", "colors/theme.json": theme},
+        source=SimpleNamespace(repository_id=12, commit_sha="a" * 40),
+    )
+    report = SimpleNamespace(repository="colin/garden", dependencies=(), encode=lambda: "{}")
+    context = context_from_capture(captured, report, {"app/globals.css": css})
+    assert any(c.role == "primary" and c.color.lower() == "#ff5f05" for c in context.colors)
+    assert any(
+        c.path == "app/globals.css" and c.sha256 == hashlib.sha256(css).hexdigest()
+        for c in context.colors
+    )
+
+
+def test_basketball_reference_is_not_recycled_into_other_projects(design_request):
+    class Leaking(RecordingProvider):
+        def generate_structured(self, req, schema):
+            value = json.loads(super().generate_structured(req, schema))
+            if req.contract == "project-design-request-v1":
+                value["subject"] = "Illini basketball"
+            return json.dumps(value).encode()
+
+    with pytest.raises(DesignError, match="reference_subject_leakage"):
+        generate_design(design_request, Leaking(design_request), GenerationConfig(), "Author")
+
+
 def test_low_contrast_rejected():
     with pytest.raises(ValidationError, match="contrast"):
         DesignPalette(
@@ -236,6 +269,17 @@ def test_ack_cannot_write_to_original_source_or_unknown_repo(policy, monkeypatch
     monkeypatch.setenv("GITHUB_REPOSITORY", "colin/agent")
     with pytest.raises(ValueError, match="unplanned"):
         acknowledge(api, policy, plan, [{"repository_id": 99, "repository": "colin/new"}], "123")
+    assert api.writes == []
+
+
+def test_discovery_write_rejects_nonproduction_refs(policy, monkeypatch):
+    api = API([repo(1)])
+    plan = discovery_plan(api, policy)
+    monkeypatch.setenv("GITHUB_REPOSITORY", "colin/agent")
+    monkeypatch.setenv("GITHUB_REF", "refs/heads/untrusted")
+    monkeypatch.setenv("GITHUB_EVENT_NAME", "workflow_dispatch")
+    with pytest.raises(ValueError, match="scope_mismatch"):
+        acknowledge(api, policy, plan, [], "123")
     assert api.writes == []
 
 

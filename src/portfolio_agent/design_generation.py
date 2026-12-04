@@ -18,8 +18,10 @@ from .autodesign_models import (
     DesignPalette,
     DesignPlan,
     DesignRequest,
+    DirectorPrompt,
     DrawingRequest,
     PaletteSource,
+    contrast,
 )
 from .evidence import json_object
 from .pixel_drawing import PixelDrawing
@@ -34,7 +36,11 @@ Do not copy the Illini basketball trail, player, jerseys or colors into unrelate
 Use source colors when provided; accent MUST equal the primary source color if present, otherwise
 one source color. Choose high-contrast ink and surfaces. Without source colors use judgment.
 Pixelify Sans and dimensional title art are shared, while layout and imagery are individual.
-Write 2-4 concise human-focused chapters, citing only excerpt paths in context. Distinguish plans
+Write TWO concise human-focused chapters, citing only exact source paths (no # headings).
+Describe ONLY activities stated in the source. Do not invent seasons, challenges or results.
+Each art_direction must name concrete objects from this subject, not repeat style instructions.
+Do not put font, lettering or semantic-heading instructions into the chapter art directions.
+Distinguish plans
 from verified facts. Do not invent outcomes, performance, statistics or deployed features.
 Art directions should describe specific objects, composition, layers, shading and light, not code.
 No scores, avatars, movement controls or required game mechanics unless explicitly requested.
@@ -132,7 +138,7 @@ def make_request(context, preferences, reference_revision=None):
     return DesignRequest(request_sha256=identity(core), **core)
 
 
-def _response(provider, request, model, limits):
+def _response(provider, request, model, limits, normalize=None):
     raw = None
     try:
         if len(request.model_dump_json().encode()) > limits.max_context_bytes:
@@ -141,6 +147,8 @@ def _response(provider, request, model, limits):
         if not isinstance(raw, bytes) or len(raw) > limits.max_response_bytes:
             raise DesignError("design_response_too_large")
         value = json.loads(raw, object_pairs_hook=json_object)
+        if normalize is not None:
+            value = normalize(value)
         return model.model_validate(value)
     except ProviderError as error:
         code = str(error)
@@ -176,7 +184,69 @@ def generate_design(request, provider, limits, author, library_root=None):
     """Separate bounded director and artist calls; errors never silently use mock art."""
     if provider.identity.kind == "mock":
         raise DesignError("design_real_provider_required")
-    plan = _response(provider, request, DesignPlan, limits)
+    prompt = DirectorPrompt(
+        instructions=DESIGN_INSTRUCTIONS,
+        request_sha256=request.request_sha256,
+        repository=request.context.repository,
+        source_excerpts={e.path: e.text[:3000] for e in request.context.excerpts},
+        source_colors=request.context.colors,
+        preferences=tuple(
+            item.value
+            for item in request.preferences.items
+            if item.key
+            in {
+                "pixel_detail",
+                "readability",
+                "project_individuality",
+                "consistency",
+                "project_themes",
+            }
+        ),
+    )
+    adjustments = []
+
+    def normalize(value):
+        if not isinstance(value, dict):
+            return value
+        palette = value.get("palette")
+        if isinstance(palette, dict) and all(
+            isinstance(palette.get(k), str) and re.fullmatch(r"#[0-9a-fA-F]{6}", palette[k])
+            for k in DesignPalette.model_fields
+        ):
+            primary = next((c.color for c in request.context.colors if c.role == "primary"), None)
+            if primary is None and request.context.colors:
+                primary = request.context.colors[0].color
+            if primary and palette["accent"].lower() != primary.lower():
+                palette["accent"] = primary
+                adjustments.append("Applied the source project accent color.")
+            if min(contrast(palette["ink"], palette[k]) for k in ("background", "surface")) < 4.5:
+                choices = (palette["ink"], "#081322", "#fff5df", "#767676")
+                readable = next(
+                    (
+                        c
+                        for c in choices
+                        if min(contrast(c, palette[k]) for k in ("background", "surface")) >= 4.5
+                    ),
+                    None,
+                )
+                if readable is None:
+                    palette["surface"] = palette["background"]
+                    readable = max(choices, key=lambda c: contrast(c, palette["background"]))
+                palette["ink"] = readable
+                adjustments.append("Applied a readable body foreground to the proposed palette.")
+        paths = {e.path for e in request.context.excerpts}
+        for chapter in value.get("chapters", []) if isinstance(value.get("chapters"), list) else []:
+            if not isinstance(chapter, dict) or not isinstance(chapter.get("evidence_paths"), list):
+                continue
+            for index, path in enumerate(chapter["evidence_paths"]):
+                if isinstance(path, str) and path not in paths and path.partition("#")[0] in paths:
+                    chapter["evidence_paths"][index] = path.partition("#")[0]
+                    note = "Linked to the verified source file instead of an unverified heading."
+                    if note not in adjustments:
+                        adjustments.append(note)
+        return value
+
+    plan = _response(provider, prompt, DesignPlan, limits, normalize)
     source_words = " ".join(item.text for item in request.context.excerpts).lower()
     design_words = " ".join(
         [
@@ -244,7 +314,12 @@ def generate_design(request, provider, limits, author, library_root=None):
                     drawing=chunk,
                 )
     return DesignDraft(
-        request=request, provider=provider.identity, plan=plan, drawings=drawings, author=author
+        request=request,
+        provider=provider.identity,
+        plan=plan,
+        drawings=drawings,
+        author=author,
+        adjustments=tuple(adjustments),
     )
 
 
