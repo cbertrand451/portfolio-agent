@@ -1,0 +1,14 @@
+{
+  "title": "Pixel Basketball",
+  "description": "A crisp, square-pixel silhouette of an orange basketball with dark seams, featuring a bright upper-left highlight and deep lower-right shading.",
+  "composition": "centered",
+  "layers": [
+    "base_silhouette",
+    "detail_highlight",
+    "detail_shading",
+    "seams"
+  ],
+  "layout": "stack",
+  "title_position": "top",
+  "motion": "none"
+}

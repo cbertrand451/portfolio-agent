@@ -1,0 +1,12 @@
+{
+  "title": "Basketball Silhouette",
+  "description": "A detailed, pixelated silhouette of a basketball with a subtle cast shadow.",
+  "composition": "The basketball is shown in a stepped circular silhouette with dark curved seams. The upper-left side has a light highlight, while the lower-right side has a shaded ramp. The basketball is made of orange with a transparent surround.",
+  "layers": [
+    "frozen base silhouette",
+    "detail layer with enhanced highlights and shading"
+  ],
+  "layout": "split",
+  "title_position": "center",
+  "motion": "none"
+}

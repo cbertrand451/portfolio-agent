@@ -1,0 +1,23 @@
+{
+  "status": "passed",
+  "checks": [
+    "desktop_mobile",
+    "local_assets",
+    "readable_font",
+    "no_overflow",
+    "reduced_motion"
+  ],
+  "screenshots": [
+    {
+      "path": "base-1100.png",
+      "sha256": "beba2675049616e8781b5d5fef9a335818c8fc031c8ef8b22b20a1a4dc78c1f9"
+    },
+    {
+      "path": "base-390.png",
+      "sha256": "cee4b351aa13c52a769213dfa0534355daec396bb5ec95d9951f366c0eb5d38d"
+    }
+  ],
+  "artistic_quality": "requires_visual_review",
+  "design_approved": false,
+  "publication_authorized": false
+}

@@ -1,0 +1,9 @@
+{
+  "observed": "The candidate image shows a minimal, abstract composition: a cream-colored rectangle on the left and a smaller white rectangle above it, both against a black background. There is no basketball, hoop, net, or any recognizable sports imagery.",
+  "findings": [
+    "Silhouette: The shapes are overly simplified and lack the expected basketball silhouette; they resemble generic blocks rather than a ball or court elements.",
+    "Material: No texture or surface detail is present—no orange leather grain, seam lines, or net structure.",
+    "Lighting: There is no directional lighting or shading; both rectangles appear flat with no highlights or shadows to suggest depth or form."
+  ],
+  "next_change": "Replace the abstract blocks with a clearly rendered basketball and hoop using source-derived colors (orange/navy), apply crisp pixel-style shading, add subtle detached shadow, and ensure the silhouette matches the reference's sports context."
+}

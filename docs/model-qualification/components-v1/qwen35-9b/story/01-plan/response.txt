@@ -1,0 +1,14 @@
+{
+  "title": "The Analyst's Desk",
+  "description": "A focused storytelling component depicting the quiet preparation of basketball data, featuring a notebook, game sheets, and a ball on a wood desk.",
+  "composition": "single_component",
+  "layers": [
+    "background_wood_desk",
+    "upper_left_light_source",
+    "basketball_object",
+    "notebook_stack_with_sheets"
+  ],
+  "layout": "stack",
+  "title_position": "center",
+  "motion": "none"
+}

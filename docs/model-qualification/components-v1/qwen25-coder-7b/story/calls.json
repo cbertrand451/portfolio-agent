@@ -1,0 +1,23 @@
+[
+  {
+    "stage": "01-plan",
+    "status": "passed",
+    "images": 0,
+    "metrics": {
+      "eval_count": 315,
+      "prompt_eval_count": 501,
+      "eval_duration": 66660500000,
+      "prompt_eval_duration": 12144468000,
+      "total_duration": 82106464104,
+      "load_duration": 3296954992
+    },
+    "seconds": 82.109
+  },
+  {
+    "stage": "02-base",
+    "status": "failed",
+    "images": 0,
+    "error_type": "ProviderError",
+    "seconds": 600.001
+  }
+]

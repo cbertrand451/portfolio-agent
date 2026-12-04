@@ -1,0 +1,9 @@
+{
+    "observed": "The candidate image is a low-resolution, pixelated composition that appears to be an abstract arrangement of horizontal color bands. It lacks any discernible subject matter, context, or narrative related to the reference image's theme of 'Illini Basketball'. The visible evidence includes: 1) A complete absence of a basketball court, arena, or city skyline. 2) No representation of the specified UIUC palette (navy, orange, etc.) in a coherent way; colors are applied as flat bands without texture or shading. 3) No hierarchy or focal point exists, making it impossible to place a title or story.",
+    "findings": [
+        "Silhouette: The candidate image has no silhouette of a basketball court or arena. It is purely abstract color blocks.",
+        "Material: There is no attempt at material shading. The colors are flat and lack the wood texture, lighting, or depth specified in the brief.",
+        "Lighting: Lighting is non-existent. There are no light sources, shadows, or highlights to create a 3D effect or atmosphere (e.g., stadium lights). The reference image's dark night sky and illuminated court are completely missing here."
+    ],
+    "next_change": "Reconstruct the scene from the reference image. Start by creating the background: a dark navy city skyline with lit windows. Then, build the mid-ground: the arena stands filled with pixelated fans in orange and blue. Finally, create the foreground: the basketball court with its lines, center circle, and hoop. Apply the specified palette to these elements, adding subtle shading to suggest depth and"
+}

@@ -1,0 +1,11 @@
+{
+  "status": "failed",
+  "model_key": "qwen25-coder-7b",
+  "case": "card",
+  "code_revision": "ce87283c2d31a4705425093f7e99cab7ede0641c",
+  "design_approved": false,
+  "publication_authorized": false,
+  "error_type": "ProviderError",
+  "error": "provider_deadline_exceeded",
+  "elapsed_seconds": 673.119
+}

@@ -1,5 +1,9 @@
 # GitHub component model comparison
 
+The first comparison has completed. Read the [retained results and visual review](model-qualification/components-v1/README.md).
+Three pipelines completed, six failed under their limits, and no result met the
+approved artwork standard. No production artist was selected.
+
 This is an explicit, bounded qualification experiment, not automatic production
 generation. The approved Illini study and original dashboard repository are not
 changed. All artwork, layouts, writing and model critiques remain proposals.

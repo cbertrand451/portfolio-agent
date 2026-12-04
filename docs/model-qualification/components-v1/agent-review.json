@@ -1,0 +1,78 @@
+{
+  "contract": "component-trial-agent-review-v1",
+  "comparison_sha256": "1de32edc3292484075107d6fb89186bac754cbfef976aab4ed679b1e2b11a357",
+  "findings_file": "README.md",
+  "findings_sha256": "da2a45b1a7cbb2872f542e2dfd9c1faa7ec4d1719f528cb12dabd8e9e2e5050b",
+  "inspected_images": [
+    {
+      "path": "qwen35-9b/basketball/first.png",
+      "sha256": "a8ee9a6800c528eae08378401347460e4d2aa9d70dfe1ccf8316750bbe9e8f7d"
+    },
+    {
+      "path": "qwen35-9b/basketball/revised.png",
+      "sha256": "a8ee9a6800c528eae08378401347460e4d2aa9d70dfe1ccf8316750bbe9e8f7d"
+    },
+    {
+      "path": "qwen35-4b/card/first.png",
+      "sha256": "7dc8e244338fea94b0c8da5fc57df595722dbc64b6ed3ad4d24aef635e854b08"
+    },
+    {
+      "path": "qwen35-4b/card/revised.png",
+      "sha256": "9b13dfd6d9166024d405a7e4e7ba2ba745f7e128e7d847ec4cf38721e92bf684"
+    },
+    {
+      "path": "qwen35-9b/card/first.png",
+      "sha256": "07c216ccfb583d311ba1e4a881c4cc60ab99b06d56a2e69d792e4c6c1207e44b"
+    },
+    {
+      "path": "qwen35-9b/card/revised.png",
+      "sha256": "9d67a48cf3256967a7a38c56680f5ec4f388d3c8199b40c3d1abed8ef3dcbb41"
+    },
+    {
+      "path": "qwen35-4b/basketball/first.png",
+      "sha256": "06292ad6e242dec3b3e3dc78dd4fbaf0df78385bdc72e4008c69c899dfc4e48a"
+    },
+    {
+      "path": "qwen25-coder-7b/basketball/base.png",
+      "sha256": "304d3a900d96987c278423ac9d977aadde5f8de196dba6a1955eb225c094b655"
+    },
+    {
+      "path": "qwen35-9b/basketball/browser/revised-390.png",
+      "sha256": "68cbc2a7c17ca0bf6cb115941185ea6878b7a5ff0c54b47912e1bb4b0a57241e"
+    },
+    {
+      "path": "qwen35-9b/card/browser/revised-390.png",
+      "sha256": "349b9a2c552496dd5711f656ab30cbc4ce7ee8b8f00eb3f37e33da514d222ac9"
+    },
+    {
+      "path": "qwen35-4b/card/browser/revised-390.png",
+      "sha256": "aa64182dfae49ab7c86529b62eb231d41e009bd01840f0d58db938e56e5859d0"
+    },
+    {
+      "path": "qwen35-9b/card/browser/revised-1100.png",
+      "sha256": "92fbfa1a35e72ef6fc3e9cc99318caa3d1f8d201a8b7d0eaa0c895e01042b52f"
+    },
+    {
+      "path": "qwen35-4b/card/browser/revised-1100.png",
+      "sha256": "7caee6eea75ee6e511c4f37de2dcca5d5f1968f7cb76610f32630ab928de1d7b"
+    },
+    {
+      "path": "viewer-fix-v2/qwen35-4b/browser/revised-1100.png",
+      "sha256": "11942bbba70c19a2b1c9e111652e7a3a783f9225d71d8784b17d7bc547cf800d"
+    },
+    {
+      "path": "viewer-fix-v2/qwen35-9b/browser/revised-1100.png",
+      "sha256": "10ce0750997c3388bb3f37a4c7e79cae06cd979ab97d3407a5d4cd81156d263c"
+    }
+  ],
+  "corrected_viewer_sources": {
+    "src/portfolio_agent/component_trials.py": "40221f2553779f4fe070c19b835a219052083c54a0947b65be57d0b8473e5770",
+    "scripts/check_component_trial.py": "46c5b61c6f5b01c652f3b4d077f46aa5e2e3f735a13a3e49a63fb787d4842b45"
+  },
+  "inspection": "Native PNGs and recorded desktop/mobile screenshots were opened and visually inspected by the agent. No claim is made to have inspected assets that were never generated.",
+  "disposition": "revise_workflow_before_selecting_artist",
+  "production_artist_selected": null,
+  "design_approved": false,
+  "content_review_required": true,
+  "publication_authorized": false
+}

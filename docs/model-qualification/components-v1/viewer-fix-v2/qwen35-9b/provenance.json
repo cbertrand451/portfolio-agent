@@ -1,0 +1,13 @@
+{
+  "original": "docs\\model-qualification\\components-v1\\qwen35-9b\\card",
+  "unchanged_asset_sha256": {
+    "base.png": "20a3ea4cfe64a9d9976926cdb0ae9bc44fe7c5507c88623b2ad57d8f76b433f4",
+    "first.png": "07c216ccfb583d311ba1e4a881c4cc60ab99b06d56a2e69d792e4c6c1207e44b",
+    "revised.png": "9d67a48cf3256967a7a38c56680f5ec4f388d3c8199b40c3d1abed8ef3dcbb41",
+    "pixelify.ttf": "9ba86cd010a4de309d263ceff8e8044092c9db7efda869620cb9ff1c4389e8a5",
+    "OFL.txt": "b66ba46f511a851ab09998b5a5a9fdbb102545a3864cb993095e1745996873a7"
+  },
+  "new_inference": false,
+  "change": "authored viewer grid fix only",
+  "publication_authorized": false
+}

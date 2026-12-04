@@ -1,0 +1,12 @@
+{
+  "title": "Illini Basketball Collectible",
+  "description": "Layered worn pixel frame, basketball arena/court setting, orange/navy UIUC palette, material shading and depth.",
+  "composition": "Card",
+  "layers": [
+    "frozen_scene",
+    "detail_layer"
+  ],
+  "layout": "stack",
+  "title_position": "center",
+  "motion": "none"
+}

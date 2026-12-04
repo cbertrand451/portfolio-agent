@@ -67,6 +67,10 @@ def check(directory):
                         assert page.evaluate('document.fonts.check("20px Pixel")')
                         assert page.locator("h1").count() == 1
                         assert not page.evaluate("document.documentElement.scrollWidth>innerWidth")
+                        assert page.locator(".art img").evaluate(
+                            "e=>e.getBoundingClientRect().width >= Math.min("
+                            "e.naturalWidth,document.querySelector('main').clientWidth/2)"
+                        )
                         assert (
                             page.locator(".motion").evaluate("e=>getComputedStyle(e).animationName")
                             == "none"
@@ -96,6 +100,7 @@ def check(directory):
             "readable_font",
             "no_overflow",
             "reduced_motion",
+            "artwork_not_collapsed",
         ],
         "screenshots": captures,
         "artistic_quality": "requires_visual_review",

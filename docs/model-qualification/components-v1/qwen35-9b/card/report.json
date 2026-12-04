@@ -1,0 +1,89 @@
+{
+  "status": "generated",
+  "model_key": "qwen35-9b",
+  "case": "card",
+  "code_revision": "ce87283c2d31a4705425093f7e99cab7ede0641c",
+  "design_approved": false,
+  "publication_authorized": false,
+  "model": "qwen3.5:9b",
+  "model_digest": "56671c2ab9385f9cfcb404638e32cd62d88e3501d44822208363c010179a3c90",
+  "vision_review": true,
+  "base_sha256": "262441bc4aae2020d258d936532e9b49b63ff77b75682a8afac5bb2fc6e7bcdf",
+  "base_frozen_by_renderer": true,
+  "revised_detail_changed": true,
+  "calls": [
+    {
+      "stage": "01-plan",
+      "status": "passed",
+      "images": 0,
+      "metrics": {
+        "eval_count": 118,
+        "prompt_eval_count": 480,
+        "eval_duration": 26448164000,
+        "prompt_eval_duration": 37631029000,
+        "total_duration": 70678573409,
+        "load_duration": 6593526023
+      },
+      "seconds": 70.681
+    },
+    {
+      "stage": "02-base",
+      "status": "passed",
+      "images": 0,
+      "metrics": {
+        "eval_count": 645,
+        "prompt_eval_count": 712,
+        "eval_duration": 146907089000,
+        "prompt_eval_duration": 55769943000,
+        "total_duration": 202764036204,
+        "load_duration": 916056
+      },
+      "seconds": 202.767
+    },
+    {
+      "stage": "03-details",
+      "status": "passed",
+      "images": 0,
+      "metrics": {
+        "eval_count": 1154,
+        "prompt_eval_count": 1622,
+        "eval_duration": 276126223000,
+        "prompt_eval_duration": 128647186000,
+        "total_duration": 404826987266,
+        "load_duration": 968067
+      },
+      "seconds": 404.83
+    },
+    {
+      "stage": "04-review",
+      "status": "passed",
+      "images": 2,
+      "metrics": {
+        "eval_count": 343,
+        "prompt_eval_count": 709,
+        "eval_duration": 78669529000,
+        "prompt_eval_duration": 63483410000,
+        "total_duration": 142232412863,
+        "load_duration": 1007427
+      },
+      "seconds": 142.235
+    },
+    {
+      "stage": "05-revision",
+      "status": "passed",
+      "images": 0,
+      "metrics": {
+        "eval_count": 1170,
+        "prompt_eval_count": 3629,
+        "eval_duration": 299280209000,
+        "prompt_eval_duration": 291666580000,
+        "total_duration": 590997624505,
+        "load_duration": 832311
+      },
+      "seconds": 591.001
+    }
+  ],
+  "artistic_quality": "requires_visual_review",
+  "content_review_required": true,
+  "elapsed_seconds": 1457.136
+}

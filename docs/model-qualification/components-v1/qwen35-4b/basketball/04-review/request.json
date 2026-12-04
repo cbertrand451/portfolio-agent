@@ -1,0 +1,34 @@
+{
+  "instructions": "Inspect the first image (generated candidate). The second image is an inspiration-only reference, not material to copy. Describe visible evidence, specific shortcomings in silhouette, material, lighting or hierarchy, and one useful correction. Do not declare human approval or assign invented quality scores.",
+  "brief": {
+    "case": "basketball",
+    "width": 64,
+    "height": 64,
+    "brief": "One recognizable orange basketball, stepped circular silhouette, dark curved-looking seams built from square pixels, upper-left light, shaded lower-right, subtle detached cast shadow. Transparent surround. No text or scenery.",
+    "revision": "Keep the frozen base silhouette. On the detail layer, make the upper-left highlight smaller and brighter, add a dark lower-right shading ramp, and clarify the basketball seams. Preserve the transparent surround.",
+    "palette": {
+      "navy": "#13294b",
+      "deep": "#081322",
+      "blue": "#1d58a7",
+      "steel": "#748aa1",
+      "orange": "#ff5f05",
+      "light_orange": "#ffab72",
+      "dark_orange": "#b53c06",
+      "amber": "#fcb316",
+      "cream": "#fff5df",
+      "white": "#ffffff",
+      "gray": "#707372",
+      "wood": "#bd7a41",
+      "light_wood": "#e6a566",
+      "dark_wood": "#90572f",
+      "green": "#435645",
+      "skin": "#ac6b47"
+    },
+    "shared_preferences": "Fine crisp pixels; consistent shading and depth; Pixelify Sans; central large card title; source-derived orange/navy colors; project-specific storytelling; no mandatory gameplay.",
+    "reference_sha256": "62ab2e8959f47b9e10884f34e4a703c5268bdf2550764c16b63bd20ae3c7df41"
+  },
+  "image_order": [
+    "candidate",
+    "reference"
+  ]
+}

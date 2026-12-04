@@ -1,0 +1,28 @@
+{
+  "instructions": "Plan one original component, not an entire website. Return the exact JSON schema. Respect source facts. Choose a layout suited to the requested component. Keep title and description human-focused and concise. Never invent outcomes. All content remains unreviewed.",
+  "case": "story",
+  "width": 320,
+  "height": 200,
+  "brief": "A single human-focused storytelling component about gathering basketball data: a notebook, neatly stacked game-record sheets, and a basketball on a court-side desk. Fine purposeful pixel clusters, wood and paper materials, orange/navy accents, upper-left light. Leave a quiet text area. Only factual source: Requests and BeautifulSoup gather web data; pandas prepares it for exploratory player and team views. Do not invent outcomes or statistics.",
+  "revision": "Preserve the frozen scene base. Refine the detail layer so paper sheets read distinctly from wood, add restrained upper-left highlights and cast shadows, and leave the reading area uncluttered. Do not invent factual claims.",
+  "palette": {
+    "navy": "#13294b",
+    "deep": "#081322",
+    "blue": "#1d58a7",
+    "steel": "#748aa1",
+    "orange": "#ff5f05",
+    "light_orange": "#ffab72",
+    "dark_orange": "#b53c06",
+    "amber": "#fcb316",
+    "cream": "#fff5df",
+    "white": "#ffffff",
+    "gray": "#707372",
+    "wood": "#bd7a41",
+    "light_wood": "#e6a566",
+    "dark_wood": "#90572f",
+    "green": "#435645",
+    "skin": "#ac6b47"
+  },
+  "shared_preferences": "Fine crisp pixels; consistent shading and depth; Pixelify Sans; central large card title; source-derived orange/navy colors; project-specific storytelling; no mandatory gameplay.",
+  "reference_sha256": "08373810224bbb74f965a28f027b449213f1167e851fb4968ef9d481f87c7a89"
+}

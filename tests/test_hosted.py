@@ -66,6 +66,10 @@ def test_push_is_only_allowed_for_explicit_validation_lane(runner, monkeypatch):
         ("schedule", "main", "design_generate", True),
         ("schedule", "develop", "design_generate", False),
         ("schedule", "main", "design_qualify", False),
+        ("push", "codex/component-model-trials", "component_trial", True),
+        ("push", "codex/component-model-trials", "design_generate", False),
+        ("push", "develop", "component_trial", False),
+        ("schedule", "main", "component_trial", False),
     ],
 )
 def test_hosted_design_lanes_are_scoped(runner, monkeypatch, event, ref, mode, allowed):

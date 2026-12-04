@@ -1,0 +1,72 @@
+[
+  {
+    "stage": "01-plan",
+    "status": "passed",
+    "images": 0,
+    "metrics": {
+      "eval_count": 214,
+      "prompt_eval_count": 480,
+      "eval_duration": 32310682000,
+      "prompt_eval_duration": 7609842000,
+      "total_duration": 42983043176,
+      "load_duration": 3058381794
+    },
+    "seconds": 42.986
+  },
+  {
+    "stage": "02-base",
+    "status": "passed",
+    "images": 0,
+    "metrics": {
+      "eval_count": 431,
+      "prompt_eval_count": 809,
+      "eval_duration": 65915704000,
+      "prompt_eval_duration": 12379711000,
+      "total_duration": 78331683073,
+      "load_duration": 665653
+    },
+    "seconds": 78.334
+  },
+  {
+    "stage": "03-details",
+    "status": "passed",
+    "images": 0,
+    "metrics": {
+      "eval_count": 381,
+      "prompt_eval_count": 1415,
+      "eval_duration": 59804601000,
+      "prompt_eval_duration": 22661588000,
+      "total_duration": 82511494368,
+      "load_duration": 605677
+    },
+    "seconds": 82.514
+  },
+  {
+    "stage": "04-review",
+    "status": "passed",
+    "images": 2,
+    "metrics": {
+      "eval_count": 145,
+      "prompt_eval_count": 709,
+      "eval_duration": 21768995000,
+      "prompt_eval_duration": 14491354000,
+      "total_duration": 36315787986,
+      "load_duration": 725759
+    },
+    "seconds": 36.318
+  },
+  {
+    "stage": "05-revision",
+    "status": "passed",
+    "images": 0,
+    "metrics": {
+      "eval_count": 557,
+      "prompt_eval_count": 2131,
+      "eval_duration": 90464859000,
+      "prompt_eval_duration": 34696711000,
+      "total_duration": 125203054775,
+      "load_duration": 661785
+    },
+    "seconds": 125.205
+  }
+]

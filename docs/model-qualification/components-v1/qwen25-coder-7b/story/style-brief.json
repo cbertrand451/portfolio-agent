@@ -1,0 +1,97 @@
+{
+  "contract": "portfolio-style-brief-v1",
+  "repository": "demo/garden-notes",
+  "target": "case_study",
+  "memory_revision": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+  "items": [
+    {
+      "category": "layout",
+      "key": "card_description",
+      "disposition": "prefer",
+      "value": "Smaller description in a bottom panel or underneath the card.",
+      "source_sha256": "44ead899048dae26f564813f79652b835b58be6cda64884b2055c88d0c47910f",
+      "references": []
+    },
+    {
+      "category": "layout",
+      "key": "collectible_card",
+      "disposition": "prefer",
+      "value": "Upright framed collectible cards with layered pixel borders and shaded edges; large title centered in the focal area.",
+      "source_sha256": "00889b2d683090929e74543768529218f58168613b1e522fe1e8a78578bb0794",
+      "references": []
+    },
+    {
+      "category": "layout",
+      "key": "project_cover",
+      "disposition": "prefer",
+      "value": "Each project has its own cover composition; layout may vary by project.",
+      "source_sha256": "46b00afeeb0afa0f0579802422c024e9637f3db17d09f20753a3cc9402218ae3",
+      "references": []
+    },
+    {
+      "category": "layout",
+      "key": "project_individuality",
+      "disposition": "prefer",
+      "value": "Choose layouts, interactive metaphors and components for each project's own subject. The Illini basketball trail is specific to that project, not a universal template. Other projects can use different structures, including different kinds of trails.",
+      "source_sha256": "7fab7faf40d56ff92b727e001f01c092e9a1977060c096551588e4de3901a9d9",
+      "references": []
+    },
+    {
+      "category": "visual",
+      "key": "consistency",
+      "disposition": "prefer",
+      "value": "Comparable detail, shading and finish across projects; varied palettes, subjects and moods.",
+      "source_sha256": "8429f113e0ea7622fe8cee13249fd8dbd68c2286797068f46c9347320165aac8",
+      "references": []
+    },
+    {
+      "category": "visual",
+      "key": "final_reference",
+      "disposition": "prefer",
+      "value": "Final visual polish follows the separately built main portfolio. Existing scenes and mock art remain prototypes.",
+      "source_sha256": "1c721b10e4d73fc27d13ae2c57b93970a696878bf170d841c6c5580ccfca998f",
+      "references": []
+    },
+    {
+      "category": "visual",
+      "key": "hero_title",
+      "disposition": "prefer",
+      "value": "Large original dimensional pixel lettering with shaded faces and patterned texture; preserve semantic headings.",
+      "source_sha256": "afef050b7ba160fdba513c47e90131cf896ee746d4f801ded219aad371e2bf7a",
+      "references": []
+    },
+    {
+      "category": "visual",
+      "key": "mood",
+      "disposition": "prefer",
+      "value": "Cozy is optional. Bold, energetic, technical, atmospheric and dramatic scenes are welcome.",
+      "source_sha256": "c2f10f1d446da5927602b52ca861f0646d358a47c748f5c826b4ebdb2b3173a0",
+      "references": []
+    },
+    {
+      "category": "visual",
+      "key": "pixel_detail",
+      "disposition": "prefer",
+      "value": "Fine, visible crisp pixels; layered texture, highlights, midtones, cast shadows and depth.",
+      "source_sha256": "20c086eb0d091bf7e29b2038df070c5a7512f1b2abcc7bfe9298c1e146dc7f42",
+      "references": []
+    },
+    {
+      "category": "visual",
+      "key": "reference_boundary",
+      "disposition": "prefer",
+      "value": "References guide original work; their branding, characters and copy are not production assets.",
+      "source_sha256": "86aa57c7e9aa7a509ce4d065548699dee0e2cabdb09f6b17e1ca20d7b79662c7",
+      "references": []
+    },
+    {
+      "category": "writing",
+      "key": "readability",
+      "disposition": "prefer",
+      "value": "Use Pixelify Sans as the standard readable font across all project pages, including body copy, buttons and supporting text; retain semantic text alternatives.",
+      "source_sha256": "9223b33db3c5b27ad9e3d1f9aeca6082c9c6182d64a6cc6d4a6f352194ad0236",
+      "references": []
+    }
+  ],
+  "publication_authorized": false
+}

@@ -1,0 +1,1372 @@
+{
+  "contract": "pixel-drawing-v1",
+  "width": 64,
+  "height": 64,
+  "palette": {
+    "navy": "#13294b",
+    "deep": "#081322",
+    "blue": "#1d58a7",
+    "steel": "#748aa1",
+    "orange": "#ff5f05",
+    "light_orange": "#ffab72",
+    "dark_orange": "#b53c06",
+    "amber": "#fcb316",
+    "cream": "#fff5df",
+    "white": "#ffffff",
+    "gray": "#707372",
+    "wood": "#bd7a41",
+    "light_wood": "#e6a566",
+    "dark_wood": "#90572f",
+    "green": "#435645",
+    "skin": "#ac6b47"
+  },
+  "frames": [
+    [
+      {
+        "kind": "rectangle",
+        "points": [
+          [
+            24,
+            24
+          ],
+          [
+            39,
+            39
+          ]
+        ],
+        "color": "orange"
+      },
+      {
+        "kind": "rectangle",
+        "points": [
+          [
+            25,
+            25
+          ],
+          [
+            38,
+            38
+          ]
+        ],
+        "color": "dark_orange"
+      },
+      {
+        "kind": "rectangle",
+        "points": [
+          [
+            26,
+            26
+          ],
+          [
+            37,
+            37
+          ]
+        ],
+        "color": "orange"
+      },
+      {
+        "kind": "rectangle",
+        "points": [
+          [
+            27,
+            27
+          ],
+          [
+            36,
+            36
+          ]
+        ],
+        "color": "dark_orange"
+      },
+      {
+        "kind": "rectangle",
+        "points": [
+          [
+            28,
+            28
+          ],
+          [
+            35,
+            35
+          ]
+        ],
+        "color": "orange"
+      },
+      {
+        "kind": "rectangle",
+        "points": [
+          [
+            29,
+            29
+          ],
+          [
+            34,
+            34
+          ]
+        ],
+        "color": "dark_orange"
+      },
+      {
+        "kind": "rectangle",
+        "points": [
+          [
+            30,
+            30
+          ],
+          [
+            33,
+            33
+          ]
+        ],
+        "color": "orange"
+      },
+      {
+        "kind": "rectangle",
+        "points": [
+          [
+            31,
+            31
+          ],
+          [
+            32,
+            32
+          ]
+        ],
+        "color": "dark_orange"
+      },
+      {
+        "kind": "rectangle",
+        "points": [
+          [
+            32,
+            32
+          ],
+          [
+            32,
+            32
+          ]
+        ],
+        "color": "orange"
+      },
+      {
+        "kind": "rectangle",
+        "points": [
+          [
+            24,
+            24
+          ],
+          [
+            39,
+            24
+          ]
+        ],
+        "color": "navy"
+      },
+      {
+        "kind": "rectangle",
+        "points": [
+          [
+            24,
+            40
+          ],
+          [
+            39,
+            40
+          ]
+        ],
+        "color": "navy"
+      },
+      {
+        "kind": "rectangle",
+        "points": [
+          [
+            24,
+            24
+          ],
+          [
+            24,
+            39
+          ]
+        ],
+        "color": "navy"
+      },
+      {
+        "kind": "rectangle",
+        "points": [
+          [
+            40,
+            24
+          ],
+          [
+            40,
+            39
+          ]
+        ],
+        "color": "navy"
+      },
+      {
+        "kind": "rectangle",
+        "points": [
+          [
+            25,
+            25
+          ],
+          [
+            25,
+            25
+          ]
+        ],
+        "color": "navy"
+      },
+      {
+        "kind": "rectangle",
+        "points": [
+          [
+            39,
+            25
+          ],
+          [
+            39,
+            25
+          ]
+        ],
+        "color": "navy"
+      },
+      {
+        "kind": "rectangle",
+        "points": [
+          [
+            25,
+            39
+          ],
+          [
+            25,
+            39
+          ]
+        ],
+        "color": "navy"
+      },
+      {
+        "kind": "rectangle",
+        "points": [
+          [
+            39,
+            39
+          ],
+          [
+            39,
+            39
+          ]
+        ],
+        "color": "navy"
+      },
+      {
+        "kind": "rectangle",
+        "points": [
+          [
+            26,
+            26
+          ],
+          [
+            26,
+            26
+          ]
+        ],
+        "color": "navy"
+      },
+      {
+        "kind": "rectangle",
+        "points": [
+          [
+            38,
+            26
+          ],
+          [
+            38,
+            26
+          ]
+        ],
+        "color": "navy"
+      },
+      {
+        "kind": "rectangle",
+        "points": [
+          [
+            26,
+            38
+          ],
+          [
+            26,
+            38
+          ]
+        ],
+        "color": "navy"
+      },
+      {
+        "kind": "rectangle",
+        "points": [
+          [
+            38,
+            38
+          ],
+          [
+            38,
+            38
+          ]
+        ],
+        "color": "navy"
+      },
+      {
+        "kind": "rectangle",
+        "points": [
+          [
+            27,
+            27
+          ],
+          [
+            27,
+            27
+          ]
+        ],
+        "color": "navy"
+      },
+      {
+        "kind": "rectangle",
+        "points": [
+          [
+            37,
+            27
+          ],
+          [
+            37,
+            27
+          ]
+        ],
+        "color": "navy"
+      },
+      {
+        "kind": "rectangle",
+        "points": [
+          [
+            27,
+            37
+          ],
+          [
+            27,
+            37
+          ]
+        ],
+        "color": "navy"
+      },
+      {
+        "kind": "rectangle",
+        "points": [
+          [
+            37,
+            37
+          ],
+          [
+            37,
+            37
+          ]
+        ],
+        "color": "navy"
+      },
+      {
+        "kind": "rectangle",
+        "points": [
+          [
+            28,
+            28
+          ],
+          [
+            28,
+            28
+          ]
+        ],
+        "color": "navy"
+      },
+      {
+        "kind": "rectangle",
+        "points": [
+          [
+            36,
+            28
+          ],
+          [
+            36,
+            28
+          ]
+        ],
+        "color": "navy"
+      },
+      {
+        "kind": "rectangle",
+        "points": [
+          [
+            28,
+            36
+          ],
+          [
+            28,
+            36
+          ]
+        ],
+        "color": "navy"
+      },
+      {
+        "kind": "rectangle",
+        "points": [
+          [
+            36,
+            36
+          ],
+          [
+            36,
+            36
+          ]
+        ],
+        "color": "navy"
+      },
+      {
+        "kind": "rectangle",
+        "points": [
+          [
+            29,
+            29
+          ],
+          [
+            29,
+            29
+          ]
+        ],
+        "color": "navy"
+      },
+      {
+        "kind": "rectangle",
+        "points": [
+          [
+            35,
+            29
+          ],
+          [
+            35,
+            29
+          ]
+        ],
+        "color": "navy"
+      },
+      {
+        "kind": "rectangle",
+        "points": [
+          [
+            29,
+            35
+          ],
+          [
+            29,
+            35
+          ]
+        ],
+        "color": "navy"
+      },
+      {
+        "kind": "rectangle",
+        "points": [
+          [
+            35,
+            35
+          ],
+          [
+            35,
+            35
+          ]
+        ],
+        "color": "navy"
+      },
+      {
+        "kind": "rectangle",
+        "points": [
+          [
+            30,
+            30
+          ],
+          [
+            30,
+            30
+          ]
+        ],
+        "color": "navy"
+      },
+      {
+        "kind": "rectangle",
+        "points": [
+          [
+            34,
+            30
+          ],
+          [
+            34,
+            30
+          ]
+        ],
+        "color": "navy"
+      },
+      {
+        "kind": "rectangle",
+        "points": [
+          [
+            30,
+            34
+          ],
+          [
+            30,
+            34
+          ]
+        ],
+        "color": "navy"
+      },
+      {
+        "kind": "rectangle",
+        "points": [
+          [
+            34,
+            34
+          ],
+          [
+            34,
+            34
+          ]
+        ],
+        "color": "navy"
+      },
+      {
+        "kind": "rectangle",
+        "points": [
+          [
+            31,
+            31
+          ],
+          [
+            31,
+            31
+          ]
+        ],
+        "color": "navy"
+      },
+      {
+        "kind": "rectangle",
+        "points": [
+          [
+            33,
+            31
+          ],
+          [
+            33,
+            31
+          ]
+        ],
+        "color": "navy"
+      },
+      {
+        "kind": "rectangle",
+        "points": [
+          [
+            31,
+            33
+          ],
+          [
+            31,
+            33
+          ]
+        ],
+        "color": "navy"
+      },
+      {
+        "kind": "rectangle",
+        "points": [
+          [
+            33,
+            33
+          ],
+          [
+            33,
+            33
+          ]
+        ],
+        "color": "navy"
+      },
+      {
+        "kind": "rectangle",
+        "points": [
+          [
+            32,
+            32
+          ],
+          [
+            32,
+            32
+          ]
+        ],
+        "color": "navy"
+      },
+      {
+        "kind": "rectangle",
+        "points": [
+          [
+            32,
+            32
+          ],
+          [
+            32,
+            32
+          ]
+        ],
+        "color": "navy"
+      },
+      {
+        "kind": "rectangle",
+        "points": [
+          [
+            32,
+            32
+          ],
+          [
+            32,
+            32
+          ]
+        ],
+        "color": "navy"
+      },
+      {
+        "kind": "rectangle",
+        "points": [
+          [
+            32,
+            32
+          ],
+          [
+            32,
+            32
+          ]
+        ],
+        "color": "navy"
+      },
+      {
+        "kind": "rectangle",
+        "points": [
+          [
+            32,
+            32
+          ],
+          [
+            32,
+            32
+          ]
+        ],
+        "color": "navy"
+      },
+      {
+        "kind": "rectangle",
+        "points": [
+          [
+            32,
+            32
+          ],
+          [
+            32,
+            32
+          ]
+        ],
+        "color": "navy"
+      },
+      {
+        "kind": "rectangle",
+        "points": [
+          [
+            32,
+            32
+          ],
+          [
+            32,
+            32
+          ]
+        ],
+        "color": "navy"
+      },
+      {
+        "kind": "rectangle",
+        "points": [
+          [
+            32,
+            32
+          ],
+          [
+            32,
+            32
+          ]
+        ],
+        "color": "navy"
+      },
+      {
+        "kind": "rectangle",
+        "points": [
+          [
+            32,
+            32
+          ],
+          [
+            32,
+            32
+          ]
+        ],
+        "color": "navy"
+      },
+      {
+        "kind": "rectangle",
+        "points": [
+          [
+            32,
+            32
+          ],
+          [
+            32,
+            32
+          ]
+        ],
+        "color": "navy"
+      },
+      {
+        "kind": "rectangle",
+        "points": [
+          [
+            32,
+            32
+          ],
+          [
+            32,
+            32
+          ]
+        ],
+        "color": "navy"
+      },
+      {
+        "kind": "rectangle",
+        "points": [
+          [
+            32,
+            32
+          ],
+          [
+            32,
+            32
+          ]
+        ],
+        "color": "navy"
+      },
+      {
+        "kind": "rectangle",
+        "points": [
+          [
+            32,
+            32
+          ],
+          [
+            32,
+            32
+          ]
+        ],
+        "color": "navy"
+      },
+      {
+        "kind": "rectangle",
+        "points": [
+          [
+            32,
+            32
+          ],
+          [
+            32,
+            32
+          ]
+        ],
+        "color": "navy"
+      },
+      {
+        "kind": "rectangle",
+        "points": [
+          [
+            32,
+            32
+          ],
+          [
+            32,
+            32
+          ]
+        ],
+        "color": "navy"
+      },
+      {
+        "kind": "rectangle",
+        "points": [
+          [
+            32,
+            32
+          ],
+          [
+            32,
+            32
+          ]
+        ],
+        "color": "navy"
+      },
+      {
+        "kind": "rectangle",
+        "points": [
+          [
+            32,
+            32
+          ],
+          [
+            32,
+            32
+          ]
+        ],
+        "color": "navy"
+      },
+      {
+        "kind": "rectangle",
+        "points": [
+          [
+            32,
+            32
+          ],
+          [
+            32,
+            32
+          ]
+        ],
+        "color": "navy"
+      },
+      {
+        "kind": "rectangle",
+        "points": [
+          [
+            32,
+            32
+          ],
+          [
+            32,
+            32
+          ]
+        ],
+        "color": "navy"
+      },
+      {
+        "kind": "rectangle",
+        "points": [
+          [
+            32,
+            32
+          ],
+          [
+            32,
+            32
+          ]
+        ],
+        "color": "navy"
+      },
+      {
+        "kind": "rectangle",
+        "points": [
+          [
+            32,
+            32
+          ],
+          [
+            32,
+            32
+          ]
+        ],
+        "color": "navy"
+      },
+      {
+        "kind": "rectangle",
+        "points": [
+          [
+            32,
+            32
+          ],
+          [
+            32,
+            32
+          ]
+        ],
+        "color": "navy"
+      },
+      {
+        "kind": "rectangle",
+        "points": [
+          [
+            32,
+            32
+          ],
+          [
+            32,
+            32
+          ]
+        ],
+        "color": "navy"
+      },
+      {
+        "kind": "rectangle",
+        "points": [
+          [
+            32,
+            32
+          ],
+          [
+            32,
+            32
+          ]
+        ],
+        "color": "navy"
+      },
+      {
+        "kind": "rectangle",
+        "points": [
+          [
+            32,
+            32
+          ],
+          [
+            32,
+            32
+          ]
+        ],
+        "color": "navy"
+      },
+      {
+        "kind": "rectangle",
+        "points": [
+          [
+            32,
+            32
+          ],
+          [
+            32,
+            32
+          ]
+        ],
+        "color": "navy"
+      },
+      {
+        "kind": "rectangle",
+        "points": [
+          [
+            32,
+            32
+          ],
+          [
+            32,
+            32
+          ]
+        ],
+        "color": "navy"
+      },
+      {
+        "kind": "rectangle",
+        "points": [
+          [
+            32,
+            32
+          ],
+          [
+            32,
+            32
+          ]
+        ],
+        "color": "navy"
+      },
+      {
+        "kind": "rectangle",
+        "points": [
+          [
+            32,
+            32
+          ],
+          [
+            32,
+            32
+          ]
+        ],
+        "color": "navy"
+      },
+      {
+        "kind": "rectangle",
+        "points": [
+          [
+            32,
+            32
+          ],
+          [
+            32,
+            32
+          ]
+        ],
+        "color": "navy"
+      },
+      {
+        "kind": "rectangle",
+        "points": [
+          [
+            32,
+            32
+          ],
+          [
+            32,
+            32
+          ]
+        ],
+        "color": "navy"
+      },
+      {
+        "kind": "rectangle",
+        "points": [
+          [
+            32,
+            32
+          ],
+          [
+            32,
+            32
+          ]
+        ],
+        "color": "navy"
+      },
+      {
+        "kind": "rectangle",
+        "points": [
+          [
+            32,
+            32
+          ],
+          [
+            32,
+            32
+          ]
+        ],
+        "color": "navy"
+      },
+      {
+        "kind": "rectangle",
+        "points": [
+          [
+            32,
+            32
+          ],
+          [
+            32,
+            32
+          ]
+        ],
+        "color": "navy"
+      },
+      {
+        "kind": "rectangle",
+        "points": [
+          [
+            32,
+            32
+          ],
+          [
+            32,
+            32
+          ]
+        ],
+        "color": "navy"
+      },
+      {
+        "kind": "rectangle",
+        "points": [
+          [
+            32,
+            32
+          ],
+          [
+            32,
+            32
+          ]
+        ],
+        "color": "navy"
+      },
+      {
+        "kind": "rectangle",
+        "points": [
+          [
+            32,
+            32
+          ],
+          [
+            32,
+            32
+          ]
+        ],
+        "color": "navy"
+      },
+      {
+        "kind": "rectangle",
+        "points": [
+          [
+            32,
+            32
+          ],
+          [
+            32,
+            32
+          ]
+        ],
+        "color": "navy"
+      },
+      {
+        "kind": "rectangle",
+        "points": [
+          [
+            32,
+            32
+          ],
+          [
+            32,
+            32
+          ]
+        ],
+        "color": "navy"
+      },
+      {
+        "kind": "rectangle",
+        "points": [
+          [
+            32,
+            32
+          ],
+          [
+            32,
+            32
+          ]
+        ],
+        "color": "navy"
+      },
+      {
+        "kind": "rectangle",
+        "points": [
+          [
+            32,
+            32
+          ],
+          [
+            32,
+            32
+          ]
+        ],
+        "color": "navy"
+      },
+      {
+        "kind": "rectangle",
+        "points": [
+          [
+            32,
+            32
+          ],
+          [
+            32,
+            32
+          ]
+        ],
+        "color": "navy"
+      },
+      {
+        "kind": "rectangle",
+        "points": [
+          [
+            32,
+            32
+          ],
+          [
+            32,
+            32
+          ]
+        ],
+        "color": "navy"
+      },
+      {
+        "kind": "rectangle",
+        "points": [
+          [
+            32,
+            32
+          ],
+          [
+            32,
+            32
+          ]
+        ],
+        "color": "navy"
+      },
+      {
+        "kind": "rectangle",
+        "points": [
+          [
+            32,
+            32
+          ],
+          [
+            32,
+            32
+          ]
+        ],
+        "color": "navy"
+      },
+      {
+        "kind": "rectangle",
+        "points": [
+          [
+            32,
+            32
+          ],
+          [
+            32,
+            32
+          ]
+        ],
+        "color": "navy"
+      },
+      {
+        "kind": "rectangle",
+        "points": [
+          [
+            32,
+            32
+          ],
+          [
+            32,
+            32
+          ]
+        ],
+        "color": "navy"
+      },
+      {
+        "kind": "rectangle",
+        "points": [
+          [
+            32,
+            32
+          ],
+          [
+            32,
+            32
+          ]
+        ],
+        "color": "navy"
+      },
+      {
+        "kind": "rectangle",
+        "points": [
+          [
+            32,
+            32
+          ],
+          [
+            32,
+            32
+          ]
+        ],
+        "color": "navy"
+      },
+      {
+        "kind": "rectangle",
+        "points": [
+          [
+            32,
+            32
+          ],
+          [
+            32,
+            32
+          ]
+        ],
+        "color": "navy"
+      },
+      {
+        "kind": "rectangle",
+        "points": [
+          [
+            32,
+            32
+          ],
+          [
+            32,
+            32
+          ]
+        ],
+        "color": "navy"
+      },
+      {
+        "kind": "rectangle",
+        "points": [
+          [
+            32,
+            32
+          ],
+          [
+            32,
+            32
+          ]
+        ],
+        "color": "navy"
+      },
+      {
+        "kind": "rectangle",
+        "points": [
+          [
+            32,
+            32
+          ],
+          [
+            32,
+            32
+          ]
+        ],
+        "color": "navy"
+      },
+      {
+        "kind": "rectangle",
+        "points": [
+          [
+            32,
+            32
+          ],
+          [
+            32,
+            32
+          ]
+        ],
+        "color": "navy"
+      },
+      {
+        "kind": "rectangle",
+        "points": [
+          [
+            32,
+            32
+          ],
+          [
+            32,
+            32
+          ]
+        ],
+        "color": "navy"
+      }
+    ]
+  ],
+  "frame_ms": 240
+}

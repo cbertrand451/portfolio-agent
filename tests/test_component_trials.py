@@ -94,13 +94,14 @@ def test_trial_rejects_local_provisioning_and_untrusted_push(tmp_path, monkeypat
 
 
 @pytest.mark.skipif(os.environ.get("PORTFOLIO_BROWSER_TESTS") != "1", reason="Chromium opt-in")
-def test_component_runtime_in_real_browser(tmp_path):
+@pytest.mark.parametrize("layout", ["stack", "split", "overlap"])
+def test_component_runtime_in_real_browser(tmp_path, layout):
     plan = trials.Plan(
         title="Synthetic test",
         description="A test fixture, not model art.",
         composition="A small shape",
         layers=["base", "light"],
-        layout="overlap",
+        layout=layout,
         title_position="center",
         motion="float",
     )

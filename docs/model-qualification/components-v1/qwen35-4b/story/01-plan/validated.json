@@ -1,0 +1,14 @@
+{
+  "title": "Gathering Game Records",
+  "description": "A quiet workspace where Requests and BeautifulSoup collect web data, while pandas organizes it for player and team insights.",
+  "composition": "A single card centered on a wood desk. To the left, a neat stack of paper sheets with fine pixel clusters representing game records; to the right, a basketball resting on the surface. Subtle upper-left light casts soft shadows, distinguishing the paper from the wood. A clean text area remains uncluttered.",
+  "layers": [
+    "wood_desk",
+    "paper_stack",
+    "basketball",
+    "lighting"
+  ],
+  "layout": "split",
+  "title_position": "center",
+  "motion": "none"
+}

@@ -4,6 +4,8 @@ Implementation status: the validation branch has completed a real hosted-model
 run, but its artwork failed visual review. See the [retained trial](model-qualification/qwen-design-v1/README.md).
 The scheduled workflow has not been installed on `main`; unattended discovery is
 not active. Mechanical success is not a claim that the model matches the pilot.
+The [stronger-model component trial](model-qualification/components-v1/README.md)
+also remains visually unqualified; it did not change the production model profile.
 
 The saved human-reviewed target is
 [`pilot-previews/illini-basketball-final-v1/`](pilot-previews/illini-basketball-final-v1/).

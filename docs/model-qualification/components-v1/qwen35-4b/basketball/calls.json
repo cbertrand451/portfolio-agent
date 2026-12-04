@@ -1,0 +1,65 @@
+[
+  {
+    "stage": "01-plan",
+    "status": "passed",
+    "images": 0,
+    "metrics": {
+      "eval_count": 117,
+      "prompt_eval_count": 452,
+      "eval_duration": 18573749000,
+      "prompt_eval_duration": 7034105000,
+      "total_duration": 28668461159,
+      "load_duration": 3056437888
+    },
+    "seconds": 28.671
+  },
+  {
+    "stage": "02-base",
+    "status": "passed",
+    "images": 0,
+    "metrics": {
+      "eval_count": 2214,
+      "prompt_eval_count": 681,
+      "eval_duration": 368965334000,
+      "prompt_eval_duration": 10753278000,
+      "total_duration": 379753068328,
+      "load_duration": 564044
+    },
+    "seconds": 379.756
+  },
+  {
+    "stage": "03-details",
+    "status": "passed",
+    "images": 0,
+    "metrics": {
+      "eval_count": 2214,
+      "prompt_eval_count": 3870,
+      "eval_duration": 416658814000,
+      "prompt_eval_duration": 64272493000,
+      "total_duration": 481002721568,
+      "load_duration": 731290
+    },
+    "seconds": 481.005
+  },
+  {
+    "stage": "04-review",
+    "status": "passed",
+    "images": 2,
+    "metrics": {
+      "eval_count": 201,
+      "prompt_eval_count": 530,
+      "eval_duration": 30710067000,
+      "prompt_eval_duration": 9434805000,
+      "total_duration": 40255271264,
+      "load_duration": 639344
+    },
+    "seconds": 40.257
+  },
+  {
+    "stage": "05-revision",
+    "status": "failed",
+    "images": 0,
+    "error_type": "ProviderError",
+    "seconds": 600.001
+  }
+]

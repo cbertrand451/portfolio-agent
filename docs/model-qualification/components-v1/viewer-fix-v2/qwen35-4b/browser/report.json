@@ -1,0 +1,40 @@
+{
+  "status": "passed",
+  "checks": [
+    "desktop_mobile",
+    "local_assets",
+    "readable_font",
+    "no_overflow",
+    "reduced_motion",
+    "artwork_not_collapsed"
+  ],
+  "screenshots": [
+    {
+      "path": "base-1100.png",
+      "sha256": "8451cf6101d4da4442241f8e14096d4e38b7bc27420a59b7db2fe6db208d8702"
+    },
+    {
+      "path": "first-1100.png",
+      "sha256": "c3071c59da1c4b6e8af1cd58dcd8b241eaca92f7c543ca2230e63d34e8d1d4df"
+    },
+    {
+      "path": "revised-1100.png",
+      "sha256": "11942bbba70c19a2b1c9e111652e7a3a783f9225d71d8784b17d7bc547cf800d"
+    },
+    {
+      "path": "base-390.png",
+      "sha256": "068a82c5717acaec62ac98edd22d4935907e60d64ffb6da65e17663eedd08b2c"
+    },
+    {
+      "path": "first-390.png",
+      "sha256": "7d26691b5dba70604eb5a5f271620ddde488c63a0281668bf2bf7215c03fc246"
+    },
+    {
+      "path": "revised-390.png",
+      "sha256": "7c2ff1da7d9b90e73d4d5d155ab799b7581167a7242951aa9856564cacc2e493"
+    }
+  ],
+  "artistic_quality": "requires_visual_review",
+  "design_approved": false,
+  "publication_authorized": false
+}

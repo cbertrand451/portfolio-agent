@@ -1,0 +1,30 @@
+[
+  {
+    "stage": "01-plan",
+    "status": "passed",
+    "images": 0,
+    "metrics": {
+      "eval_count": 173,
+      "prompt_eval_count": 505,
+      "eval_duration": 26225772000,
+      "prompt_eval_duration": 7816296000,
+      "total_duration": 37103973536,
+      "load_duration": 3057443678
+    },
+    "seconds": 37.107
+  },
+  {
+    "stage": "02-base",
+    "status": "passed",
+    "images": 0,
+    "metrics": {
+      "eval_count": 2430,
+      "prompt_eval_count": 790,
+      "eval_duration": 387915500000,
+      "prompt_eval_duration": 12596844000,
+      "total_duration": 400548182582,
+      "load_duration": 623636
+    },
+    "seconds": 400.551
+  }
+]

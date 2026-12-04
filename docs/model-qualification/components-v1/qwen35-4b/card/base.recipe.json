@@ -1,0 +1,252 @@
+{
+  "contract": "pixel-drawing-v1",
+  "width": 192,
+  "height": 256,
+  "palette": {
+    "navy": "#13294b",
+    "deep": "#081322",
+    "blue": "#1d58a7",
+    "steel": "#748aa1",
+    "orange": "#ff5f05",
+    "light_orange": "#ffab72",
+    "dark_orange": "#b53c06",
+    "amber": "#fcb316",
+    "cream": "#fff5df",
+    "white": "#ffffff",
+    "gray": "#707372",
+    "wood": "#bd7a41",
+    "light_wood": "#e6a566",
+    "dark_wood": "#90572f",
+    "green": "#435645",
+    "skin": "#ac6b47"
+  },
+  "frames": [
+    [
+      {
+        "kind": "rectangle",
+        "points": [
+          [
+            12,
+            12
+          ],
+          [
+            179,
+            243
+          ]
+        ],
+        "color": "navy"
+      },
+      {
+        "kind": "rectangle",
+        "points": [
+          [
+            14,
+            14
+          ],
+          [
+            177,
+            241
+          ]
+        ],
+        "color": "deep"
+      },
+      {
+        "kind": "rectangle",
+        "points": [
+          [
+            10,
+            10
+          ],
+          [
+            181,
+            245
+          ]
+        ],
+        "color": "blue"
+      },
+      {
+        "kind": "rectangle",
+        "points": [
+          [
+            15,
+            15
+          ],
+          [
+            176,
+            236
+          ]
+        ],
+        "color": "steel"
+      },
+      {
+        "kind": "rectangle",
+        "points": [
+          [
+            14,
+            14
+          ],
+          [
+            177,
+            241
+          ]
+        ],
+        "color": "orange"
+      },
+      {
+        "kind": "rectangle",
+        "points": [
+          [
+            10,
+            10
+          ],
+          [
+            181,
+            245
+          ]
+        ],
+        "color": "light_orange"
+      },
+      {
+        "kind": "rectangle",
+        "points": [
+          [
+            15,
+            15
+          ],
+          [
+            176,
+            236
+          ]
+        ],
+        "color": "dark_orange"
+      },
+      {
+        "kind": "rectangle",
+        "points": [
+          [
+            14,
+            14
+          ],
+          [
+            177,
+            241
+          ]
+        ],
+        "color": "amber"
+      },
+      {
+        "kind": "rectangle",
+        "points": [
+          [
+            10,
+            10
+          ],
+          [
+            181,
+            245
+          ]
+        ],
+        "color": "cream"
+      },
+      {
+        "kind": "rectangle",
+        "points": [
+          [
+            15,
+            15
+          ],
+          [
+            176,
+            236
+          ]
+        ],
+        "color": "white"
+      },
+      {
+        "kind": "rectangle",
+        "points": [
+          [
+            14,
+            14
+          ],
+          [
+            177,
+            241
+          ]
+        ],
+        "color": "gray"
+      },
+      {
+        "kind": "rectangle",
+        "points": [
+          [
+            10,
+            10
+          ],
+          [
+            181,
+            245
+          ]
+        ],
+        "color": "wood"
+      },
+      {
+        "kind": "rectangle",
+        "points": [
+          [
+            15,
+            15
+          ],
+          [
+            176,
+            236
+          ]
+        ],
+        "color": "light_wood"
+      },
+      {
+        "kind": "rectangle",
+        "points": [
+          [
+            14,
+            14
+          ],
+          [
+            177,
+            241
+          ]
+        ],
+        "color": "dark_wood"
+      },
+      {
+        "kind": "rectangle",
+        "points": [
+          [
+            10,
+            10
+          ],
+          [
+            181,
+            245
+          ]
+        ],
+        "color": "green"
+      },
+      {
+        "kind": "rectangle",
+        "points": [
+          [
+            15,
+            15
+          ],
+          [
+            176,
+            236
+          ]
+        ],
+        "color": "skin"
+      }
+    ]
+  ],
+  "frame_ms": 240
+}

@@ -1,0 +1,14 @@
+{
+  "title": "Gathering Basketball Data",
+  "description": "A serene scene of a basketball notebook, neatly stacked game-record sheets, and a basketball on a court-side desk. Fine purposeful pixel clusters, wood and paper materials, orange and navy accents, with a quiet text area for additional data",
+  "composition": "The central focus is a basketball notebook with neatly stacked game-record sheets. A basketball sits on a desk next to the notebook. The background is a wood desk with a subtle texture. The scene is set in a quiet, focused environment.",
+  "layers": [
+    "Background: A wood desk with a subtle texture. The desk is a light wood color with a few dark wood accents. The desk has a slight shadow cast from the left side.",
+    "Central: A basketball notebook with neatly stacked game-record sheets. The notebook is a navy color with a few orange accents. The sheets are a light wood color with a few dark wood accents. The sheets have a slight shadow cast from the left side.",
+    "Foreground: A basketball sitting on the desk. The basketball is a light orange color. The basketball has a slight shadow cast from the left side.",
+    "Text Area: A quiet text area to the right of the central focus. The text area is a light cream color with a few navy accents. The text area has a slight shadow cast from the left side."
+  ],
+  "layout": "split",
+  "title_position": "top",
+  "motion": "none"
+}

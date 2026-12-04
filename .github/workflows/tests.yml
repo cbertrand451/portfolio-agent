@@ -57,7 +57,7 @@ jobs:
       - name: Run real Chromium regression tests
         env:
           PORTFOLIO_BROWSER_TESTS: '1'
-        run: pytest tests/test_frontend_browser.py tests/test_pixel_world.py tests/test_design_generation.py -q
+        run: pytest tests/test_frontend_browser.py tests/test_pixel_world.py tests/test_design_generation.py tests/test_component_trials.py -q
       - name: Save desktop and mobile review evidence
         shell: bash
         run: |

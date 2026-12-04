@@ -1,0 +1,13 @@
+{
+  "title": "Illini Basketball",
+  "description": "A frozen arena scene with a worn pixel frame, featuring wood court textures and navy/orange lighting.",
+  "composition": "The card displays a layered, retro-pixelated basketball court background. A distinct frame borders the image, with brighter pixels in the upper-left corner and deeper shadows in the lower-right to create depth. The central area remains clear for text overlay.","layers": [
+    "Background: Pixelated arena floor with wood grain texture (#bd7a41, #e6a566).",
+    "Midground: Subtle lighting gradients using navy (#13294b) and orange (#ff5f05).",
+    "Foreground: Worn pixel frame with enhanced contrast in corners.",
+    "Overlay: Central negative space reserved for typography."
+  ],
+  "layout": "split",
+  "title_position": "center",
+  "motion": "none"
+}

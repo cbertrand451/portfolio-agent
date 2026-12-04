@@ -1,0 +1,31 @@
+{
+  "status": "passed",
+  "checks": [
+    "desktop_mobile",
+    "local_assets",
+    "readable_font",
+    "no_overflow",
+    "reduced_motion"
+  ],
+  "screenshots": [
+    {
+      "path": "base-1100.png",
+      "sha256": "9d584ea578aa23d6b4be9afd8a515d4bff443ba245c7c0a1c1ee1eace7b9fd56"
+    },
+    {
+      "path": "first-1100.png",
+      "sha256": "3f4c85926b383d47d9d99f1f258e19a764f2adf47a5681da65b31005c2958196"
+    },
+    {
+      "path": "base-390.png",
+      "sha256": "4bcdb0a55c2535ebb9127008bdca7ec2797ebed13b158167a6a9b6389c029c3e"
+    },
+    {
+      "path": "first-390.png",
+      "sha256": "c5b176eaff3808b42c0f6a335354bd618c59c403b93c42756279378db188059b"
+    }
+  ],
+  "artistic_quality": "requires_visual_review",
+  "design_approved": false,
+  "publication_authorized": false
+}

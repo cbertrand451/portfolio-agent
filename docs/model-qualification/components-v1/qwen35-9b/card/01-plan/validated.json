@@ -1,0 +1,13 @@
+{
+  "title": "Illini Basketball: Frozen Moment",
+  "description": "A collectible card cover featuring a worn pixel frame over a quiet arena scene, utilizing the official orange and navy palette with reserved space for project storytelling.",
+  "composition": "vertical_card",
+  "layers": [
+    "background_arena",
+    "pixel_frame_overlay",
+    "lighting_effects"
+  ],
+  "layout": "stack",
+  "title_position": "center",
+  "motion": "none"
+}

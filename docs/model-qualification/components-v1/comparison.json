@@ -1,0 +1,623 @@
+{
+  "run_id": 47267608867,
+  "code_revision": "ce87283",
+  "rows": [
+    {
+      "artifact": "pixel-component-qwen25-coder-7b-basketball-47267608867",
+      "model": "qwen25-coder-7b",
+      "case": "basketball",
+      "status": "failed",
+      "error": "provider_deadline_exceeded",
+      "elapsed_seconds": 1109.378,
+      "calls": [
+        {
+          "stage": "01-plan",
+          "status": "passed",
+          "seconds": 28.675,
+          "output_tokens": 134,
+          "tokens_per_second": 9.13
+        },
+        {
+          "stage": "02-base",
+          "status": "passed",
+          "seconds": 435.591,
+          "output_tokens": 3286,
+          "tokens_per_second": 7.83
+        },
+        {
+          "stage": "03-details",
+          "status": "failed",
+          "seconds": 600.001,
+          "output_tokens": null,
+          "tokens_per_second": null
+        }
+      ],
+      "browser_passed": true,
+      "evidence": {
+        "base.html": "e83540a73e029c74671a0b853aebb0d8725b06aff2fbca240feadfd7733035b7",
+        "base.png": "304d3a900d96987c278423ac9d977aadde5f8de196dba6a1955eb225c094b655",
+        "base.recipe.json": "1735d70053ee8a87467b17ce7a8d4f3b46e2cae4e4444368c63706559c52fef3",
+        "calls.json": "e3843f3e5bab1f05e8654550f88aa17d867282889e842c92d82baa2cefca7537",
+        "OFL.txt": "b66ba46f511a851ab09998b5a5a9fdbb102545a3864cb993095e1745996873a7",
+        "pixelify.ttf": "9ba86cd010a4de309d263ceff8e8044092c9db7efda869620cb9ff1c4389e8a5",
+        "reference-brief.json": "49a7219861a24aaf5363131bd2995dfdb1645c08c6e4e0bbd83c0d51d3ac2112",
+        "reference.png": "62ab2e8959f47b9e10884f34e4a703c5268bdf2550764c16b63bd20ae3c7df41",
+        "report.json": "3b4b5b3e4d12ed4a2749cb1e999ccabbf2184657333420a14a7664f655bb2491",
+        "style-brief.json": "3a1ff50f93112d0f4c1ff4974e50eeca7aabbd9861114c91f687540db88f9885",
+        "01-plan/request.json": "1715f317f6fe24d62083c67ea70b91b41d6c0180fcc797cfeda1ef66a0bf6c2b",
+        "01-plan/response.txt": "a0741e9148bff513c37c204ecc7ee450eaf039dd37c4a4bf1fedee224878e3ae",
+        "01-plan/validated.json": "a0741e9148bff513c37c204ecc7ee450eaf039dd37c4a4bf1fedee224878e3ae",
+        "02-base/request.json": "86953b0f68b56fdc988cca898e15d65b2a9be107b7715b9014dc513fb2857081",
+        "02-base/response.txt": "c50f25a39f88faa2665c0abfa5e399f0e57b05e23be2b9f8db42c7258f282920",
+        "02-base/validated.json": "7c846db210a97fd78189d121ab9d3f6fc38d11c108e8badedd78a0c88f71755d",
+        "03-details/request.json": "b99da9a638557a70fb75058cf9218b4c690c591ff0ce74a9b926c449e6137fb1",
+        "browser/base-1100.png": "beba2675049616e8781b5d5fef9a335818c8fc031c8ef8b22b20a1a4dc78c1f9",
+        "browser/base-390.png": "cee4b351aa13c52a769213dfa0534355daec396bb5ec95d9951f366c0eb5d38d",
+        "browser/report.json": "f662f322dfa7a4c82a01f572064b68f8846e6e993874e39bc26f15c0a3c36046"
+      },
+      "directory": "qwen25-coder-7b/basketball"
+    },
+    {
+      "artifact": "pixel-component-qwen25-coder-7b-card-47267608867",
+      "model": "qwen25-coder-7b",
+      "case": "card",
+      "status": "failed",
+      "error": "provider_deadline_exceeded",
+      "elapsed_seconds": 673.119,
+      "calls": [
+        {
+          "stage": "01-plan",
+          "status": "passed",
+          "seconds": 35.461,
+          "output_tokens": 93,
+          "tokens_per_second": 4.73
+        },
+        {
+          "stage": "02-base",
+          "status": "failed",
+          "seconds": 600.001,
+          "output_tokens": null,
+          "tokens_per_second": null
+        }
+      ],
+      "browser_passed": false,
+      "evidence": {
+        "calls.json": "c1863cba11a8675e6204e0539c5a8dc69a28fdcf9267000ccdfc3c433bbb6ac9",
+        "OFL.txt": "b66ba46f511a851ab09998b5a5a9fdbb102545a3864cb993095e1745996873a7",
+        "pixelify.ttf": "9ba86cd010a4de309d263ceff8e8044092c9db7efda869620cb9ff1c4389e8a5",
+        "reference-brief.json": "49a7219861a24aaf5363131bd2995dfdb1645c08c6e4e0bbd83c0d51d3ac2112",
+        "reference.png": "1f3bfaf5df1e41a26b715640edc3bae9b8f6ac162d32135dd77989c68858cc26",
+        "report.json": "2cfe3fb374cf4aa65b81a22b59cca70cbe8df5d024aad14321557fb23ae959f2",
+        "style-brief.json": "3a1ff50f93112d0f4c1ff4974e50eeca7aabbd9861114c91f687540db88f9885",
+        "01-plan/request.json": "0acc9e1dcb36a11d0272543e273fedb66dac8c5b38a1700461ac3d7ed0dc63c0",
+        "01-plan/response.txt": "2b45e6240be0f9c82c556cd2128e22c5809d2824ffd9a8ece70a6e9aab666e07",
+        "01-plan/validated.json": "2b45e6240be0f9c82c556cd2128e22c5809d2824ffd9a8ece70a6e9aab666e07",
+        "02-base/request.json": "b6b221a70c6fc1acdba4c24214db761d752ed82ba1e14a89531c129e7d4e73c9"
+      },
+      "directory": "qwen25-coder-7b/card"
+    },
+    {
+      "artifact": "pixel-component-qwen25-coder-7b-story-47267608867",
+      "model": "qwen25-coder-7b",
+      "case": "story",
+      "status": "failed",
+      "error": "provider_deadline_exceeded",
+      "elapsed_seconds": 724.391,
+      "calls": [
+        {
+          "stage": "01-plan",
+          "status": "passed",
+          "seconds": 82.109,
+          "output_tokens": 315,
+          "tokens_per_second": 4.73
+        },
+        {
+          "stage": "02-base",
+          "status": "failed",
+          "seconds": 600.001,
+          "output_tokens": null,
+          "tokens_per_second": null
+        }
+      ],
+      "browser_passed": false,
+      "evidence": {
+        "calls.json": "3127b9ea3cda4e59539e3e34987352d431b71ba27a37b02c7adf7771971cbdb8",
+        "OFL.txt": "b66ba46f511a851ab09998b5a5a9fdbb102545a3864cb993095e1745996873a7",
+        "pixelify.ttf": "9ba86cd010a4de309d263ceff8e8044092c9db7efda869620cb9ff1c4389e8a5",
+        "reference-brief.json": "49a7219861a24aaf5363131bd2995dfdb1645c08c6e4e0bbd83c0d51d3ac2112",
+        "reference.png": "08373810224bbb74f965a28f027b449213f1167e851fb4968ef9d481f87c7a89",
+        "report.json": "d36a976bbdf51ff4969281eb57ab729dad444ccd553f60caae435bc18cfdb498",
+        "style-brief.json": "3a1ff50f93112d0f4c1ff4974e50eeca7aabbd9861114c91f687540db88f9885",
+        "01-plan/request.json": "54aede9dcac5ac72415786b4537866e259d3fe4b3fb136d70015237062aa1353",
+        "01-plan/response.txt": "5783165c97eee096843f9a1218769f3d280d3e8e04a6f68aa8655e530184871e",
+        "01-plan/validated.json": "5783165c97eee096843f9a1218769f3d280d3e8e04a6f68aa8655e530184871e",
+        "02-base/request.json": "7b854c04330e16ad7318352d38c27f698658246ba76d639a7567658e4bf1b78e"
+      },
+      "directory": "qwen25-coder-7b/story"
+    },
+    {
+      "artifact": "pixel-component-qwen35-4b-basketball-47267608867",
+      "model": "qwen35-4b",
+      "case": "basketball",
+      "status": "failed",
+      "error": "provider_deadline_exceeded",
+      "elapsed_seconds": 1556.05,
+      "calls": [
+        {
+          "stage": "01-plan",
+          "status": "passed",
+          "seconds": 28.671,
+          "output_tokens": 117,
+          "tokens_per_second": 6.3
+        },
+        {
+          "stage": "02-base",
+          "status": "passed",
+          "seconds": 379.756,
+          "output_tokens": 2214,
+          "tokens_per_second": 6.0
+        },
+        {
+          "stage": "03-details",
+          "status": "passed",
+          "seconds": 481.005,
+          "output_tokens": 2214,
+          "tokens_per_second": 5.31
+        },
+        {
+          "stage": "04-review",
+          "status": "passed",
+          "seconds": 40.257,
+          "output_tokens": 201,
+          "tokens_per_second": 6.55
+        },
+        {
+          "stage": "05-revision",
+          "status": "failed",
+          "seconds": 600.001,
+          "output_tokens": null,
+          "tokens_per_second": null
+        }
+      ],
+      "browser_passed": true,
+      "evidence": {
+        "base.html": "23054ce12d64d4d18d3446bc92570b77118f1f5bc80d451e2c7ecca000663363",
+        "base.png": "2d93290286a4af46f06068b48a1e69f9b9397d745e577aa2424b2dde4d66dd70",
+        "base.recipe.json": "984a13015715b7695d5befdeaa3643717e06a03cae7965476dc6da17cecc1a4c",
+        "calls.json": "2655b5697cfea6af6f64fc7ff8c48cb056f6c054773a51ca1d8d85c4d1ed12d6",
+        "first.html": "3a933aa06c2328792c05109c27d01e5673dac4563ce14611f52e5789169d4c3b",
+        "first.png": "06292ad6e242dec3b3e3dc78dd4fbaf0df78385bdc72e4008c69c899dfc4e48a",
+        "first.recipe.json": "2a7f67181cb541933a178fc01eafa7b1ebf3eba1c7df2b5c914b29cee46c2088",
+        "OFL.txt": "b66ba46f511a851ab09998b5a5a9fdbb102545a3864cb993095e1745996873a7",
+        "pixelify.ttf": "9ba86cd010a4de309d263ceff8e8044092c9db7efda869620cb9ff1c4389e8a5",
+        "reference-brief.json": "49a7219861a24aaf5363131bd2995dfdb1645c08c6e4e0bbd83c0d51d3ac2112",
+        "reference.png": "62ab2e8959f47b9e10884f34e4a703c5268bdf2550764c16b63bd20ae3c7df41",
+        "report.json": "44d12fccb4f67a6d4c2b6b10fdda34f12c9cc78d7a8277f43bd397cf0d1fd7e2",
+        "style-brief.json": "3a1ff50f93112d0f4c1ff4974e50eeca7aabbd9861114c91f687540db88f9885",
+        "01-plan/request.json": "1715f317f6fe24d62083c67ea70b91b41d6c0180fcc797cfeda1ef66a0bf6c2b",
+        "01-plan/response.txt": "8d447b6c49ef883659773c9360ab20795066a105293809862b1fc0a8e876e324",
+        "01-plan/validated.json": "8d447b6c49ef883659773c9360ab20795066a105293809862b1fc0a8e876e324",
+        "02-base/request.json": "590ee02e8a039317751e6acda1273125b42e5ced2f6cab03bd487797b122703a",
+        "02-base/response.txt": "5770346e2a0c47f563ae8d38129ad670787ffc663e0aa231dba6a439c90d2367",
+        "02-base/validated.json": "07fb300d3ab877472b1e2d7fdda8321f848f118dea1a46890561fe33ff5db487",
+        "03-details/request.json": "e443187470890dda4c217632fe27b857ffc1bf2633d87cb3dea828c327a53315",
+        "03-details/response.txt": "1ff752c7c41ec83f2ea7dfac1fab491d6af3f2636df0d1d12fc21c299694b10c",
+        "03-details/validated.json": "42f0f1f783ffad89025eb1f922101f1af6b6eaf45985b0a5a9a0b77de9278c26",
+        "04-review/image-inputs.json": "e5b2bb43e530065def4b611f85c3b12a5c9727ac0c6cee31673fc9ff005a81fb",
+        "04-review/request.json": "50f0d3d81fde6929736a08a8faa1060756a7b4ee620b19a9e3e7ca42cdeb4e67",
+        "04-review/response.txt": "81ec2b9c3df321a64178b3acbb81689541a25b1ce71cda486348352bcebce802",
+        "04-review/validated.json": "81ec2b9c3df321a64178b3acbb81689541a25b1ce71cda486348352bcebce802",
+        "05-revision/request.json": "8fae4a4f470b0292c6d42a7eb7a81c7500fa1cc143e0cce338708b2abb30eceb",
+        "browser/base-1100.png": "9d584ea578aa23d6b4be9afd8a515d4bff443ba245c7c0a1c1ee1eace7b9fd56",
+        "browser/base-390.png": "4bcdb0a55c2535ebb9127008bdca7ec2797ebed13b158167a6a9b6389c029c3e",
+        "browser/first-1100.png": "3f4c85926b383d47d9d99f1f258e19a764f2adf47a5681da65b31005c2958196",
+        "browser/first-390.png": "c5b176eaff3808b42c0f6a335354bd618c59c403b93c42756279378db188059b",
+        "browser/report.json": "174c53c5f1ec4541fd10c129df467432640b77b647c3240d3a62032584a74c53"
+      },
+      "directory": "qwen35-4b/basketball"
+    },
+    {
+      "artifact": "pixel-component-qwen35-4b-card-47267608867",
+      "model": "qwen3.5:4b",
+      "case": "card",
+      "status": "generated",
+      "error": null,
+      "elapsed_seconds": 391.338,
+      "calls": [
+        {
+          "stage": "01-plan",
+          "status": "passed",
+          "seconds": 42.986,
+          "output_tokens": 214,
+          "tokens_per_second": 6.62
+        },
+        {
+          "stage": "02-base",
+          "status": "passed",
+          "seconds": 78.334,
+          "output_tokens": 431,
+          "tokens_per_second": 6.54
+        },
+        {
+          "stage": "03-details",
+          "status": "passed",
+          "seconds": 82.514,
+          "output_tokens": 381,
+          "tokens_per_second": 6.37
+        },
+        {
+          "stage": "04-review",
+          "status": "passed",
+          "seconds": 36.318,
+          "output_tokens": 145,
+          "tokens_per_second": 6.66
+        },
+        {
+          "stage": "05-revision",
+          "status": "passed",
+          "seconds": 125.205,
+          "output_tokens": 557,
+          "tokens_per_second": 6.16
+        }
+      ],
+      "browser_passed": true,
+      "evidence": {
+        "base.html": "d8dccd9d237c8d129b3e8b5eb0d7cca548cd0d1954d0aa0b8003d6f21434bd14",
+        "base.png": "7dc8e244338fea94b0c8da5fc57df595722dbc64b6ed3ad4d24aef635e854b08",
+        "base.recipe.json": "fe2b5ca828d081df5979cc3cc2a7596d0492415080edda629daee82b925045bf",
+        "calls.json": "0b9a9a1a19e79d1cf9025c0dfee0600fa91dabc038e8608cd99b3b5c19e909e4",
+        "first.html": "8f905517e2bab8222ac8775a495ad7328a1e2875adc57b6a08b85a0badc90ad1",
+        "first.png": "7dc8e244338fea94b0c8da5fc57df595722dbc64b6ed3ad4d24aef635e854b08",
+        "first.recipe.json": "edf6c200c29a4b6b7d4961cdcb6be878fd2000304854a8ecc12e90df36b41218",
+        "OFL.txt": "b66ba46f511a851ab09998b5a5a9fdbb102545a3864cb993095e1745996873a7",
+        "pixelify.ttf": "9ba86cd010a4de309d263ceff8e8044092c9db7efda869620cb9ff1c4389e8a5",
+        "reference-brief.json": "49a7219861a24aaf5363131bd2995dfdb1645c08c6e4e0bbd83c0d51d3ac2112",
+        "reference.png": "1f3bfaf5df1e41a26b715640edc3bae9b8f6ac162d32135dd77989c68858cc26",
+        "report.json": "d115713588d06f55c55de61bfb02a365bd3fa46a2a152868ed0abbf1a6a2beef",
+        "revised.html": "80c8e4e08389f437ed94ef2731a61c3cd617ce82265f4fd59dce953b5d47692d",
+        "revised.png": "9b13dfd6d9166024d405a7e4e7ba2ba745f7e128e7d847ec4cf38721e92bf684",
+        "revised.recipe.json": "c0e27f37bf5afeeaef567e09352f102e9d665317602ee3583f68f5cf9432615e",
+        "style-brief.json": "3a1ff50f93112d0f4c1ff4974e50eeca7aabbd9861114c91f687540db88f9885",
+        "01-plan/request.json": "0acc9e1dcb36a11d0272543e273fedb66dac8c5b38a1700461ac3d7ed0dc63c0",
+        "01-plan/response.txt": "3fd07df83e3795ca7aee9dc6acac68cb32cf87fe1d498375705c93bd355f9fad",
+        "01-plan/validated.json": "30b6f4215b8703af44e75e58df1c3763f78c9a19b709b4fa0876c7f71d6e576a",
+        "02-base/request.json": "5bd2f51d4cd135006714f591ba573e37f5e44a3c04a9506a6ae926c3ef2644ac",
+        "02-base/response.txt": "19395348cc41fffaacdb1ee46aa8eb19bd5e71c2fc1045bab6f37bfe0fa2269a",
+        "02-base/validated.json": "2e4779157d63c10b8b0b2692eddae5178c3dd20aaff2aec98eab06d5ec4fab72",
+        "03-details/request.json": "e7d1f49d8486d36ca9cf9db19adc84fb28cf9bb86130937f16bc0a6561f0b280",
+        "03-details/response.txt": "788d653ecb2377d0664d033e3b0fdeadae3a7bd9de6e5511dc402e60e4b01d53",
+        "03-details/validated.json": "3de9f7ac1308fba31a887297965512ab7f305a957d86977c2cbf32ac42a8fa7d",
+        "04-review/image-inputs.json": "298d52e5b727aa1f1560eada8e6225f898e3cfa06af0e7551fec575ddc009dc9",
+        "04-review/request.json": "528be12f3a999694ae171fa01eb1771d15b6f6426dfb2d5b8dd952cce6133d01",
+        "04-review/response.txt": "59a97b99480ad9df2b863a7d251daff17a95c076f991f694c2cb840dbf92c139",
+        "04-review/validated.json": "59a97b99480ad9df2b863a7d251daff17a95c076f991f694c2cb840dbf92c139",
+        "05-revision/request.json": "f3b83430ec0b6305650baea1bfc2ca48c3cc58e9f07cb839bb78e04cc815e81d",
+        "05-revision/response.txt": "422b6daaa93709b38dfc3f6f30e8bfc394d6f1e39df8d149d7042482f36a558b",
+        "05-revision/validated.json": "be57eb4dd82107d1e68160a912c1cdb030ef83e519fae6276406bf005efd6ad1",
+        "browser/base-1100.png": "c2ba400f8a3d651b1f5a265b49345a90e1c8d1f2832cf6ac27d2ffb8fd88f778",
+        "browser/base-390.png": "826726d10909731133acc96c03f0cbda0d37d89aa605f2f4236ea839b41344f6",
+        "browser/first-1100.png": "9a1710931dabd3ff37290c48010e8aef0ae266b516923df9228f7211cabc29ef",
+        "browser/first-390.png": "e6f0d452b336dde4fb40cc8e95109f1ce1a9af6aec55ce939e46393cb6fc73b9",
+        "browser/report.json": "2920fb6987f1223880c41dfeb0bda86987c5f8b0d1d6bde05a31f71daeda35cf",
+        "browser/revised-1100.png": "7caee6eea75ee6e511c4f37de2dcca5d5f1968f7cb76610f32630ab928de1d7b",
+        "browser/revised-390.png": "aa64182dfae49ab7c86529b62eb231d41e009bd01840f0d58db938e56e5859d0"
+      },
+      "directory": "qwen35-4b/card"
+    },
+    {
+      "artifact": "pixel-component-qwen35-4b-story-47267608867",
+      "model": "qwen35-4b",
+      "case": "story",
+      "status": "failed",
+      "error": "trial_out_of_canvas",
+      "elapsed_seconds": 464.325,
+      "calls": [
+        {
+          "stage": "01-plan",
+          "status": "passed",
+          "seconds": 37.107,
+          "output_tokens": 173,
+          "tokens_per_second": 6.6
+        },
+        {
+          "stage": "02-base",
+          "status": "passed",
+          "seconds": 400.551,
+          "output_tokens": 2430,
+          "tokens_per_second": 6.26
+        }
+      ],
+      "browser_passed": false,
+      "evidence": {
+        "calls.json": "b9e50b47d45f2b331b6d452be796fceac43a4c9e2ff3a0c401d7e38274477e77",
+        "OFL.txt": "b66ba46f511a851ab09998b5a5a9fdbb102545a3864cb993095e1745996873a7",
+        "pixelify.ttf": "9ba86cd010a4de309d263ceff8e8044092c9db7efda869620cb9ff1c4389e8a5",
+        "reference-brief.json": "49a7219861a24aaf5363131bd2995dfdb1645c08c6e4e0bbd83c0d51d3ac2112",
+        "reference.png": "08373810224bbb74f965a28f027b449213f1167e851fb4968ef9d481f87c7a89",
+        "report.json": "af69650c4217c82f34103cc0d9bffdf3857ff4ec6dc09f14c777848be6daa9b4",
+        "style-brief.json": "3a1ff50f93112d0f4c1ff4974e50eeca7aabbd9861114c91f687540db88f9885",
+        "01-plan/request.json": "54aede9dcac5ac72415786b4537866e259d3fe4b3fb136d70015237062aa1353",
+        "01-plan/response.txt": "6de435c7ae931c179224ab671244ab133ab53981518e32a390d71648239c4b52",
+        "01-plan/validated.json": "6de435c7ae931c179224ab671244ab133ab53981518e32a390d71648239c4b52",
+        "02-base/request.json": "0afc01a113c7ee2864018a7d0b55e356408859f4735e5e3dca0227b816d61984",
+        "02-base/response.txt": "28f03007d7687a808b66eaf5d3efabe60f5526fb0ccfbf25497e9d88be49f918",
+        "02-base/validated.json": "97355b19077232a518d0c97b87ae4a208ab272ca888bf56a2ee7554b6735c2ac"
+      },
+      "directory": "qwen35-4b/story"
+    },
+    {
+      "artifact": "pixel-component-qwen35-9b-basketball-47267608867",
+      "model": "qwen3.5:9b",
+      "case": "basketball",
+      "status": "generated",
+      "error": null,
+      "elapsed_seconds": 1109.318,
+      "calls": [
+        {
+          "stage": "01-plan",
+          "status": "passed",
+          "seconds": 61.563,
+          "output_tokens": 159,
+          "tokens_per_second": 3.62
+        },
+        {
+          "stage": "02-base",
+          "status": "passed",
+          "seconds": 215.879,
+          "output_tokens": 683,
+          "tokens_per_second": 3.5
+        },
+        {
+          "stage": "03-details",
+          "status": "passed",
+          "seconds": 285.956,
+          "output_tokens": 815,
+          "tokens_per_second": 3.44
+        },
+        {
+          "stage": "04-review",
+          "status": "passed",
+          "seconds": 96.964,
+          "output_tokens": 281,
+          "tokens_per_second": 3.58
+        },
+        {
+          "stage": "05-revision",
+          "status": "passed",
+          "seconds": 395.603,
+          "output_tokens": 947,
+          "tokens_per_second": 3.18
+        }
+      ],
+      "browser_passed": true,
+      "evidence": {
+        "base.html": "e08c408c2c2f16f9c865836d47a9797bce485882bc5f9521d12aa7531cab2988",
+        "base.png": "38628c2f2ce68f5df648dea72b3751f0c578be9e51310075c6161adb99dd503c",
+        "base.recipe.json": "aca302aabcaccfe3586f2f5657a8600e811ca7e018116a15db46d20c6664a131",
+        "calls.json": "c7956797525094739cef53eb63a789c1d4576065d322d474c10bdd8e4a45d4f9",
+        "first.html": "a400aa53307436d4426d448dca6a6cb343f4efd855dbc00b28596d375f1e7a3b",
+        "first.png": "a8ee9a6800c528eae08378401347460e4d2aa9d70dfe1ccf8316750bbe9e8f7d",
+        "first.recipe.json": "1367ed7e5357dd66dda0509654b4a691800d1e8c8b4908fec2d4945137c64eaf",
+        "OFL.txt": "b66ba46f511a851ab09998b5a5a9fdbb102545a3864cb993095e1745996873a7",
+        "pixelify.ttf": "9ba86cd010a4de309d263ceff8e8044092c9db7efda869620cb9ff1c4389e8a5",
+        "reference-brief.json": "49a7219861a24aaf5363131bd2995dfdb1645c08c6e4e0bbd83c0d51d3ac2112",
+        "reference.png": "62ab2e8959f47b9e10884f34e4a703c5268bdf2550764c16b63bd20ae3c7df41",
+        "report.json": "5f1788cfea15f8f758de5fc4675ca5fee518d91f5db2fa7f11f6b76bd31e6a49",
+        "revised.html": "b3fd94ff64da6c562b0156b07629229bf09b0d13b6cbe0d0017f10a207be7416",
+        "revised.png": "a8ee9a6800c528eae08378401347460e4d2aa9d70dfe1ccf8316750bbe9e8f7d",
+        "revised.recipe.json": "5905d0cd141da506b682565503bd161707d39a552d62fca773f2cb7fdedc3d2f",
+        "style-brief.json": "3a1ff50f93112d0f4c1ff4974e50eeca7aabbd9861114c91f687540db88f9885",
+        "01-plan/request.json": "1715f317f6fe24d62083c67ea70b91b41d6c0180fcc797cfeda1ef66a0bf6c2b",
+        "01-plan/response.txt": "7e0a5501e938e40b74dcc4358c6945e52e8662e87d3f333635ab08e9c3e0da25",
+        "01-plan/validated.json": "7e0a5501e938e40b74dcc4358c6945e52e8662e87d3f333635ab08e9c3e0da25",
+        "02-base/request.json": "d9988a9b1770fde9a1346acfe2beb2ea3d38f0832faa2510baaea33403b24963",
+        "02-base/response.txt": "aafbfd285adb2d275c065148ac74b7d51474247d365a5e6aa9e174ab1dab2d8f",
+        "02-base/validated.json": "ae97a036f36dbd17c6ad9a76943165af88287eee92d8c3ab6c26a551c1516571",
+        "03-details/request.json": "b03ec470e577986debbd865bd4281a4021922f27071da16d9d6b6b984706930f",
+        "03-details/response.txt": "305517961dd67b73b8bee1881cb67204ee697d4cbd063f94068961725ad03f86",
+        "03-details/validated.json": "3541c3002627f62f03ac3c0c290f3e6c4d49f213414928f0856d6b10bd8a61ab",
+        "04-review/image-inputs.json": "6dd11a8289c8e9b0495dd6ca8fd4737397b21b81c89a8e28cdcb99a56af42b68",
+        "04-review/request.json": "50f0d3d81fde6929736a08a8faa1060756a7b4ee620b19a9e3e7ca42cdeb4e67",
+        "04-review/response.txt": "add2a7225e6aee5caedc6362b41f9edce92b26d35c9e71bbed0eb2f06ab71c88",
+        "04-review/validated.json": "add2a7225e6aee5caedc6362b41f9edce92b26d35c9e71bbed0eb2f06ab71c88",
+        "05-revision/request.json": "747da01c827e7efa826d24d41a0d0d8f2407f5b23c92cabe08c177137d8262c4",
+        "05-revision/response.txt": "b65d70cd11bc87e269e584cb3de7b15984774c8141a27692aa1ff90b04aaec84",
+        "05-revision/validated.json": "9ac9e8c2bc7c0a0a0ebecc02f817d4a2f9565fb16191d38472a8f51cc719cdc2",
+        "browser/base-1100.png": "bfd3ac8561ee2fbed208cfba0895c898a412c95ecb14399006a39cf2fcd839d6",
+        "browser/base-390.png": "713e22f76aad6120d55c84e4697691580a5c864b121242403e5bd829f1711992",
+        "browser/first-1100.png": "97878ce3de3820073b77fe2250711a33dc85b2f20005ca6d53816a03faec8dcf",
+        "browser/first-390.png": "5c9507859048a58256e195cbf80820ebe5999646e96242bb8078cdfe69b5cb3b",
+        "browser/report.json": "493f6cd4b92bccbfbecbf331981b5c8f40ecbec585bf95a63283e432a26e2b6f",
+        "browser/revised-1100.png": "e967e8ed6894ef222e5154c5f69f6e961fd6ad5ee2312f829edcb0fddde9bb7c",
+        "browser/revised-390.png": "68cbc2a7c17ca0bf6cb115941185ea6878b7a5ff0c54b47912e1bb4b0a57241e"
+      },
+      "directory": "qwen35-9b/basketball"
+    },
+    {
+      "artifact": "pixel-component-qwen35-9b-card-47267608867",
+      "model": "qwen3.5:9b",
+      "case": "card",
+      "status": "generated",
+      "error": null,
+      "elapsed_seconds": 1457.136,
+      "calls": [
+        {
+          "stage": "01-plan",
+          "status": "passed",
+          "seconds": 70.681,
+          "output_tokens": 118,
+          "tokens_per_second": 4.46
+        },
+        {
+          "stage": "02-base",
+          "status": "passed",
+          "seconds": 202.767,
+          "output_tokens": 645,
+          "tokens_per_second": 4.39
+        },
+        {
+          "stage": "03-details",
+          "status": "passed",
+          "seconds": 404.83,
+          "output_tokens": 1154,
+          "tokens_per_second": 4.18
+        },
+        {
+          "stage": "04-review",
+          "status": "passed",
+          "seconds": 142.235,
+          "output_tokens": 343,
+          "tokens_per_second": 4.36
+        },
+        {
+          "stage": "05-revision",
+          "status": "passed",
+          "seconds": 591.001,
+          "output_tokens": 1170,
+          "tokens_per_second": 3.91
+        }
+      ],
+      "browser_passed": true,
+      "evidence": {
+        "base.html": "68fa0d49c62f4bc51811132154c268c1567afcbf3ab86c3ad78f365e88315738",
+        "base.png": "20a3ea4cfe64a9d9976926cdb0ae9bc44fe7c5507c88623b2ad57d8f76b433f4",
+        "base.recipe.json": "dedf9b6067651f965c8177cf763502396e30a782a9500b438cb208e2d8b180b4",
+        "calls.json": "8efca9e67da2b758715b6273cad0d82a08bfb48dcfd220cf94d7c2ab4ffa6aaa",
+        "first.html": "8926f0f2e5d52af6766ef80f8ff7d43384128e7917ad3cf7eba5b8a1c465e4c0",
+        "first.png": "07c216ccfb583d311ba1e4a881c4cc60ab99b06d56a2e69d792e4c6c1207e44b",
+        "first.recipe.json": "3aa4cd99328fe1536765955305c1ef66edfbcb853a166869c26d46cd9caea142",
+        "OFL.txt": "b66ba46f511a851ab09998b5a5a9fdbb102545a3864cb993095e1745996873a7",
+        "pixelify.ttf": "9ba86cd010a4de309d263ceff8e8044092c9db7efda869620cb9ff1c4389e8a5",
+        "reference-brief.json": "49a7219861a24aaf5363131bd2995dfdb1645c08c6e4e0bbd83c0d51d3ac2112",
+        "reference.png": "1f3bfaf5df1e41a26b715640edc3bae9b8f6ac162d32135dd77989c68858cc26",
+        "report.json": "82c81039ade95e8aac27e201e5ab4474cb29edd7b088e0fa17c009081bf37a21",
+        "revised.html": "e8dce202e2ef57880a0e35991582eef953158d19236757d71105e60072afdc49",
+        "revised.png": "9d67a48cf3256967a7a38c56680f5ec4f388d3c8199b40c3d1abed8ef3dcbb41",
+        "revised.recipe.json": "bb7912a4764294f32443934b512faa95a9a88e630a76a3938db959c9e3125c42",
+        "style-brief.json": "3a1ff50f93112d0f4c1ff4974e50eeca7aabbd9861114c91f687540db88f9885",
+        "01-plan/request.json": "0acc9e1dcb36a11d0272543e273fedb66dac8c5b38a1700461ac3d7ed0dc63c0",
+        "01-plan/response.txt": "5168a2b3f828ddfeae2db3fe970310198b8228cf03bd19733c66adc0be41295f",
+        "01-plan/validated.json": "5168a2b3f828ddfeae2db3fe970310198b8228cf03bd19733c66adc0be41295f",
+        "02-base/request.json": "3da9909c0baa3d92fc9998771e2b6b9ff53c8c8b9b01ecccd4dbe22cbe720814",
+        "02-base/response.txt": "ea6995150850ff296f567c6c72020021213b067e2503bdf7734c338f87f90c8e",
+        "02-base/validated.json": "1145189e64a9379a363a48e2dd01b3f796d3c0310d291654a7ab66614ef33091",
+        "03-details/request.json": "628399e3c47cbe0232011ed4fcd5be8bacf4dc4ff1ab167e0f1ee2ec1c5ff334",
+        "03-details/response.txt": "f41a6e7c6418a1c116af09dafbbddc11882b13f3905bd7c81b3a24bd6bdccbe4",
+        "03-details/validated.json": "1c43b7e6f7d24e5134c2a717b9ebfe04c4d2c0f43bfe4b01d5924975e1816fd9",
+        "04-review/image-inputs.json": "e0d4231aad7d090d62974efef697bc9262719a33195320d2864bebbb89109b6f",
+        "04-review/request.json": "528be12f3a999694ae171fa01eb1771d15b6f6426dfb2d5b8dd952cce6133d01",
+        "04-review/response.txt": "ea376ddc6f14fc7dac783fccb2d1438dbbd0812aacf1585f711928b41d6f5177",
+        "04-review/validated.json": "9a103d8f9babc5cdb60cd68802d416f490b74533376bb9f4dfcf0a97310f4625",
+        "05-revision/request.json": "07091f78c5029b8443b283eee73f2867fd64f48f82f9f4ab373d0a3fbfc17b38",
+        "05-revision/response.txt": "13f4fab71309cbfd4073d501523d58217efd3bc77e1e52ad6dbaad0cf26445f2",
+        "05-revision/validated.json": "ae5e72de256a0ded540291f289d54d2b2664e6259a03ea72bf3ac358cc6bbc9c",
+        "browser/base-1100.png": "9577268e4b424c1b32f9124f4dd1aee765360eaf4e81d811a5c5a571d5d42b01",
+        "browser/base-390.png": "246f6d8a4c27c88977bcead919cdd9a3aedcdd18b622c0d7756e51b5f707f958",
+        "browser/first-1100.png": "b535163b29ec7118629057e34ef1a81d022c76a91c8c4724ab7a937c090f8f79",
+        "browser/first-390.png": "bb6634c301815c017b51bf3b82a7c16e9deeee3e6f935af4f5314bfa3e722488",
+        "browser/report.json": "ce6aaee1b697816b5a34a05da36a7889947060d4e3077f98d47e428923a64489",
+        "browser/revised-1100.png": "92fbfa1a35e72ef6fc3e9cc99318caa3d1f8d201a8b7d0eaa0c895e01042b52f",
+        "browser/revised-390.png": "349b9a2c552496dd5711f656ab30cbc4ce7ee8b8f00eb3f37e33da514d222ac9"
+      },
+      "directory": "qwen35-9b/card"
+    },
+    {
+      "artifact": "pixel-component-qwen35-9b-story-47267608867",
+      "model": "qwen35-9b",
+      "case": "story",
+      "status": "failed",
+      "error": "provider_deadline_exceeded",
+      "elapsed_seconds": 694.862,
+      "calls": [
+        {
+          "stage": "01-plan",
+          "status": "passed",
+          "seconds": 51.401,
+          "output_tokens": 126,
+          "tokens_per_second": 3.79
+        },
+        {
+          "stage": "02-base",
+          "status": "failed",
+          "seconds": 600.001,
+          "output_tokens": null,
+          "tokens_per_second": null
+        }
+      ],
+      "browser_passed": false,
+      "evidence": {
+        "calls.json": "0c0a7ed9fdf6f2373cd8d004e304f5a2dede262a68b2821a2ce66c33e9c778d7",
+        "OFL.txt": "b66ba46f511a851ab09998b5a5a9fdbb102545a3864cb993095e1745996873a7",
+        "pixelify.ttf": "9ba86cd010a4de309d263ceff8e8044092c9db7efda869620cb9ff1c4389e8a5",
+        "reference-brief.json": "49a7219861a24aaf5363131bd2995dfdb1645c08c6e4e0bbd83c0d51d3ac2112",
+        "reference.png": "08373810224bbb74f965a28f027b449213f1167e851fb4968ef9d481f87c7a89",
+        "report.json": "c88412f66e0b60420d43bc9fbaaffd35e4daa7040f522468713ad0053d0d6527",
+        "style-brief.json": "3a1ff50f93112d0f4c1ff4974e50eeca7aabbd9861114c91f687540db88f9885",
+        "01-plan/request.json": "54aede9dcac5ac72415786b4537866e259d3fe4b3fb136d70015237062aa1353",
+        "01-plan/response.txt": "f7e7d2eb40c63a5810fae71b3e9eee5d3701e92705d79a9668d70edafec9dfe4",
+        "01-plan/validated.json": "f7e7d2eb40c63a5810fae71b3e9eee5d3701e92705d79a9668d70edafec9dfe4",
+        "02-base/request.json": "7e14f65b6a6313216c525354bd971890d66d89ac6f4ca752f4ec3c284e874daf"
+      },
+      "directory": "qwen35-9b/story"
+    }
+  ],
+  "artifacts": [
+    {
+      "id": 15810946318,
+      "name": "pixel-component-qwen35-9b-card-47267608867",
+      "size_in_bytes": 208369,
+      "digest": "sha256:5096a870c60c5d1c40dae8d93735d4e23ced51ac45a0e8c8259b35a7ae7a9fe1"
+    },
+    {
+      "id": 15810720014,
+      "name": "pixel-component-qwen35-4b-card-47267608867",
+      "size_in_bytes": 161146,
+      "digest": "sha256:479abcb450145208e244bef36eff682c12a9c03c487c95be6f6985aab04e9051"
+    },
+    {
+      "id": 15810595853,
+      "name": "pixel-component-qwen25-coder-7b-story-47267608867",
+      "size_in_bytes": 42320,
+      "digest": "sha256:f3e52304505d1ecafebe9b41014b91b3720d33421dd8430686f819e9ab6e6bfa"
+    },
+    {
+      "id": 15810491025,
+      "name": "pixel-component-qwen35-9b-story-47267608867",
+      "size_in_bytes": 41631,
+      "digest": "sha256:02faf496eddf00bf13778cdcf1450ea066fab0bbe96f77ea7a527c60933ddc4b"
+    },
+    {
+      "id": 15810366090,
+      "name": "pixel-component-qwen25-coder-7b-card-47267608867",
+      "size_in_bytes": 45684,
+      "digest": "sha256:4c506302d0a05d1d36054d052802fff353c5a005fe3d0d03d40cae7e2379d6ad"
+    },
+    {
+      "id": 15810328459,
+      "name": "pixel-component-qwen35-4b-basketball-47267608867",
+      "size_in_bytes": 123960,
+      "digest": "sha256:544b6f1630511f0e0d9b6f64637f01e2c92db2fb41eda07e584b67cc19976288"
+    },
+    {
+      "id": 15810140905,
+      "name": "pixel-component-qwen35-4b-story-47267608867",
+      "size_in_bytes": 43091,
+      "digest": "sha256:3c71889bc9a20640ab63d40a4c4b51949ebce45e8421777a7bad567375b89131"
+    },
+    {
+      "id": 15810054423,
+      "name": "pixel-component-qwen25-coder-7b-basketball-47267608867",
+      "size_in_bytes": 78705,
+      "digest": "sha256:eb461fd90151791e6345e111c40916f31dc7978b9411c891dc09cffd8fa63f00"
+    },
+    {
+      "id": 15810024752,
+      "name": "pixel-component-qwen35-9b-basketball-47267608867",
+      "size_in_bytes": 151934,
+      "digest": "sha256:0861a98b1f0def4c78b5ef457f8b6f854ea7c9010f0d4869f6e97ee9778e8bde"
+    }
+  ],
+  "artistic_quality": "not_qualified",
+  "design_approved": false,
+  "publication_authorized": false
+}

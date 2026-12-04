@@ -1,0 +1,14 @@
+{
+  "title": "Pixel Court Icon",
+  "description": "A retro-style, pixel-art basketball icon featuring high-contrast lighting and distinct square-seam details.",
+  "composition": "8x8 grid layout with a central 6x6 active area surrounded by a 1-pixel transparent border.",
+  "layers": [
+    "Base Silhouette (Deep Navy/Black)",
+    "Shading Ramp (Dark Orange to Light Orange gradient)",
+    "Seam Definition (Navy squares on orange base)",
+    "Highlight Spot (Cream/White pixels in upper-left)"
+  ],
+  "layout": "stack",
+  "title_position": "center",
+  "motion": "none"
+}
