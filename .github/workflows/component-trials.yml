@@ -1,0 +1,45 @@
+name: Pixel component model trials
+on:
+  workflow_dispatch:
+  push:
+    branches: [codex/component-model-trials]
+permissions:
+  contents: read
+concurrency:
+  group: component-model-trials
+  cancel-in-progress: false
+jobs:
+  component:
+    if: github.repository == 'cbertrand451/portfolio-agent'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        model: [qwen35-4b, qwen35-9b, qwen25-coder-7b]
+        component: [basketball, card, story]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install '.[artwork,frontend]'
+      - run: python -m playwright install --with-deps --only-shell chromium
+      - name: Run task-separated model trial on CPU
+        env:
+          TRIAL_MODEL: ${{ matrix.model }}
+          TRIAL_COMPONENT: ${{ matrix.component }}
+        run: python -m portfolio_agent.component_trials --model "$TRIAL_MODEL" --case "$TRIAL_COMPONENT" --output .portfolio-agent/component-result
+      - name: Capture component browser evidence
+        if: always()
+        run: python scripts/check_component_trial.py .portfolio-agent/component-result
+      - name: Save original candidates, revisions and reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: pixel-component-${{ matrix.model }}-${{ matrix.component }}-${{ github.run_id }}
+          path: .portfolio-agent/component-result
+          retention-days: 30
+          if-no-files-found: warn

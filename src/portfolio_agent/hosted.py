@@ -72,6 +72,7 @@ def require_runner(mode):
             and not (
                 (mode == "benchmark" and ref == VALIDATION_REF)
                 or (mode == "design_qualify" and ref == "refs/heads/codex/design-generation-check")
+                or (mode == "component_trial" and ref == "refs/heads/codex/component-model-trials")
             )
         )
         or (event == "schedule" and not (mode == "design_generate" and ref == "refs/heads/main"))
