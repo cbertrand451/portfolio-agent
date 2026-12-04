@@ -1,15 +1,16 @@
-"""Conservative scheduling advice for signed-in Codex, not an account billing control."""
+"""Execution advice for signed-in Codex, not an account billing control."""
 
 import argparse
 import json
-from datetime import UTC, datetime
 from decimal import Decimal, InvalidOperation
 from pathlib import Path
 
 
 def evaluate(snapshot, policy, now=None):
-    """Reject unknown/stale evidence. The caller must obtain fresh, real host-tool data."""
-    now = now or datetime.now(UTC)
+    """Check execution and account settings; usage observations are not required.
+
+    ``now`` remains accepted for callers of the previous usage-gated evaluator.
+    """
     reasons = []
     if snapshot.get("auth_mode") != "chatgpt":
         reasons.append("signed_in_auth_not_verified")
@@ -23,23 +24,6 @@ def evaluate(snapshot, policy, now=None):
         reasons.append("wrong_source_branch")
     if snapshot.get("active_specialists") != 0:
         reasons.append("specialist_already_active_or_unknown")
-    if snapshot.get("ordinary_usage_allowed") is not True:
-        reasons.append("included_usage_not_available")
-    try:
-        if not isinstance(snapshot.get("observed_at"), str):
-            raise ValueError("missing observation time")
-        observed = datetime.fromisoformat(snapshot["observed_at"].replace("Z", "+00:00"))
-        age = (now - observed).total_seconds()
-        if age < 0 or age > policy["billing"]["snapshot_max_age_seconds"]:
-            reasons.append("usage_snapshot_stale")
-    except (KeyError, ValueError, TypeError):
-        reasons.append("usage_snapshot_time_unknown")
-    for key in ("primary_used_percent", "secondary_used_percent"):
-        used = snapshot.get(key)
-        if type(used) not in (int, float) or not 0 <= used <= 100:
-            reasons.append(key + "_unknown")
-        elif used >= policy["billing"]["stop_before_used_percent"]:
-            reasons.append(key + "_reserve_reached")
     try:
         balance = Decimal(str(snapshot["credit_balance"]))
         if not balance.is_finite() or balance != 0 or snapshot.get("has_credits") is not False:

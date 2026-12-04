@@ -1,7 +1,7 @@
 import json
 import math
 import tomllib
-from datetime import UTC, datetime, timedelta
+from datetime import UTC, datetime
 from pathlib import Path
 
 import pytest
@@ -51,31 +51,38 @@ def test_positive_preflight_is_one_stage_advice_not_billing_guarantee(snapshot):
         {"credit_balance": None},
         {"credit_balance": "NaN"},
         {"has_credits": None},
-        {"primary_used_percent": 80},
-        {"secondary_used_percent": 80},
-        {"primary_used_percent": math.nan},
-        {"secondary_used_percent": None},
-        {"ordinary_usage_allowed": False},
         {"active_specialists": 1},
         {"active_specialists": None},
         {"branch": "main"},
         {"environment_runnable": False},
         {"delegation_available": None},
-        {"observed_at": None},
-        {"observed_at": "not-a-time"},
-        {"observed_at": (NOW - timedelta(seconds=121)).isoformat()},
-        {"observed_at": (NOW + timedelta(seconds=1)).isoformat()},
     ],
 )
-def test_unknown_low_allowance_or_credit_exposure_stops_scheduling(snapshot, changes):
+def test_missing_execution_evidence_or_credit_exposure_stops_scheduling(snapshot, changes):
     snapshot.update(changes)
     result = evaluate(snapshot, POLICY, NOW)
     assert result["decision"] == "wait" and result["reasons"]
 
 
-def test_omitted_usage_is_not_treated_as_zero(snapshot):
-    del snapshot["primary_used_percent"]
-    assert evaluate(snapshot, POLICY, NOW)["decision"] == "wait"
+@pytest.mark.parametrize(
+    "usage",
+    [
+        {},
+        {"primary_used_percent": 100, "secondary_used_percent": 100},
+        {"primary_used_percent": math.nan, "secondary_used_percent": None},
+        {"observed_at": "not-a-time", "ordinary_usage_allowed": False},
+    ],
+)
+def test_usage_observations_are_not_a_scheduling_gate(snapshot, usage):
+    for key in (
+        "primary_used_percent",
+        "secondary_used_percent",
+        "observed_at",
+        "ordinary_usage_allowed",
+    ):
+        snapshot.pop(key)
+    snapshot.update(usage)
+    assert evaluate(snapshot, POLICY)["decision"] == "allow_one_stage"
 
 
 def test_cli_only_evaluates_local_observations_and_cannot_launch(tmp_path, snapshot, capsys):

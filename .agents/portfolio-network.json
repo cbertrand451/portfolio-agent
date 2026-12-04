@@ -16,8 +16,7 @@
     "automatic_free_reset_redemption": false,
     "require_zero_credit_balance": true,
     "require_automatic_reload_off": true,
-    "stop_before_used_percent": 80,
-    "snapshot_max_age_seconds": 120,
+    "usage_observation_required": false,
     "project_guard_is_billing_cap": false
   },
   "limits": {
@@ -42,6 +41,6 @@
     {"name": "release_steward", "output": "release-proposal.json", "next": []}
   ],
   "human_gates": ["direction", "silhouette", "component_detail", "assembled_design", "source_content", "publication"],
-  "on_low_or_unknown_allowance": "checkpoint_and_wait_for_allowance",
+  "on_provider_limit": "checkpoint_and_stop_without_paid_fallback",
   "on_missing_delegation": "stop_without_single_agent_substitution"
 }
